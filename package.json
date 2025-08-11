@@ -1,0 +1,22 @@
+{
+  "author": "Gemini",
+  "description": "A comprehensive, hardened, and optimized JavaScript utility library utilizing modern generator patterns.",
+  "keywords": [
+    "javascript",
+    "generators",
+    "async",
+    "concurrency",
+    "state management",
+    "indexeddb",
+    "web workers",
+    "utility"
+  ],
+  "license": "MIT",
+  "main": "index.js",
+  "name": "genx-utility-library",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "type": "module",
+  "version": "5.0.0"
+}
