@@ -1,110 +1,163 @@
-<!-- markdownlint-disable MD033 -->
+# GenX: The Generator-Powered JavaScript Utility Library
 
-# <ins>GenX</ins> Library v5: Strategic Hardening & Final Architecture
+[![NPM Version](https://img.shields.io/npm/v/genx-lib.svg)](https://www.npmjs.com/package/genx-lib)
+[![Build Status](https://img.shields.io/travis/com/user/genx.svg)](https://travis-ci.com/user/genx)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-This document provides a comprehensive overview of the final, production-hardened <ins>GenX</ins> utility library, detailing its security enhancements, performance optimizations, and architectural patterns.
+**GenX is a modern, secure, and performant JavaScript utility library for advanced data processing and state management, built entirely around the power of Generators.**
 
-## 1. Core Principles & Modernization
+It provides a suite of tools that leverage lazy evaluation to handle complex tasks like processing massive datasets, managing application state, and controlling asynchronous workflows with minimal memory overhead and maximum efficiency.
 
-The <ins>GenX</ins> library adheres to modern JavaScript best practices, focusing on security, performance, and maintainability.
+---
 
-- **Security First** - The library now implements patterns to mitigate common web vulnerabilities. Arbitrary code execution has been eliminated from the `GeneratorWorkerService`, and strong warnings and patterns for key management are provided for the `OfflineDBService`.
-- **Lazy By Default** - Performance-critical modules like `TokenMapper` have been refactored to be fully lazy, ensuring maximum memory efficiency by processing streams one item at a time.
-- **Testability & Flexibility** - Dependency Injection has been introduced in key services (`OfflineDBService`), allowing users to provide their own implementations for critical components like cryptography, which dramatically improves testability and flexibility.
-- **Graceful Degradation** - Functions now perform feature detection for non-polyfillable APIs (`Proxy`, `Web Crypto`, `Worker`) and will either throw a helpful error or provide a no-op implementation, preventing crashes in unsupported environments.
+### Table of Contents
 
-## 2. API Reference & Implementation Details
+- [Core Philosophy](#core-philosophy)
+- [Features](#features)
+- [Getting Started](#getting-started)
+- [Usage Examples](#usage-examples)
+  - [Lazy Iterator Tools](#lazy-iterator-tools)
+  - [Reactive State Management](#reactive-state-management)
+  - [Async Debouncing](#async-debouncing)
+- [Documentation](#documentation)
+- [Contributing](#contributing)
+- [License](#license)
 
-### `/src/helpers.js`
+---
 
-- **`tryAsync(functionOrPromise)`:**
-  - **@metadata** - A helper function that emulates `Promise.try`. It immediately invokes a function and wraps its result (or any thrown synchronous error) in a `new Promise`.
-  - **@pros** - Unifies error handling for synchronous and asynchronous code at the start of a promise chain.
-- **`EventBus`:**
-  - **@metadata** - An advanced event emitter that uses object targets as the basis for event registration, allowing for automatic cleanup of listeners when the target object is garbage collected.
-  - **@pros** - Prevents memory leaks from "forgotten" event listeners.
+### Core Philosophy
 
-### `/src/token-mapper.js` (Major Refactor)
+The core of GenX is built on JavaScript [Generators](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Generator) and the iterator protocol. This enables **lazy evaluation**, where computations are only performed when they are needed.
 
-- **`buildHierarchy (tokenStream, …)` & `linkToExternalLayer(tokenStream, …)`:**
-  - **@metadata** - These are now standalone async generator functions instead of methods on a class. They accept a token stream (sync or async iterable) and lazily yield enriched tokens one at a time.
-  - **@implementation** - The previous class-based, eager approach (`Array.from(stream)`) has been completely removed. The new functions use `for await…of` to process the stream, ensuring that even multi-gigabyte inputs are handled with a minimal memory footprint.
-  - **@pros** - The entire token processing pipeline is now fully lazy and memory-efficient.
-  - **@cons** - The API shifts from a chained-method style (`new Mapper().build().link()`) to a functional pipeline style (`link(build(stream))`), which is more composable but may be a new pattern for some users.
+This approach offers significant advantages:
 
-### `/src/worker-service.js` (Major Security Refactor)
+- **Memory Efficiency:** Process large or even infinite data streams without loading everything into memory.
+- **Performance:** Avoid unnecessary computation by only processing the data that is actively consumed.
+- **Composability:** Chain together operations to create elegant, readable, and highly efficient data processing pipelines.
+- **Security:** Isolate complex operations in sandboxed environments using services like `GeneratorWorkerService`.
 
-- **`GeneratorWorkerService`:**
-  - **@metadata** - A service for securely running pre-registered tasks in a Web Worker pool.
-  - **@implementation:**
-    1. **Task Registration** - The service now has a `registerTask(name, generatorFunction)` method. The `submit` method now accepts a `taskName` string instead of a function. This eliminates the arbitrary code execution vulnerability by preventing function source code from being passed to the worker.
-    2. **Secure Worker** - The internal worker script no longer uses `new Function()`. It maintains a map of registered tasks and executes them by name, ensuring only vetted code can run.
-  - **@pros** - Fundamentally secure. Prevents XSS and other code injection attacks within the worker context.
-  - **@cons** - Less flexible than the previous implementation, as tasks must be known and registered ahead of time. This is a necessary trade-off for security.
+---
 
-#### `/src/offline-db.js` (Security & DI Refactor)
+### Features
 
-- **`OfflineDBService`:**
-  - **@metadata** - A service for managing an encrypted, offline-first IndexedDB database.
-  - **@implementation:**
-    1. **Dependency Injection** - The constructor now accepts an optional `cryptoProvider`. If none is provided, it uses a default `WebCryptoProvider`. This makes the service highly testable, as a mock provider can be injected during tests.
-    2. **Key Management** - The service now throws an error if cryptographic operations are attempted before an encryption key is set via `setEncryptionKey`, enforcing a secure operational flow.
-    3. **Documentation** - The documentation explicitly warns against insecure key storage practices (e.g., `localStorage`).
+GenX provides a rich set of modules organized into logical categories:
 
-## 3. Compatibility & Graceful Degradation
+| Category | Key Utilities | Description |
+| --- | --- | --- |
+| **Iterator Tools** | `map()`, `filter()`, `take()`, `tokenize()` | A full suite of lazy, chainable functions for iterable data manipulation. |
+| **State & Events** | `createReactiveState()`, `createStateMachine()` | Build predictable state machines and reactive objects for UI development. |
+| **Async & Concurrency** | `debounceAsync()`, `throttleAsync()`, `pool()`, `queue()` | Manage real-time data streams, control task execution, and prevent race conditions. |
+| **Data Structures** | `TokenMapper`, `createHierarchyBuilder()` | Lazily build hierarchical structures like Abstract Syntax Trees (ASTs) from flat token streams. |
+| **DOM Observers** | `animate()`, `observeMutations()` | Turn DOM events and animations into consumable, asynchronous streams. |
+| **Hardened Services** | `GeneratorWorkerService`, `OfflineDBService` | Run heavy computations in sandboxed Web Workers and manage offline-first data with conflict resolution. |
 
-- **Feature Detection** - Functions now check for the existence of required APIs.
-  - **`createReactiveState`** - checks for `window.Proxy`.
-  - **`GeneratorWorkerService`** - checks for `window.Worker`.
-  - **`OfflineDBService`** - and its crypto provider check for `window.crypto.subtle`.
-- **Fallback Behavior** - In unsupported environments, these functions will throw a clear, informative error upon initialization, preventing runtime failures and alerting the developer immediately.
-- **Bundling Recommendation** - For production use, it is recommended to use a bundler to create two versions of the library: a modern ESM bundle for evergreen browsers and a transpiled/polyfilled legacy bundle for older environments. This ensures the best performance and compatibility for all users.
+---
 
-## 4. Project File Structure
+### Getting Started
 
-```plaintext
-genx-utility-library/
-├── index.js
-├── package.json
-├── types/
-│   └── index.d.ts
-└── src/
-    ├── async/
-    │   ├── asyncTools.js
-    │   ├── concurrency.js
-    │   └── csp.js
-    ├── core/
-    │   ├── cache.js
-    │   ├── featureDetection.js
-    │   ├── helpers.js
-    │   ├── iteratorTools.js
-    │   └── pluginManager.js
-    ├── data/
-    │   ├── tokenizer.js
-    │   └── tokenMapper.js
-    ├── dom/
-    │   └── dom.js
-    ├── forms/
-    │   └── forms.js
-    ├── i18n/
-    │   └── i18n.js
-    ├── platform/
-    │   └── nodeAdapter.js
-    ├── reactive/
-    │   └── observable.js
-    ├── resilience/
-    │   └── circuitBreaker.js
-    ├── services/
-    │   ├── cryptoUtils.js
-    │   ├── GeneratorWorkerService.js
-    │   ├── OfflineDBService.js
-    │   ├── SecureKeyManager.js
-    │   └── sync/
-    │       ├── resolvers.js
-    │       └── strategies.js
-    ├── state/
-    │   └── state.js
-    └── utils/
-        └── performanceMonitor.js
+To install GenX, use your favorite package manager:
 
+```bash
+# Using npm
+npm install genx-lib
+
+# Using yarn
+yarn add genx-lib
 ```
+
+Once installed, you can import the modules you need directly into your project.
+
+```javascript
+import { map, filter } from 'genx-lib/core';
+import { createReactiveState } from 'genx-lib/state';
+```
+
+*(Note: The exact import paths may vary based on final package structure.)*
+
+---
+
+### Usage Examples
+
+Here are a few examples to demonstrate the power and simplicity of GenX.
+
+#### Lazy Iterator Tools
+
+Applies a function to each item in an iterable without creating a new array in memory all at once. The `map` function returns a generator that yields values on demand.
+
+```javascript
+import { map } from 'genx-lib/core';
+
+const numbers = [1, 2, 3, 4, 5];
+
+// `squared` is a generator, no computation has happened yet.
+const squared = map(numbers, x => x * x);
+
+// The values are computed as the generator is consumed.
+console.log('map() result:', [...squared]);
+// Output: map() result: [1, 4, 9, 16, 25]
+```
+
+#### Reactive State Management
+
+Creates a state object that automatically tracks changes. Updates are made by simply mutating the proxied `state` object, and subscribers are notified automatically.
+
+```javascript
+import { createReactiveState } from 'genx-lib/state';
+
+const { state, subscribe } = createReactiveState({ count: 0 });
+
+subscribe((newState) => {
+    console.log('State changed:', newState.count);
+});
+
+// This will trigger the subscription and log "State changed: 1"
+state.count++;
+```
+
+#### Async Debouncing
+
+Easily debounce a rapid-fire stream of events, like user input, using an `AsyncQueue` and the `debounceAsync` utility.
+
+```javascript
+import { debounceAsync, AsyncQueue } from 'genx-lib/async';
+
+const inputQueue = new AsyncQueue();
+
+// In your event listener:
+// inputElement.addEventListener('input', (e) => inputQueue.enqueueValue(e.target.value));
+
+const debouncedStream = debounceAsync(inputQueue, 500);
+
+// This loop will only run when the user stops typing for 500ms
+for await (const value of debouncedStream) {
+    console.log('Debounced value:', value);
+}
+```
+
+---
+
+### Documentation
+
+For a deeper dive into the library's features and interactive demonstrations, please see our official documentation:
+
+- **[Infographic & Feature Overview](./docs/index.html)**
+- **[Live Interactive Examples](./docs/examples/index.html)**
+
+---
+
+### Contributing
+
+We welcome contributions! Please read our `CONTRIBUTING.md` file for details on our code of conduct and the process for submitting pull requests.
+
+To get started with development:
+
+1. Clone the repository: `gh repo clone dylarcher/GenX`
+2. Move to project: `cd GenX`
+3. Install dependencies: `npm install`
+4. Run tests: `npm test`
+
+---
+
+### License
+
+This project is licensed under the MIT License - see the [LICENSE](./LICENSE) file for details.
