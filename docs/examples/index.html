@@ -6,103 +6,86 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GenX Library - Examples</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Fira+Code&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="../styles.css">
 </head>
 
-<body>
+<body class="demo">
 
     <div class="main-container">
         <!-- Desktop Sidebar Navigation -->
-        <nav class="nav-sidebar hidden lg:block">
+        <nav class="nav-sidebar">
             <div class="nav-sidebar-inner">
-                <div class="p-4 border-b border-gray-200">
-                    <h2 class="text-xl font-bold text-gray-900">GenX Examples</h2>
-                    <p class="text-sm text-gray-500 mt-1">Module Demonstrations</p>
+                <div class="nav-sidebar-header">
+                  <h2 class="nav-sidebar-title">GenX Examples</h2>
+                  <p class="nav-sidebar-subtitle">Module Demonstrations</p>
                 </div>
-                <div class="p-2">
-                    <a href="#iterator-tools" class="nav-link text-sky-600 hover:text-sky-800 active">
+                <div class="nav-sidebar-body">
+                  <a href="#iterator-tools" class="nav-link sky active">
                         Core: Iterator Tools
                     </a>
-                    <a href="#state-management" class="nav-link text-indigo-600 hover:text-indigo-800">
+                    <a href="#state-management" class="nav-link indigo">
                         Core: State Management & Events
                     </a>
-                    <a href="#async-concurrency" class="nav-link text-amber-600 hover:text-amber-800">
+                    <a href="#async-concurrency" class="nav-link amber">
                         Async & Concurrency
                     </a>
-                    <a href="#data-structures" class="nav-link text-rose-600 hover:text-rose-800">
+                    <a href="#data-structures" class="nav-link rose">
                         Data: Tokenizer & Mapper
                     </a>
-                    <a href="#dom-observers" class="nav-link text-emerald-600 hover:text-emerald-800">
+                    <a href="#dom-observers" class="nav-link emerald">
                         DOM: Observers & Animation
                     </a>
-                    <a href="#services" class="nav-link text-violet-600 hover:text-violet-800">
+                    <a href="#services" class="nav-link violet">
                         Advanced: Services
+                    </a>
+                    <a href="#services-encryption" class="nav-link violet">
+                        Advanced: Encryption
+                    </a>
+                    <a href="#services-migrations" class="nav-link violet">
+                        Advanced: Migrations
                     </a>
                 </div>
             </div>
         </nav>
 
         <!-- Mobile Tabs Navigation -->
-        <div class="mobile-tabs lg:hidden bg-white shadow-sm">
-            <div class="flex overflow-x-auto px-4 py-2 space-x-2">
+        <div class="mobile-tabs">
+          <div class="mobile-tabs-container">
                 <a href="#iterator-tools" class="mobile-tab">Iterator Tools</a>
                 <a href="#state-management" class="mobile-tab">State & Events</a>
                 <a href="#async-concurrency" class="mobile-tab">Async & Concurrency</a>
                 <a href="#data-structures" class="mobile-tab">Data Structures</a>
                 <a href="#dom-observers" class="mobile-tab">DOM Observers</a>
                 <a href="#services" class="mobile-tab">Advanced Services</a>
+                <a href="#services-encryption" class="mobile-tab">Encryption</a>
+                <a href="#services-migrations" class="mobile-tab">Migrations</a>
             </div>
         </div>
 
         <!-- Main Content -->
         <main class="main-content">
             <header>
-                <a href="../index.html" class="back-button">
-                    &larr; Back to Docs
-                </a>
-                <div class="theme-toggle-container">
-                    <button id="theme-toggle-button" type="button"
-                        class="relative inline-flex flex-shrink-0 h-6 w-11 border-2 border-transparent rounded-full cursor-pointer bg-slate-300 dark:bg-slate-700"
-                        role="switch" aria-checked="false">
-                        <span class="sr-only">Use dark mode</span>
-                        <span
-                            class="pointer-events-none relative inline-block h-5 w-5 rounded-full bg-white shadow transform ring-0">
-                            <span
-                                class="absolute inset-0 h-full w-full flex items-center justify-center transition-opacity opacity-100 ease-in duration-200 dark:opacity-0 dark:ease-out dark:duration-100"
-                                aria-hidden="true">
-                                <svg class="h-3 w-3 text-slate-400" fill="none" viewBox="0 0 12 12">
-                                    <path d="M4 11a7 7 0 007-7 1 1 0 00-1-1 5 5 0 01-4 8 1 1 0 00-2 0z"
-                                        stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                        stroke-linejoin="round"></path>
-                                </svg>
-                            </span>
-                            <span
-                                class="absolute inset-0 h-full w-full flex items-center justify-center transition-opacity opacity-0 ease-out duration-100 dark:opacity-100 dark:ease-in dark:duration-200"
-                                aria-hidden="true">
-                                <svg class="h-3 w-3 text-indigo-500" fill="currentColor" viewBox="0 0 12 12">
-                                    <path
-                                        d="M3.742 1.044a.75.75 0 00.023 1.05l.02.021a.75.75 0 001.05-.023A4.5 4.5 0 019.5 7.5a.75.75 0 001.05.023l.021.02a.75.75 0 00.023-1.05A6 6 0 003.742 1.044zM1.5 7.5a.75.75 0 01.75.75 3 3 0 003 3 .75.75 0 010 1.5 4.5 4.5 0 01-4.5-4.5.75.75 0 01.75-.75z">
-                                    </path>
-                                </svg>
-                            </span>
-                        </span>
-                    </button>
+                <div class="user-controls">
+                    <a href="../index.html" class="back-button">
+                      &larr; Back to Docs
+                    </a>
+                    <div class="theme-toggle-container">
+                      <input type="checkbox" id="theme-toggle" class="toggle-checkbox">
+                      <label for="theme-toggle" class="toggle-container">
+                        <div>☀️ light</div>
+                        <div>🌙 dark</div>
+                      </label>
+                      </div>
                 </div>
-                <div
-                    style="display: inline-block; background-image: linear-gradient(to right, #0ea5e9, #6366f1); padding: 0.25rem; border-radius: 1rem;">
-                    <div style="background-color: var(--bg-body); padding: 1rem 1.5rem; border-radius: 0.875rem;">
-                        <h1
-                            style="font-size: 2.25rem; line-height: 2.5rem; font-weight: 800; color: transparent; background-clip: text; -webkit-background-clip: text; background-image: linear-gradient(to right, #0284c7, #4f46e5);">
-                            GenX Library Examples
-                        </h1>
+                <div class="header-gradient-border">
+                  <div class="header-title-bg">
+                    <h1 class="header-title">GenX Library Examples</h1>
                     </div>
                 </div>
-                <p
-                    style="margin-top: 1rem; font-size: 1.125rem; line-height: 1.75rem; color: var(--text-muted); max-width: 48rem; margin-left: auto; margin-right: auto;">
+                <p class="header-sub-text">
                     Interactive demonstrations of the GenX library modules. Open your browser's developer console to see
                     detailed output.
                 </p>
@@ -111,14 +94,16 @@
             <section id="iterator-tools" class="module-section">
                 <div class="example-section">
                     <div class="example-header">
-                        <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--sky-text);">Core: Iterator Tools
-                        </h2>
+                        <h2 class="example-header-title sky">Core: Iterator Tools</h2>
                     </div>
                     <div class="example-content">
-                        <p style="margin-bottom: 1rem;">Applies a function to each item in an iterable without creating
-                            a new array in memory all at once.</p>
+                        <p class="example-description">Applies a function to each item in an iterable without creating a new array in memory all
+                          at once.</p>
                         <div class="code-block">
-                            <pre><code>const numbers = [1, 2, 3, 4, 5];
+                            <pre><code>// Imported from /src/core/iteratorTools.js
+import { map } from 'genx-lib';
+
+const numbers = [1, 2, 3, 4, 5];
 const squared = map(numbers, x => x * x);
 console.log('map() result:', [...squared]);</code></pre>
                         </div>
@@ -129,22 +114,27 @@ console.log('map() result:', [...squared]);</code></pre>
             <section id="state-management" class="module-section">
                 <div class="example-section">
                     <div class="example-header">
-                        <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--indigo-text);">Core: State
-                            Management & Events</h2>
+                        <h2 class="example-header-title indigo">Core: State Management & Events</h2>
                     </div>
                     <div class="example-content">
-                        <p style="margin-bottom: 1rem;">Creates a state object that automatically tracks changes.
-                            Updates are made by mutating the proxied `state` object.</p>
+                        <p class="example-description">Creates a state object that automatically tracks changes. Updates are made by mutating
+                          the proxied `state` object.</p>
                         <div class="demo-output">
-                            <p>Counter: <span id="counter-output" style="font-weight: 700;">0</span></p>
-                            <button id="increment-btn" class="button"
-                                style="background-color: #4f46e5;">Increment</button>
+                            <p>Counter: <span id="counter-output" class="font-bold">0</span></p>
+                            <button id="increment-btn" class="button indigo">Increment</button>
                         </div>
                         <div class="code-block">
-                            <pre><code>const { state, subscribe } = createReactiveState({ count: 0 });
+                            <pre><code>// Imported from /src/state/state.js
+import { createReactiveState } from 'genx-lib';
+
+const { state, subscribe } = createReactiveState({ count: 0 });
+
 subscribe((newState) => {
+    // counter-output is a &lt;span&gt; in the DOM
     document.getElementById('counter-output').textContent = newState.count;
 });
+
+// increment-btn is a &lt;button&gt; in the DOM
 document.getElementById('increment-btn').addEventListener('click', () => {
     state.count++;
 });</code></pre>
@@ -156,22 +146,24 @@ document.getElementById('increment-btn').addEventListener('click', () => {
             <section id="async-concurrency" class="module-section">
                 <div class="example-section">
                     <div class="example-header">
-                        <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--amber-text);">Async & Concurrency
-                        </h2>
+                        <h2 class="example-header-title amber">Async & Concurrency</h2>
                     </div>
                     <div class="example-content">
-                        <p style="margin-bottom: 1rem;">Debounces an async stream. Useful for handling rapid-fire events
-                            like user input.</p>
+                        <p class="example-description">Debounces an async stream. Useful for handling rapid-fire events like user input.</p>
                         <div class="demo-output">
-                            <input type="text" id="debounce-input" placeholder="Type here..."
-                                style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 0.375rem; background-color: var(--bg-card);" />
-                            <p style="margin-top: 0.5rem;">Debounced Value: <span id="debounce-output"
-                                    style="font-weight: 700;"></span></p>
+                            <input type="text" id="debounce-input" placeholder="Type here..." class="debounce-input" />
+                            <p class="mt-2">Debounced Value: <span id="debounce-output" class="font-bold"></span></p>
                         </div>
                         <div class="code-block">
-                            <pre><code>const inputQueue = new AsyncQueue();
-inputEl.addEventListener('input', (e) => inputQueue.enqueueValue(e.target.value));
+                            <pre><code>// Imported from /src/async/asyncTools.js & /src/async/concurrency.js
+import { debounceAsync, AsyncQueue } from 'genx-lib';
+
+const inputQueue = new AsyncQueue();
 const debouncedStream = debounceAsync(inputQueue, 500);
+
+// inputEl and outputEl are DOM elements
+inputEl.addEventListener('input', (e) => inputQueue.enqueueValue(e.target.value));
+
 for await (const value of debouncedStream) {
     outputEl.textContent = value;
 }</code></pre>
@@ -183,19 +175,23 @@ for await (const value of debouncedStream) {
             <section id="data-structures" class="module-section">
                 <div class="example-section">
                     <div class="example-header">
-                        <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--rose-text);">Data: Tokenizer &
-                            Mapper</h2>
+                        <h2 class="example-header-title rose">Data: Tokenizer & Mapper</h2>
                     </div>
                     <div class="example-content">
-                        <p style="margin-bottom: 1rem;">Lazily tokenizes an input string and builds a hierarchical
-                            structure from the token stream.</p>
+                        <p class="example-description">Lazily tokenizes an input string and builds a hierarchical structure from the token
+                          stream.</p>
                         <div class="code-block">
-                            <pre><code>const css = '.my-class { color: #FFF; }';
-const rules = new Map([['SELECTOR', /\.[\w-]+/y], ...]);
+                            <pre><code>// Imported from /src/data/tokenizer.js & /src/data/tokenMapper.js
+import { tokenize, TokenMapper } from 'genx-lib';
+
+const css = '.my-class { color: #FFF; }';
+const rules = new Map([['SELECTOR', /\.[\w-]+/y], ['LBRACE', /\{/y], ...]);
 const tokens = tokenize(css, rules);
+
 const mapper = new TokenMapper();
 const hierarchyBuilder = TokenMapper.createHierarchyBuilder('LBRACE', 'RBRACE');
 const nodeStream = mapper.map(tokens, [hierarchyBuilder]);
+
 const rootNode = [...nodeStream].find(n => n.token.type === 'LBRACE');
 console.log('AST Root:', rootNode);</code></pre>
                         </div>
@@ -206,23 +202,22 @@ console.log('AST Root:', rootNode);</code></pre>
             <section id="dom-observers" class="module-section">
                 <div class="example-section">
                     <div class="example-header">
-                        <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--emerald-text);">DOM: Observers &
-                            Animation</h2>
+                        <h2 class="example-header-title emerald">DOM: Observers & Animation</h2>
                     </div>
                     <div class="example-content">
-                        <p style="margin-bottom: 1rem;">Creates an async generator that yields animation progress (0 to
-                            1) on each frame.</p>
+                        <p class="example-description">Creates an async generator that yields animation progress (0 to 1) on each frame.</p>
                         <div class="demo-output">
-                            <div style="width: 100%; background-color: #e5e7eb; border-radius: 9999px; height: 1rem;">
-                                <div id="progress-bar"
-                                    style="background-color: #10b981; height: 1rem; border-radius: 9999px; width: 0%;">
-                                </div>
+                            <div class="progress-bar-bg">
+                              <div id="progress-bar"></div>
                             </div>
-                            <button id="animate-btn" class="button" style="background-color: #059669;">Run
-                                Animation</button>
+                            <button id="animate-btn" class="button emerald">Run Animation</button>
                         </div>
                         <div class="code-block">
-                            <pre><code>const animation = animate(2000);
+                            <pre><code>// Imported from /src/dom/dom.js
+import { animate } from 'genx-lib';
+
+// progressBar is a DOM element
+const animation = animate(2000);
 for await (const progress of animation) {
     progressBar.style.width = `${progress * 100}%`;
 }</code></pre>
@@ -234,28 +229,93 @@ for await (const progress of animation) {
             <section id="services" class="module-section">
                 <div class="example-section">
                     <div class="example-header">
-                        <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--violet-text);">Advanced: Services
-                        </h2>
+                        <h2 class="example-header-title violet">Advanced: Services</h2>
                     </div>
                     <div class="example-content">
-                        <p style="margin-bottom: 1rem;">Manages an IndexedDB database with support for synchronization
-                            and conflict resolution.</p>
+                        <p class="example-description">Manages an IndexedDB database with support for synchronization and conflict resolution.
+                        </p>
                         <div class="demo-output">
-                            <div style="display: flex; gap: 0.5rem;">
-                                <button id="add-data-btn" class="button" style="background-color: #7c3aed;">Add
-                                    User</button>
-                                <button id="get-data-btn" class="button" style="background-color: #4b5563;">Get
-                                    User</button>
+                            <div class="flex-gap-2">
+                              <button id="add-data-btn" class="button violet">Add User</button>
+                              <button id="get-data-btn" class="button slate">Get User</button>
                             </div>
-                            <p style="margin-top: 0.5rem;">DB Status: <span id="db-status"
-                                    style="font-weight: 700;"></span></p>
+                            <p class="mt-2">DB Status: <span id="db-status" class="font-bold"></span></p>
                         </div>
                         <div class="code-block">
-                            <pre><code>const db = new OfflineDBService('MyTestDB', config, deps);
+                            <pre><code>// Imported from /src/services/OfflineDBService.js
+import { OfflineDBService } from 'genx-lib';
+
+// config and deps are defined in the actual demo script
+const db = new OfflineDBService('MyTestDB', config, deps);
 const user = { id: 'user_1', name: 'Jane Doe', version: 1 };
-await db.set('users', user);
+
+for await (const result of db.set('users', user)) {
+  console.log('DB op yielded:', result);
+}
+
 const retrievedUser = await db.get('users', 'user_1');
 console.log(retrievedUser);</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="services-encryption" class="module-section">
+                <div class="example-section">
+                    <div class="example-header">
+                        <h2 class="example-header-title violet">Advanced: Client-Side Encryption</h2>
+                    </div>
+                    <div class="example-content">
+                        <p class="example-description">Automatically encrypts record data using a provided `CryptoKey`. The primary key remains unencrypted for indexing.</p>
+                        <div class="demo-output">
+                            <div class="flex-gap-2">
+                              <button id="encrypt-add-btn" class="button violet">Add Encrypted</button>
+                              <button id="encrypt-get-btn" class="button slate">Get & Decrypt</button>
+                            </div>
+                            <p class="mt-2">DB Status: <span id="encrypt-db-status" class="font-bold"></span></p>
+                        </div>
+                        <div class="code-block">
+                            <pre><code>// Key is generated and passed to the service constructor
+const encryptionKey = await crypto.subtle.generateKey(...);
+const db = new OfflineDBService('EncryptedDB', config, deps, encryptionKey);
+
+const secret = { id: 'secret_1', message: 'This is a secret', version: 1 };
+await db.set('secrets', secret);
+
+// The service automatically decrypts the record upon retrieval.
+const retrieved = await db.get('secrets', 'secret_1');
+console.log(retrieved.message); // "This is a secret"</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="services-migrations" class="module-section">
+                <div class="example-section">
+                    <div class="example-header">
+                        <h2 class="example-header-title violet">Advanced: Schema Migrations</h2>
+                    </div>
+                    <div class="example-content">
+                        <p class="example-description">Safely evolve your database schema by providing migration functions for each new version.</p>
+                        <div class="demo-output">
+                            <button id="run-migration-btn" class="button violet">Open DB & Run Migration</button>
+                            <p class="mt-2">DB Status: <span id="migration-db-status" class="font-bold"></span></p>
+                        </div>
+                        <div class="code-block">
+                            <pre><code>// Migrations are passed in the config object
+const migrations = {
+  2: (db, transaction) => {
+    // Version 2 adds an index to the 'users' store.
+    const store = transaction.objectStore('users');
+    store.createIndex('by_name', 'name', { unique: false });
+  }
+};
+
+const config = { dbVersion: 2, storeConfigs: [...], migrations };
+const db = new OfflineDBService('MyMigratingDB', config, deps);
+
+db.on('ready', () => console.log('DB ready at version 2!'));
+</code></pre>
                         </div>
                     </div>
                 </div>
@@ -264,7 +324,7 @@ console.log(retrievedUser);</code></pre>
         </main>
     </div>
 
-    <script type="module" src="../main.js"></script>
+    <script type="module" src="main.js"></script>
 </body>
 
 </html>

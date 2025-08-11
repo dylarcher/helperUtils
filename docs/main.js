@@ -1,4 +1,4 @@
-import { initializeTheme } from './utils.js';
+import { initializeTheme } from './theme.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     initializeTheme();

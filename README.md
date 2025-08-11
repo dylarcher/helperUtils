@@ -49,7 +49,7 @@ GenX provides a rich set of modules organized into logical categories:
 | **Async & Concurrency** | `debounceAsync()`, `throttleAsync()`, `pool()`, `queue()` | Manage real-time data streams, control task execution, and prevent race conditions. |
 | **Data Structures** | `TokenMapper`, `createHierarchyBuilder()` | Lazily build hierarchical structures like Abstract Syntax Trees (ASTs) from flat token streams. |
 | **DOM Observers** | `animate()`, `observeMutations()` | Turn DOM events and animations into consumable, asynchronous streams. |
-| **Hardened Services** | `GeneratorWorkerService`, `OfflineDBService` | Run heavy computations in sandboxed Web Workers and manage offline-first data with conflict resolution. |
+| **Hardened Services** | `GeneratorWorkerService`, `OfflineDBService` | High-level services for complex tasks. Includes sandboxed computation, offline-first data management with migrations, conflict resolution, and client-side encryption. |
 
 ---
 
