@@ -10,7 +10,7 @@ It provides a suite of tools that leverage lazy evaluation to handle complex tas
 
 ---
 
-### Table of Contents
+## Table of Contents
 
 - [Core Philosophy](#core-philosophy)
 - [Features](#features)
@@ -72,7 +72,7 @@ import { map, filter } from 'genx-lib/core';
 import { createReactiveState } from 'genx-lib/state';
 ```
 
-*(Note: The exact import paths may vary based on final package structure.)*
+> **Note:** The exact import paths may vary based on final package structure.
 
 ---
 
