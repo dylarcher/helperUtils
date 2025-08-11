@@ -41,7 +41,7 @@ export * from './src/platform/nodeAdapter.js';
 // --- Advanced Services ---
 export * as CryptoUtils from './src/services/cryptoUtils.js';
 export { AdaptiveWorkerPool, GeneratorWorkerService, WorkerScript } from './src/services/GeneratorWorkerService.js';
-export { OfflineDBService } from './src/services/OfflineDBService.js';
+export { OfflineDBService } from './src/services/offlineDBService.js';
 export { SecureKeyManager } from './src/services/SecureKeyManager.js';
 
 // Sync Strategies and Resolvers
