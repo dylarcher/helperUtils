@@ -1,6 +1,6 @@
 {
   "author": "Gemini",
-  "description": "A comprehensive, hardened, and optimized JavaScript utility library utilizing modern generator patterns.",
+  "description": "A comprehensive, hardened, and optimized JavaScript utility library utilizing modern generator patterns, enhanced with reactive extensions, resilience patterns, and advanced data synchronization.",
   "keywords": [
     "javascript",
     "generators",
@@ -9,7 +9,16 @@
     "state management",
     "indexeddb",
     "web workers",
-    "utility"
+    "utility",
+    "reactive",
+    "observable",
+    "resilience",
+    "circuit breaker",
+    "cache",
+    "forms",
+    "i18n",
+    "typescript",
+    "nodejs"
   ],
   "license": "MIT",
   "main": "index.js",
@@ -18,5 +27,6 @@
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "type": "module",
-  "version": "5.0.0"
+  "types": "./types/index.d.ts",
+  "version": "6.0.0"
 }

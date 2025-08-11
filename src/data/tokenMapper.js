@@ -1,8 +1,8 @@
-// src/tokenMapper.js
+// src/data/tokenMapper.js
 
 /**
  * Represents a node in the mapped token structure, providing access to relationships.
- * Designed for lazy evaluation of relationships (v5 optimization).
+ * Designed for lazy evaluation of relationships.
  */
 class MappedTokenNode {
   constructor(token, parent = null) {
@@ -20,11 +20,15 @@ class MappedTokenNode {
    * Sets the parent and updates the parent's children list.
    */
   setParent(newParent) {
-    if (this._parent) {
-      // Remove from old parent's children list if necessary (complex scenario)
+    if (this._parent && this._parent !== newParent) {
+      // Remove from old parent's children list if necessary
+      const index = this._parent.children.indexOf(this);
+      if (index > -1) {
+        this._parent.children.splice(index, 1);
+      }
     }
     this._parent = newParent;
-    if (newParent) {
+    if (newParent && !newParent.children.includes(this)) {
       newParent.children.push(this);
     }
   }
@@ -63,27 +67,26 @@ class MappedTokenNode {
 
 /**
  * Consumes a stream of tokens and builds an interconnected structure based on association rules.
- * Optimized for lazy processing (v5).
+ * Optimized for lazy processing and includes streaming support (v6).
  */
 export class TokenMapper {
 
   /**
    * Processes a token stream lazily and applies association functions.
-   * @param {Iterable<object>} tokenStream - The stream of tokens from the tokenizer.
+   * Handles both sync and async streams.
+   * @param {Iterable<object> | AsyncIterable<object>} tokenStream
    * @param {Array<(node: MappedTokenNode, context: object) => void>} associationFunctions
-   *    Functions that define relationships (e.g., hierarchy building, external linking).
    * @yields {MappedTokenNode} Mapped token nodes as they are processed.
    */
-  *map(tokenStream, associationFunctions) {
+  async *map(tokenStream, associationFunctions) {
     // Context object shared across association functions during mapping
     const context = { history: [] };
 
-    for (const token of tokenStream) {
-      // Create the node. Parent is initially null; association functions determine the parent.
+    // Handles both sync and async iterables
+    for await (const token of tokenStream) {
       const node = new MappedTokenNode(token);
 
       // Apply all association functions to the node
-      // These functions are responsible for calling node.setParent() if needed.
       for (const assocFn of associationFunctions) {
         assocFn(node, context);
       }
@@ -93,14 +96,48 @@ export class TokenMapper {
     }
   }
 
+  /**
+   * (V6 Optimization) Streaming Token Mapper for massive datasets.
+   * Processes tokens and periodically yields control to the event loop to improve responsiveness
+   * during heavy computations.
+   *
+   * @param {AsyncIterable<object> | Iterable<object>} tokenStream
+   * @param {Array<Function>} associationFunctions
+   * @param {object} options
+   * @param {number} options.yieldInterval - Number of tokens to process before yielding control.
+   */
+  async *streamingMap(tokenStream, associationFunctions, options = {}) {
+    const { yieldInterval = 1000 } = options;
+    const context = { history: [] };
+    let count = 0;
+
+    for await (const token of tokenStream) {
+      const node = new MappedTokenNode(token);
+
+      for (const assocFn of associationFunctions) {
+        assocFn(node, context);
+      }
+
+      context.history.push(node);
+      yield node;
+
+      count++;
+
+      // Periodically yield control back to the event loop
+      if (count % yieldInterval === 0) {
+        // A simple way to yield control (setTimeout(0))
+        await new Promise(resolve => setTimeout(resolve, 0));
+      }
+    }
+  }
+
   // --- Example Association Function Factories ---
 
   /**
    * Factory for creating an association function that builds hierarchy based on block markers.
-   * e.g., 'BLOCK_START' pushes a new level, 'BLOCK_END' pops it.
    */
   static createHierarchyBuilder(startMarkerType, endMarkerType) {
-    // Initialize the stack within the closure of the returned function
+    // Initialize the stack within the closure
     const stack = [];
 
     return (node, context) => {

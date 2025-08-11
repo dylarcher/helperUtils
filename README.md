@@ -66,19 +66,45 @@ The <ins>GenX</ins> library adheres to modern JavaScript best practices, focusin
 genx-utility-library/
 ├── index.js
 ├── package.json
+├── types/
+│   └── index.d.ts
 └── src/
-    ├── helpers.js
-    ├── iteratorTools.js
-    ├── asyncTools.js
-    ├── concurrency.js
-    ├── csp.js
-    ├── state.js
-    ├── dom.js
-    ├── tokenizer.js
-    ├── tokenMapper.js
-    └── services/
-        ├── cryptoUtils.js
-        ├── OfflineDBService.js
-        └── GeneratorWorkerService.js
+    ├── async/
+    │   ├── asyncTools.js
+    │   ├── concurrency.js
+    │   └── csp.js
+    ├── core/
+    │   ├── cache.js
+    │   ├── featureDetection.js
+    │   ├── helpers.js
+    │   ├── iteratorTools.js
+    │   └── pluginManager.js
+    ├── data/
+    │   ├── tokenizer.js
+    │   └── tokenMapper.js
+    ├── dom/
+    │   └── dom.js
+    ├── forms/
+    │   └── forms.js
+    ├── i18n/
+    │   └── i18n.js
+    ├── platform/
+    │   └── nodeAdapter.js
+    ├── reactive/
+    │   └── observable.js
+    ├── resilience/
+    │   └── circuitBreaker.js
+    ├── services/
+    │   ├── cryptoUtils.js
+    │   ├── GeneratorWorkerService.js
+    │   ├── OfflineDBService.js
+    │   ├── SecureKeyManager.js
+    │   └── sync/
+    │       ├── resolvers.js
+    │       └── strategies.js
+    ├── state/
+    │   └── state.js
+    └── utils/
+        └── performanceMonitor.js
 
 ```

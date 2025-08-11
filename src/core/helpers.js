@@ -1,4 +1,4 @@
-// src/helpers.js
+// src/core/helpers.js
 
 /**
  * Executes a function within a Promise chain, capturing both synchronous and asynchronous errors.
@@ -118,14 +118,3 @@ export class EventBus {
     }
   }
 }
-
-/**
- * Feature detection helpers for graceful degradation (v5 requirement).
- */
-export const BrowserSupport = {
-  isWorkerSupported: () => typeof Worker !== 'undefined',
-  isIndexedDBSupported: () => typeof window !== 'undefined' && 'indexedDB' in window,
-  isCryptoSupported: () => typeof window !== 'undefined' && window.crypto && window.crypto.subtle,
-  isMutationObserverSupported: () => typeof MutationObserver !== 'undefined',
-  isRAFSupported: () => typeof requestAnimationFrame !== 'undefined',
-};

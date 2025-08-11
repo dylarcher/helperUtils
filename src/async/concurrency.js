@@ -1,4 +1,4 @@
-// src/concurrency.js
+// src/async/concurrency.js
 
 /**
  * Executes asynchronous tasks concurrently with a specified limit.
@@ -15,16 +15,18 @@ export async function* pool(tasks, limit) {
   const iterator = tasks[Symbol.iterator]();
 
   // Helper to manage the lifecycle of a promise in the pool
-  const managePromise = (promise) => {
+  const managePromise = (taskFn) => {
+    const promise = taskFn();
     executing.add(promise);
     promise.finally(() => executing.delete(promise));
+    return promise;
   };
 
   // Initialize the pool
   for (let i = 0; i < limit; i++) {
     const nextTask = iterator.next();
     if (nextTask.done) break;
-    managePromise(nextTask.value());
+    managePromise(nextTask.value);
   }
 
   while (executing.size > 0) {
@@ -44,12 +46,17 @@ export async function* pool(tasks, limit) {
       if (executing.size < limit) {
         const nextTask = iterator.next();
         if (!nextTask.done) {
-          managePromise(nextTask.value());
+          managePromise(nextTask.value);
         }
       }
+
+      // Ensure loop termination if iterator is exhausted and pool drains
+      if (executing.size === 0 && iterator.next().done) {
+        break;
+      }
+
     } catch (error) {
-      // Handle errors from the pool. Depending on requirements, you might want to
-      // yield the error or stop the pool. Here we rethrow.
+      // Handle errors from the pool.
       throw error;
     }
   }
@@ -66,6 +73,7 @@ export class AsyncQueue {
     // --- Value Buffer (Async Iterator functionality) ---
     this.valueBuffer = [];
     this.pendingResolvers = [];
+    this.isClosed = false;
   }
 
   /**
@@ -93,6 +101,10 @@ export class AsyncQueue {
    * Enqueues a value to be consumed by the async iterator.
    */
   enqueueValue(value) {
+    if (this.isClosed) {
+      throw new Error("Cannot enqueue value into a closed AsyncQueue.");
+    }
+
     if (this.pendingResolvers.length > 0) {
       // If someone is waiting, resolve their promise immediately
       const resolve = this.pendingResolvers.shift();
@@ -100,6 +112,17 @@ export class AsyncQueue {
     } else {
       // Otherwise, buffer the value
       this.valueBuffer.push(value);
+    }
+  }
+
+  /**
+   * Closes the queue. Consumers can drain the buffer, but no new values can be added.
+   */
+  close() {
+    this.isClosed = true;
+    // Notify pending resolvers that the queue is closed (only if the buffer is empty)
+    while (this.pendingResolvers.length > 0 && this.valueBuffer.length === 0) {
+      this.pendingResolvers.shift()({ value: undefined, done: true });
     }
   }
 
@@ -112,12 +135,18 @@ export class AsyncQueue {
         if (this.valueBuffer.length > 0) {
           // If values are buffered, resolve immediately
           resolve({ value: this.valueBuffer.shift(), done: false });
+        } else if (this.isClosed) {
+          // Buffer empty and queue closed
+          resolve({ value: undefined, done: true });
         } else {
           // Otherwise, wait for a new value
           this.pendingResolvers.push(resolve);
         }
       });
 
+      if (result.done) {
+        return;
+      }
       yield result.value;
     }
   }

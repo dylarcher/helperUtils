@@ -1,4 +1,4 @@
-// src/state.js
+// src/state/state.js
 
 /**
  * Creates a finite state machine using a generator.
@@ -12,7 +12,7 @@ export function* stateMachine(transitions, initialState) {
 
   // Validate initial state
   if (!transitions[currentState]) {
-    throw new Error(`Initial state "${initialState}" is not defined in transitions.`);
+      throw new Error(`Initial state "${initialState}" is not defined in transitions.`);
   }
 
   while (true) {
@@ -20,11 +20,11 @@ export function* stateMachine(transitions, initialState) {
     const action = yield currentState;
 
     if (!action || typeof action.type !== 'string') {
-      // Allow pausing or simple iteration without valid actions, but warn if action is malformed
-      if (action !== undefined) {
-        console.warn("Received invalid action format. Expected { type: string }.");
-      }
-      continue;
+        // Allow pausing or simple iteration without valid actions, but warn if action is malformed
+        if (action !== undefined && action !== null) {
+            console.warn("Received invalid action format. Expected { type: string }.");
+        }
+        continue;
     }
 
     // Determine the next state based on the current state and the action type
@@ -34,30 +34,38 @@ export function* stateMachine(transitions, initialState) {
     if (nextState && transitions[nextState]) {
       currentState = nextState;
     } else {
-      // Handle invalid transitions
-      console.warn(`Invalid transition: State '${currentState}' cannot transition to '${nextState}' via action '${action.type}'`);
+        // Handle invalid transitions
+        console.warn(`Invalid transition: State '${currentState}' cannot transition via action '${action.type}'`);
     }
   }
 }
 
 /**
  * Creates a reactive state management system using a Proxy and a generator.
- * The generator yields the current state and waits for updates.
- * The Proxy intercepts updates and pushes them into the generator.
+ * (V6 Update: Enhanced to properly support multiple subscribers).
  * @param {object} initialState - The initial state object.
- * @returns {{state: Proxy, updates: Generator<object, void, object>}} An object containing the proxied state and the updates generator.
+ * @returns {{state: Proxy, updates: Generator<object, void, object>, subscribe: (listener: Function) => Function}}
  */
 export function createReactiveState(initialState) {
   let internalState = { ...initialState };
+  const listeners = new Set(); // Added for robust subscription pattern
 
   // The generator function that manages the state updates
   function* updateGenerator() {
     while (true) {
-      // Yield the current state and wait for the next update (pushed via proxy)
+      // Yield the current state and wait for the next update
       const newState = yield internalState;
       // Only update if a new state object was provided
       if (newState && newState !== internalState) {
         internalState = newState;
+        // Notify subscribers (V6 enhancement)
+        for (const listener of listeners) {
+            try {
+                listener(internalState);
+            } catch (e) {
+                console.error("Error in reactive state listener:", e);
+            }
+        }
       }
     }
   }
@@ -71,28 +79,37 @@ export function createReactiveState(initialState) {
     set(target, property, value) {
       // Check if the value actually changed to avoid unnecessary updates
       if (Reflect.get(target, property) === value) {
-        return true;
+          return true;
       }
 
-      // Apply the change to the target object (which is the current internalState reference)
+      // Apply the change
       const success = Reflect.set(target, property, value);
 
       if (success) {
         // Create the new state object immutably (shallow copy)
         const newState = { ...target };
 
-        // Push the new state into the generator, triggering a yield in the consumer
-        // This also updates the internalState reference within the generator scope.
+        // Push the new state into the generator (which also notifies listeners)
         updates.next(newState);
       }
       return success;
     },
     // Note: This implementation provides shallow reactivity.
-    // Deep reactivity requires recursive proxy creation.
   };
 
-  // Create the proxied state object
-  const state = new Proxy(internalState, handler);
+  // Create the proxied state object. We proxy a copy of the initial state.
+  const state = new Proxy({ ...initialState }, handler);
 
-  return { state, updates };
+  /**
+   * Subscribes a listener function to state changes (V6 enhancement).
+   * @returns {Function} An unsubscribe function.
+   */
+  const subscribe = (listener) => {
+    listeners.add(listener);
+    // Optionally emit current state immediately upon subscription
+    // listener(internalState);
+    return () => listeners.delete(listener);
+  };
+
+  return { state, updates, subscribe };
 }

@@ -1,54 +1,42 @@
-// src/dom.js
-import { BrowserSupport } from './helpers.js';
+// src/dom/dom.js
+import { AsyncQueue } from '../a../core/helpers.jsjs'; // Using AsyncQueue for robust buffering
+import { features } from '../core/featureDetection.js';
 
 /**
  * Creates an asynchronous generator that yields DOM mutations observed on a target element.
  * Wraps the MutationObserver API.
  */
 export async function* observeMutations(targetElement, options = { childList: true, subtree: true }) {
-  if (!BrowserSupport.isMutationObserverSupported()) {
+  if (!features.isMutationObserverSupported()) {
     console.warn("MutationObserver not supported. observeMutations will not yield any values.");
     return;
   }
 
-  // Use a buffer and resolvers (similar to CSP channel) to transform the callback-based API into an async stream
-  const buffer = [];
-  const resolvers = [];
+  // Use AsyncQueue to transform the callback-based API into an async stream
+  const queue = new AsyncQueue();
   let observer;
 
   // Callback function for the MutationObserver
   const callback = (mutations) => {
-    if (resolvers.length > 0) {
-      // If a consumer is waiting, resolve their promise immediately
-      const resolve = resolvers.shift();
-      resolve(mutations);
-    } else {
-      // Otherwise, buffer the mutations
-      buffer.push(mutations);
-    }
+    queue.enqueueValue(mutations);
   };
 
   try {
     observer = new MutationObserver(callback);
     observer.observe(targetElement, options);
 
-    while (true) {
-      const mutations = await new Promise(resolve => {
-        if (buffer.length > 0) {
-          // Mutations available in buffer, resolve immediately
-          resolve(buffer.shift());
-        } else {
-          // Wait for new mutations
-          resolvers.push(resolve);
-        }
-      });
+    // Iterate over the queue indefinitely until the generator is stopped.
+    for await (const mutations of queue) {
       yield mutations;
     }
+
   } finally {
     // Ensure the observer is disconnected when the generator is stopped (e.g., break in for await...of)
     if (observer) {
       observer.disconnect();
     }
+    // Close the queue to signal the iterator to finish.
+    queue.close();
   }
 }
 
@@ -59,8 +47,9 @@ export async function* observeMutations(targetElement, options = { childList: tr
  * @yields {number} The progress of the animation (0 to 1).
  */
 export async function* animate(duration) {
-  if (!BrowserSupport.isRAFSupported()) {
-    console.warn("requestAnimationFrame not supported. animate will not function correctly.");
+  if (!features.isRAFSupported()) {
+    console.warn("requestAnimationFrame not supported. animate will yield 1 immediately.");
+    yield 1;
     return;
   }
 

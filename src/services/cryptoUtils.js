@@ -1,16 +1,17 @@
 // src/services/cryptoUtils.js
-import { BrowserSupport } from '../helpers.js';
+import { features } from '../core/featureDetection.js';
 
 const ALGORITHM = 'AES-GCM';
 const IV_LENGTH = 12; // 96 bits, recommended for GCM
-const PBKDF2_ITERATIONS = 100000; // Recommended minimum for security
+const PBKDF2_ITERATIONS = 250000; // Increased iterations for better security (V6)
 
 /**
- * Checks if Web Crypto API is available and throws if not (Graceful Degradation - v5).
+ * Checks if Web Crypto API is available and throws if not.
  */
 function checkSupport() {
-  if (!BrowserSupport.isCryptoSupported()) {
-    throw new Error("Web Crypto API (SubtleCrypto) is not supported in this environment. Encryption features are disabled.");
+  if (!features.isCryptoSupported()) {
+    // This might happen in insecure contexts (http://) or older environments.
+    throw new Error("Web Crypto API (SubtleCrypto) is not supported or not available in the current context. Encryption features are disabled.");
   }
 }
 
@@ -27,7 +28,7 @@ export async function deriveKey(password, salt) {
     'raw',
     encoder.encode(password),
     { name: 'PBKDF2' },
-    false,
+    false, // Non-extractable key material
     ['deriveKey']
   );
 
@@ -40,7 +41,7 @@ export async function deriveKey(password, salt) {
     },
     keyMaterial,
     { name: ALGORITHM, length: 256 },
-    false, // Set to false for better security (non-extractable)
+    false, // Set to false for better security (non-extractable CryptoKey)
     ['encrypt', 'decrypt']
   );
 }
@@ -51,7 +52,7 @@ export async function deriveKey(password, salt) {
  */
 export function generateSalt() {
   checkSupport();
-  return crypto.getRandomValues(new Uint8Array(16));
+  return crypto.getRandomValues(new Uint8Array(16)); // 128 bits
 }
 
 /**
@@ -63,6 +64,7 @@ export function generateSalt() {
 export async function encryptData(key, data) {
   checkSupport();
   const encoder = new TextEncoder();
+  // Use a consistent serialization format (JSON)
   const encodedData = encoder.encode(JSON.stringify(data));
   // Generate a unique IV for every encryption operation
   const iv = crypto.getRandomValues(new Uint8Array(IV_LENGTH));
@@ -100,15 +102,16 @@ export async function decryptData(key, iv, ciphertext) {
 
     const decoder = new TextDecoder();
     const plaintext = decoder.decode(decrypted);
+    // Parse the JSON serialized data
     return JSON.parse(plaintext);
   } catch (e) {
-    // Catching decryption errors (e.g., authentication tag mismatch)
+    // Catching decryption errors (e.g., authentication tag mismatch - DOMException: OperationError)
     console.error("Decryption failed (likely incorrect key or corrupted data):", e);
     throw new Error("Decryption failed.");
   }
 }
 
-// Helpers for converting buffers to/from Base64 for easier storage if IndexedDB doesn't support raw buffers well in all environments.
+// Helpers for converting buffers to/from Base64 for storage if needed.
 
 export function bufferToBase64(buffer) {
   let binary = '';
@@ -116,14 +119,27 @@ export function bufferToBase64(buffer) {
   for (let i = 0; i < bytes.byteLength; i++) {
     binary += String.fromCharCode(bytes[i]);
   }
-  return window.btoa(binary);
+  // Use globalThis to support browser (btoa) and Node (Buffer) environments if possible
+  if (typeof globalThis.btoa === 'function') {
+    return globalThis.btoa(binary);
+  }
+  if (typeof Buffer === 'function') {
+    return Buffer.from(binary, 'binary').toString('base64');
+  }
+  throw new Error("Base64 encoding not supported in this environment.");
 }
 
 export function base64ToBuffer(base64) {
-  const binaryString = window.atob(base64);
-  const bytes = new Uint8Array(binaryString.length);
-  for (let i = 0; i < binaryString.length; i++) {
-    bytes[i] = binaryString.charCodeAt(i);
+  if (typeof globalThis.atob === 'function') {
+    const binaryString = globalThis.atob(base64);
+    const bytes = new Uint8Array(binaryString.length);
+    for (let i = 0; i < binaryString.length; i++) {
+      bytes[i] = binaryString.charCodeAt(i);
+    }
+    return bytes.buffer; // Return the underlying ArrayBuffer
   }
-  return bytes;
+  if (typeof Buffer === 'function') {
+    return Buffer.from(base64, 'base64');
+  }
+  throw new Error("Base64 decoding not supported in this environment.");
 }

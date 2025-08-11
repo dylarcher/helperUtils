@@ -1,4 +1,4 @@
-// src/tokenizer.js
+// src/data/tokenizer.js
 
 /**
  * Lazily tokenizes an input string based on a set of regular expression rules.
@@ -35,22 +35,16 @@ export function* tokenize(input, rules) {
     }
 
     if (match) {
-      // Optimization: Skip WHITESPACE or COMMENT tokens if they are defined but not needed in the output stream
-      // if (tokenType !== 'WHITESPACE' && tokenType !== 'COMMENT') {
-      //    yield { type: tokenType, value: match, position };
-      // }
+      // Yield the token. Consumers can decide whether to filter out certain types (e.g., WHITESPACE).
       yield { type: tokenType, value: match, position };
       position += match.length;
     } else {
       // Handle unrecognized characters. If no rule matches, we must advance the position to avoid an infinite loop.
       const errorChar = input[position];
       console.error(`SyntaxError: Unrecognized token '${errorChar}' at position ${position}`);
-      // Option 1: Yield an 'ERROR' token
+      // Yield an 'ERROR' token
       yield { type: 'ERROR', value: errorChar, position };
       position++;
-
-      // Option 2: Throw an error
-      // throw new SyntaxError(`Unrecognized token at position ${position}`);
     }
   }
 }

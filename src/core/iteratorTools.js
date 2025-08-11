@@ -1,4 +1,4 @@
-// src/iteratorTools.js
+// src/core/iteratorTools.js
 
 /**
  * Lazily applies a transformation function to each item in an iterable.
@@ -47,9 +47,9 @@ export function* flatten(iterable) {
  * Combines map and flatten. Useful for transforming items into iterables and consuming them sequentially.
  */
 export function* flatMap(iterable, mapFn) {
-  for (const item of iterable) {
-    yield* mapFn(item);
-  }
+    for (const item of iterable) {
+        yield* mapFn(item);
+    }
 }
 
 /**
@@ -67,18 +67,18 @@ export function* infiniteSequence(startValue, iterateFn) {
  * Chunks an iterable into smaller arrays of a specified size.
  */
 export function* chunk(iterable, size) {
-  if (size <= 0) {
-    throw new RangeError("Chunk size must be greater than 0.");
-  }
-  let currentChunk = [];
-  for (const item of iterable) {
-    currentChunk.push(item);
-    if (currentChunk.length === size) {
-      yield currentChunk;
-      currentChunk = [];
+    if (size <= 0) {
+        throw new RangeError("Chunk size must be greater than 0.");
     }
-  }
-  if (currentChunk.length > 0) {
-    yield currentChunk;
-  }
+    let currentChunk = [];
+    for (const item of iterable) {
+        currentChunk.push(item);
+        if (currentChunk.length === size) {
+            yield currentChunk;
+            currentChunk = [];
+        }
+    }
+    if (currentChunk.length > 0) {
+        yield currentChunk;
+    }
 }

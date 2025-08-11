@@ -1,4 +1,4 @@
-// src/csp.js
+// src/async/csp.js
 
 /**
  * Creates a Channel for Communicating Sequential Processes (CSP).
