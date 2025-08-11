@@ -1,8 +1,8 @@
 // src/services/OfflineDBService.js
 import { features, Platform } from '../core/featureDetection.js';
 import { Emitter, tryAsync } from '../core/helpers.js';
+import { higherVersionWins } from '../sync/resolvers.js'; // Default resolver
 import * as CryptoUtils from './cryptoUtils.js';
-import { higherVersionWins } from './sync/resolvers.js'; // Default resolver
 
 // Constants for internal stores
 const PENDING_STORE = '_pending_changes';

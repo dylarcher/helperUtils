@@ -1,5 +1,5 @@
 // src/dom/dom.js
-import { AsyncQueue } from '../a../core/helpers.jsjs'; // Using AsyncQueue for robust buffering
+import { AsyncQueue } from '../async/concurrency.js';
 import { features } from '../core/featureDetection.js';
 
 /**
