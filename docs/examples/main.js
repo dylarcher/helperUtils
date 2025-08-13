@@ -2,18 +2,18 @@ import { initializeTheme } from '../theme.js';
 // Import all modules
 import { debounceAsync } from '../../src/async/asyncTools.js';
 import { AsyncQueue } from '../../src/async/concurrency.js';
+import { map } from '../../src/core/iteratorTools.js';
+import { tokenize } from '../../src/data/tokenizer.js';
+import { TokenMapper } from '../../src/data/tokenMapper.js';
 import { animate } from '../../src/dom/dom.js';
 import { OfflineDBService } from '../../src/services/OfflineDBService.js';
 import { createReactiveState } from '../../src/state/state.js';
 import { higherVersionWins } from '../../src/sync/resolvers.js';
-import { map } from '../../src/core/iteratorTools.js';
-import { tokenize } from '../../src/data/tokenizer.js';
-import { TokenMapper } from '../../src/data/tokenMapper.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   initializeTheme();
 
-  console.log("--- GenX Examples Initialized ---");
+  console.info("--- GenX Examples Initialized ---");
 
   // --- Navigation ---
   const sections = document.querySelectorAll('.module-section');
@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
   (() => {
       const numbers = [1, 2, 3, 4, 5];
       const squared = map(numbers, x => x * x);
-      console.log('map() result:', [...squared]);
+    console.info('map() result:', [...squared]);
   })();
 
   // State Management
@@ -92,7 +92,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const inputQueue = new AsyncQueue();
     inputEl.addEventListener('input', (e) => inputQueue.enqueueValue(e.target.value));
     const debouncedStream = debounceAsync(inputQueue, 500);
-    console.log('Debounce example initialized');
+    console.info('Debounce example initialized');
     for await (const value of debouncedStream) {
       outputEl.textContent = value;
     }
@@ -115,7 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const hierarchyBuilder = TokenMapper.createHierarchyBuilder('LBRACE', 'RBRACE');
       const nodeStream = mapper.map(tokens, [hierarchyBuilder]);
       const rootNode = [...nodeStream].find(n => n.token.type === 'LBRACE');
-      console.log('AST Root:', rootNode);
+    console.info('AST Root:', rootNode);
   })();
 
   // DOM Observers
@@ -155,7 +155,7 @@ document.addEventListener('DOMContentLoaded', () => {
         lastUserId = user.id;
         dbStatusEl.textContent = `Adding ${user.id}...`;
         for await (const result of dbService.set('users', user)) {
-            console.log('Set operation result:', result);
+          console.info('Set operation result:', result);
         }
         dbStatusEl.textContent = `User ${user.id} added.`;
       });
@@ -219,7 +219,7 @@ document.addEventListener('DOMContentLoaded', () => {
         lastSecretId = secret.id;
         statusEl.textContent = `Adding ${secret.id}...`;
         for await (const result of dbService.set('secrets', secret)) {
-            console.log('Set operation result:', result);
+          console.info('Set operation result:', result);
         }
         statusEl.textContent = `Secret ${secret.id} added and encrypted.`;
     });

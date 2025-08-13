@@ -1,0 +1,184 @@
+#! 1. HIGHEST PRIORITY LABELS
+
+version_bump: # ^1
+  - changed-files:
+      - any-glob-to-any-file:
+          - "CITATION.cff"
+          - "package.json"
+
+  - head-branch:
+      - "bump/*"
+      - "deploy/*"
+      - "level/*"
+      - "levelup/*"
+      - "pub/*"
+      - "publish/*"
+      - "release/*"
+      - "up/*"
+      - "vers/*"
+      - "version/*"
+
+#! 2. CRITICAL PRIORITY LABELS
+
+library_core: # ^2
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.d.ts"
+          - "**/GenX.*"
+          - "**/core/**/*"
+          - "**/index.js"
+          - "**/types/**/*"
+
+#! 3. HIGH PRIORITY LABELS
+
+test_suite_change: # ^3
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.e2e.js"
+          - "**/*.spec.js"
+          - "**/*.test.js"
+          - "**/e2e/**/*"
+          - "**/spec/**/*"
+          - "**/suites/**/*"
+          - "**/test/**/*"
+          - "**/tests/**/*"
+          - "**/units/**/*"
+
+configurational: # ^3
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".editorconfig"
+          - ".gitattributes"
+          - ".github/workflows/**/*.yml"
+          - ".gitignore"
+          - ".*rc"
+          - "browserslist"
+          - "tsconfig*.json"
+          - "**/*.conf.*"
+          - "**/*.config.*"
+          - "**/*.configs.*"
+          - "**/*.option.*"
+          - "**/*.optionss.*"
+          - "**/*.preferred.*"
+          - "**/*.prefers.*"
+          - "**/*.preset.*"
+          - "**/*.presets.*"
+          - "**/*.settings.*"
+          - "**/.*rc"
+          - "**/conf/**/*"
+          - "**/config/**/*"
+          - "**/configs/**/*"
+          - "**/option/**/*"
+          - "**/optionss/**/*"
+          - "**/preferences/**/*"
+          - "**/preferred/**/*"
+          - "**/preset/**/*"
+          - "**/presets/**/*"
+          - "**/settings/**/*"
+
+#! 4. MEDIUM-HIGH PRIORITY LABELS
+
+deps_update: # ^4
+  - changed-files:
+      - any-glob-to-any-file:
+          - "*-lock.json"
+          - "*-lock.yaml"
+          - "*-shrinkwrap.json"
+          - "*.lock"
+          - "*.lockb"
+
+build: # ^4
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/.bin/**/*.js"
+          - "**/.bin/**/*.sh"
+          - "bin/**/*.js"
+          - "bin/**/*.sh"
+          - "build/**/*.js"
+          - "build/**/*.sh"
+          - "scripts/**/*.js"
+          - "scripts/**/*.sh"
+
+#! 5. MEDIUM PRIORITY LABELS
+
+documentation: # ^5
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.markdown"
+          - "**/*.md"
+          - "docs/examples/index.html"
+          - "docs/index.html"
+
+async_patterns: # ^5
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.async.*"
+          - "**/*.effect.*"
+          - "**/*.effects.*"
+          - "**/*.reactive.*"
+          - "**/*.sync.*"
+          - "**/async/**/*"
+          - "**/effect/**/*"
+          - "**/effects/**/*"
+          - "**/filter/**/*"
+          - "**/filters/**/*"
+          - "**/reactive/**/*"
+          - "**/sync/**/*"
+
+service_layer: # ^5
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.cmd.*"
+          - "**/*.service.*"
+          - "**/cmd/**/*"
+          - "**/commands/**/*"
+          - "**/services/**/*"
+          - "**/tasks/**/*"
+
+data_layer: # ^5
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.data.*"
+          - "**/*.fixtures.*"
+          - "**/*.info.*"
+          - "**/*.memo.*"
+          - "**/*.mock.*"
+          - "**/*.mocks.*"
+          - "**/*.mockups.*"
+          - "**/*.msg.*"
+          - "**/content/**/*"
+          - "**/data/**/*"
+          - "**/state/**/*"
+
+#! 6. LOW PRIORITY LABELS
+
+resilience_patterns: # ^6
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/resilience/**/*"
+
+ui_components: # ^6
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/dom/**/*"
+          - "**/forms/**/*"
+
+platform_adaptation: # ^6
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/platform/**/*"
+
+type:i18n:  # ^6 (Internationalization, translations)
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.i18n.*"
+          - "**/*.lang.*"
+          - "**/globalize/**/*"
+          - "**/globalized/**/*"
+          - "**/internationalization/**/*"
+          - "**/lang/**/*"
+          - "**/language/**/*"
+          - "**/locales/**/*"
+          - "**/translations/**/*"
+          - "**/i18n/**/*"
+          - "_locales/**/*"

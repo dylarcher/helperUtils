@@ -1,4 +1,5 @@
-// src/core/iteratorTools.js
+
+import { validatePositiveNumber } from '../utils/validation.js';
 
 /**
  * Lazily applies a transformation function to each item in an iterable.
@@ -67,9 +68,7 @@ export function* infiniteSequence(startValue, iterateFn) {
  * Chunks an iterable into smaller arrays of a specified size.
  */
 export function* chunk(iterable, size) {
-    if (size <= 0) {
-        throw new RangeError("Chunk size must be greater than 0.");
-    }
+  validatePositiveNumber(size, 'size');
     let currentChunk = [];
     for (const item of iterable) {
         currentChunk.push(item);

@@ -1,4 +1,4 @@
-// src/state/state.js
+
 
 /**
  * Creates a finite state machine using a generator.
@@ -10,31 +10,31 @@
 export function* stateMachine(transitions, initialState) {
   let currentState = initialState;
 
-  // Validate initial state
+  
   if (!transitions[currentState]) {
       throw new Error(`Initial state "${initialState}" is not defined in transitions.`);
   }
 
   while (true) {
-    // Yield the current state and wait for the next action (sent via .next(action))
+    
     const action = yield currentState;
 
     if (!action || typeof action.type !== 'string') {
-        // Allow pausing or simple iteration without valid actions, but warn if action is malformed
+        
         if (action !== undefined && action !== null) {
             console.warn("Received invalid action format. Expected { type: string }.");
         }
         continue;
     }
 
-    // Determine the next state based on the current state and the action type
-    // Use optional chaining for robust lookup
+    
+    
     const nextState = transitions[currentState]?.[action.type];
 
     if (nextState && transitions[nextState]) {
       currentState = nextState;
     } else {
-        // Handle invalid transitions
+        
         console.warn(`Invalid transition: State '${currentState}' cannot transition via action '${action.type}'`);
     }
   }
@@ -48,17 +48,29 @@ export function* stateMachine(transitions, initialState) {
  */
 export function createReactiveState(initialState) {
   let internalState = { ...initialState };
-  const listeners = new Set(); // Added for robust subscription pattern
+  const listeners = new Set(); 
+  
+  /**
 
-  // The generator function that manages the state updates
+  
+   * Update Generator function
+
+  
+   * @returns {Generator} Generator function
+
+  
+   */
+
+
+  
   function* updateGenerator() {
     while (true) {
-      // Yield the current state and wait for the next update
+      
       const newState = yield internalState;
-      // Only update if a new state object was provided
+      
       if (newState && newState !== internalState) {
         internalState = newState;
-        // Notify subscribers (V6 enhancement)
+        
         for (const listener of listeners) {
             try {
                 listener(internalState);
@@ -71,33 +83,33 @@ export function createReactiveState(initialState) {
   }
 
   const updates = updateGenerator();
-  // Prime the generator to the first yield
+  
   updates.next();
 
-  // The Proxy handler intercepts 'set' operations
+  
   const handler = {
     set(target, property, value) {
-      // Check if the value actually changed to avoid unnecessary updates
+      
       if (Reflect.get(target, property) === value) {
           return true;
       }
 
-      // Apply the change
+      
       const success = Reflect.set(target, property, value);
 
       if (success) {
-        // Create the new state object immutably (shallow copy)
+        
         const newState = { ...target };
 
-        // Push the new state into the generator (which also notifies listeners)
+        
         updates.next(newState);
       }
       return success;
     },
-    // Note: This implementation provides shallow reactivity.
+    
   };
 
-  // Create the proxied state object. We proxy a copy of the initial state.
+  
   const state = new Proxy({ ...initialState }, handler);
 
   /**
@@ -106,8 +118,8 @@ export function createReactiveState(initialState) {
    */
   const subscribe = (listener) => {
     listeners.add(listener);
-    // Optionally emit current state immediately upon subscription
-    // listener(internalState);
+    
+    
     return () => listeners.delete(listener);
   };
 

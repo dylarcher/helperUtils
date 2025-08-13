@@ -1,4 +1,13 @@
-// src/data/tokenizer.js
+
+import { validateInstanceOf, validateString } from '../utils/validation.js';
+
+/**
+ * Represents a single token with type, value, and position information.
+ * @typedef {Object} Token
+ * @property {string} type - The type of the token
+ * @property {string} value - The actual text value of the token
+ * @property {number} position - The starting position of the token in the input
+ */
 
 /**
  * Lazily tokenizes an input string based on a set of regular expression rules.
@@ -8,9 +17,12 @@
  * @yields {{type: string, value: string, position: number}} The next token.
  */
 export function* tokenize(input, rules) {
+  validateString(input, 'input');
+  validateInstanceOf(rules, Map, 'rules');
+
   let position = 0;
 
-  // Validation (Performance optimization: skip in production if rules are guaranteed)
+  
   for (const [type, regex] of rules.entries()) {
     if (!regex.sticky) {
       throw new Error(`Regex for token type '${type}' must have the 'y' (sticky) flag.`);
@@ -21,9 +33,9 @@ export function* tokenize(input, rules) {
     let match = null;
     let tokenType = null;
 
-    // Try to match the input against each rule at the current position
+    
     for (const [type, regex] of rules.entries()) {
-      // Set the starting position for the sticky match
+      
       regex.lastIndex = position;
       const result = regex.exec(input);
 
@@ -35,14 +47,14 @@ export function* tokenize(input, rules) {
     }
 
     if (match) {
-      // Yield the token. Consumers can decide whether to filter out certain types (e.g., WHITESPACE).
+      
       yield { type: tokenType, value: match, position };
       position += match.length;
     } else {
-      // Handle unrecognized characters. If no rule matches, we must advance the position to avoid an infinite loop.
+      
       const errorChar = input[position];
       console.error(`SyntaxError: Unrecognized token '${errorChar}' at position ${position}`);
-      // Yield an 'ERROR' token
+      
       yield { type: 'ERROR', value: errorChar, position };
       position++;
     }

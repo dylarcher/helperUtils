@@ -105,7 +105,7 @@ import { map } from 'genx-lib';
 
 const numbers = [1, 2, 3, 4, 5];
 const squared = map(numbers, x => x * x);
-console.log('map() result:', [...squared]);</code></pre>
+console.info('map() result:', [...squared]);</code></pre>
                         </div>
                     </div>
                 </div>
@@ -193,7 +193,7 @@ const hierarchyBuilder = TokenMapper.createHierarchyBuilder('LBRACE', 'RBRACE');
 const nodeStream = mapper.map(tokens, [hierarchyBuilder]);
 
 const rootNode = [...nodeStream].find(n => n.token.type === 'LBRACE');
-console.log('AST Root:', rootNode);</code></pre>
+console.info('AST Root:', rootNode);</code></pre>
                         </div>
                     </div>
                 </div>
@@ -250,11 +250,11 @@ const db = new OfflineDBService('MyTestDB', config, deps);
 const user = { id: 'user_1', name: 'Jane Doe', version: 1 };
 
 for await (const result of db.set('users', user)) {
-  console.log('DB op yielded:', result);
+  console.info('DB op yielded:', result);
 }
 
 const retrievedUser = await db.get('users', 'user_1');
-console.log(retrievedUser);</code></pre>
+console.info(retrievedUser);</code></pre>
                         </div>
                     </div>
                 </div>
@@ -284,7 +284,7 @@ await db.set('secrets', secret);
 
 // The service automatically decrypts the record upon retrieval.
 const retrieved = await db.get('secrets', 'secret_1');
-console.log(retrieved.message); // "This is a secret"</code></pre>
+console.info(retrieved.message); // "This is a secret"</code></pre>
                         </div>
                     </div>
                 </div>
@@ -314,7 +314,7 @@ const migrations = {
 const config = { dbVersion: 2, storeConfigs: [...], migrations };
 const db = new OfflineDBService('MyMigratingDB', config, deps);
 
-db.on('ready', () => console.log('DB ready at version 2!'));
+db.on('ready', () => console.info('DB ready at version 2!'));
 </code></pre>
                         </div>
                     </div>

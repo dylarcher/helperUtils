@@ -1,5 +1,5 @@
-// src/core/pluginManager.js
-import { Emitter } from './helpers.js';
+
+import { Emitter } from '../utils/events.js';
 
 /**
  * Manages plugins and hooks for extending library functionality.
@@ -8,7 +8,7 @@ export class PluginManager extends Emitter {
   constructor() {
     super();
     this.plugins = new Map();
-    // Map<string (hookName), Set<Function (handler)>>
+    
     this.hooks = new Map();
   }
 
@@ -24,17 +24,17 @@ export class PluginManager extends Emitter {
 
     this.plugins.set(name, plugin);
 
-    // Register hooks defined by the plugin
+    
     if (plugin.hooks && typeof plugin.hooks === 'object') {
       for (const [hookName, handler] of Object.entries(plugin.hooks)) {
         if (typeof handler === 'function') {
-            // Bind the handler to the plugin instance for context ('this')
+            
             this.addHook(hookName, handler.bind(plugin));
         }
       }
     }
 
-    // Call plugin initialization method if it exists
+    
     if (typeof plugin.initialize === 'function') {
         try {
             plugin.initialize(this);
@@ -72,13 +72,13 @@ export class PluginManager extends Emitter {
     for (const handler of handlers) {
         try {
             const result = await handler(currentContext);
-            // Update context if the handler returned a new value (and it's not undefined)
+            
             if (result !== undefined) {
                 currentContext = result;
             }
         } catch (error) {
             console.error(`Error executing async hook "${hookName}":`, error);
-            // Continue execution unless configured otherwise.
+            
         }
     }
     return currentContext;

@@ -1,0 +1,53 @@
+{
+  "compilerOptions": {
+    "allowArbitraryExtensions": true,
+    "allowJs": true,
+    "allowSyntheticDefaultImports": true,
+    "allowUmdGlobalAccess": true,
+    "checkJs": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "lib": [
+      "DOM",
+      "DOM.AsyncIterable",
+      "DOM.Iterable",
+      "ESNext",
+    ],
+    "module": "ESNext",
+    "moduleResolution": "node",
+    "noEmit": true,
+    "removeComments": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "sourceMap": true,
+    "strict": true,
+    "target": "ES5",
+    "baseUrl": ".",
+    "rootDirs": [ "docs", "src" ],
+    "typeRoots": [
+      "node_modules/@types"
+    ],
+    "useDefineForClassFields": true
+  },
+  "exclude": [
+    "dist",
+    "scripts",
+    "node_modules",
+    "docs/**/*.e2e.js",
+    "docs/**/*.spec.js",
+    "docs/**/*.test.js",
+    "src/**/*.e2e.js",
+    "src/**/*.spec.js",
+    "src/**/*.test.js"
+  ],
+  "include": [
+    "docs/**/*",
+    "src/**/*"
+  ],
+  "typeAcquisition": {
+    "enable": true,
+    "include": [
+      "@types/node"
+    ]
+  }
+}

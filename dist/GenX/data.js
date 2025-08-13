@@ -1,0 +1,3 @@
+export function*tokenize(e,t){validateString(e,"input"),validateInstanceOf(t,Map,"rules");let l=0;for(let[e,l]of t.entries())if(!l.sticky)throw Error(`Regex for token type '${e}' must have the 'y' (sticky) flag.`);for(;l<e.length;){let n=null,r=null;for(let[o,i]of t.entries()){i.lastIndex=l;let t=i.exec(e);if(t){n=t[0],r=o;break}}if(n)yield{type:r,value:n,position:l},l+=n.length;else{let t=e[l];console.error(`SyntaxError: Unrecognized token '${t}' at position ${l}`),yield{type:"ERROR",value:t,position:l},l++}}}
+
+//# sourceMappingURL=data.js.map

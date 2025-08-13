@@ -1,4 +1,4 @@
-// src/async/concurrency.js
+
 
 /**
  * Executes asynchronous tasks concurrently with a specified limit.
@@ -14,7 +14,7 @@ export async function* pool(tasks, limit) {
   const executing = new Set();
   const iterator = tasks[Symbol.iterator]();
 
-  // Helper to manage the lifecycle of a promise in the pool
+
   const managePromise = (taskFn) => {
     const promise = taskFn();
     executing.add(promise);
@@ -22,43 +22,36 @@ export async function* pool(tasks, limit) {
     return promise;
   };
 
-  // Initialize the pool
-  for (let i = 0; i < limit; i++) {
-    const nextTask = iterator.next();
-    if (nextTask.done) break;
-    managePromise(nextTask.value);
-  }
+  try {
+    // Start initial tasks up to the limit
+    for (let i = 0; i < limit; i++) {
+      const nextTask = iterator.next();
+      if (nextTask.done) break;
+      managePromise(nextTask.value);
+    }
 
-  while (executing.size > 0) {
-    try {
-      // Wait for the fastest task to complete (or reject).
-      // We use Promise.race on a map of promises that resolve with their own result or reject.
+    while (executing.size > 0) {
+      // Wait for the first promise to complete
       const result = await Promise.race(Array.from(executing).map(p => p.then(res => ({ status: 'fulfilled', value: res })).catch(err => ({ status: 'rejected', reason: err }))));
 
       if (result.status === 'rejected') {
-        // Propagate the error downstream.
         throw result.reason;
       }
 
       yield result.value;
 
-      // Replenish the pool if tasks remain
+      // Start new task if available and we're under the limit
       if (executing.size < limit) {
         const nextTask = iterator.next();
         if (!nextTask.done) {
           managePromise(nextTask.value);
         }
       }
-
-      // Ensure loop termination if iterator is exhausted and pool drains
-      if (executing.size === 0 && iterator.next().done) {
-        break;
-      }
-
-    } catch (error) {
-      // Handle errors from the pool.
-      throw error;
     }
+  } catch (error) {
+    // Clean up any remaining promises when error occurs
+    await Promise.allSettled(executing);
+    throw error;
   }
 }
 
@@ -67,10 +60,10 @@ export async function* pool(tasks, limit) {
  */
 export class AsyncQueue {
   constructor() {
-    // --- Task Queue (Sequential execution) ---
+
     this.taskChain = Promise.resolve();
 
-    // --- Value Buffer (Async Iterator functionality) ---
+
     this.valueBuffer = [];
     this.pendingResolvers = [];
     this.isClosed = false;
@@ -87,11 +80,11 @@ export class AsyncQueue {
         .then(() => task())
         .then(result => {
           resolve(result);
-          return result; // Keep the chain going
+          return result;
         })
         .catch(error => {
           reject(error);
-          // Return resolved promise so the chain doesn't break for subsequent tasks
+
           return Promise.resolve();
         });
     });
@@ -106,11 +99,11 @@ export class AsyncQueue {
     }
 
     if (this.pendingResolvers.length > 0) {
-      // If someone is waiting, resolve their promise immediately
+
       const resolve = this.pendingResolvers.shift();
       resolve({ value, done: false });
     } else {
-      // Otherwise, buffer the value
+
       this.valueBuffer.push(value);
     }
   }
@@ -120,7 +113,7 @@ export class AsyncQueue {
    */
   close() {
     this.isClosed = true;
-    // Notify pending resolvers that the queue is closed (only if the buffer is empty)
+
     while (this.pendingResolvers.length > 0 && this.valueBuffer.length === 0) {
       this.pendingResolvers.shift()({ value: undefined, done: true });
     }
@@ -133,13 +126,13 @@ export class AsyncQueue {
     while (true) {
       const result = await new Promise(resolve => {
         if (this.valueBuffer.length > 0) {
-          // If values are buffered, resolve immediately
+
           resolve({ value: this.valueBuffer.shift(), done: false });
         } else if (this.isClosed) {
-          // Buffer empty and queue closed
+
           resolve({ value: undefined, done: true });
         } else {
-          // Otherwise, wait for a new value
+
           this.pendingResolvers.push(resolve);
         }
       });

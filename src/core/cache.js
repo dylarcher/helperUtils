@@ -1,4 +1,4 @@
-// src/core/cache.js
+
 
 /**
  * Implements a Least Recently Used (LRU) Cache with Time-To-Live (TTL) expiration.
@@ -14,7 +14,7 @@ export class LRUCache {
     }
     this.maxSize = maxSize;
     this.ttl = ttl;
-    // Map stores keys and values { value, timestamp }. The order of insertion matters for LRU.
+    
     this.cache = new Map();
   }
 
@@ -25,13 +25,13 @@ export class LRUCache {
 
     const entry = this.cache.get(key);
 
-    // Check TTL expiration
+    
     if (this.ttl > 0 && (Date.now() - entry.timestamp > this.ttl)) {
       this.cache.delete(key);
       return undefined;
     }
 
-    // Update recency (delete and re-insert to move to the end of the Map)
+    
     this.cache.delete(key);
     this.cache.set(key, entry);
 
@@ -39,11 +39,11 @@ export class LRUCache {
   }
 
   set(key, value) {
-    // Update existing entry or add new one
+    
     if (this.cache.has(key)) {
       this.cache.delete(key);
     } else if (this.cache.size >= this.maxSize) {
-      // Evict the least recently used item (the first key in the Map)
+      
       const lruKey = this.cache.keys().next().value;
       if (lruKey !== undefined) {
         this.cache.delete(lruKey);
@@ -57,7 +57,7 @@ export class LRUCache {
     if (!this.cache.has(key)) {
         return false;
     }
-    // Check TTL without updating recency
+    
     const entry = this.cache.get(key);
     if (this.ttl > 0 && (Date.now() - entry.timestamp > this.ttl)) {
         this.cache.delete(key);
@@ -87,20 +87,18 @@ export class LRUCache {
 
       const result = fn(...args);
 
-      // Handle promises/async functions correctly
+      
       if (result instanceof Promise) {
-        // Cache the promise immediately to handle concurrent calls (Thundering Herd problem)
+        
         this.set(key, result);
 
         return result.then(resolvedValue => {
-            // Update the cache with the resolved value
+            
             this.set(key, resolvedValue);
             return resolvedValue;
         }).catch(error => {
-            // Remove the failed promise from cache so future calls retry.
-            if (this.cache.get(key) === result) {
-                this.cache.delete(key);
-            }
+          
+          this.cache.delete(key);
             throw error;
         });
       }

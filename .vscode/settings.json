@@ -1,0 +1,239 @@
+{
+  "better-comments.highlightPlainText": false,
+  "better-comments.multilineComments": true,
+  "better-comments.tags": [
+    {
+      "backgroundColor": "transparent",
+      "bold": false,
+      "color": "#b48ead",
+      "italic": false,
+      "strikethrough": false,
+      "tag": "%",
+      "underline": false
+    },
+    {
+      "backgroundColor": "transparent",
+      "bold": false,
+      "color": "#bf616a",
+      "italic": false,
+      "strikethrough": false,
+      "tag": "!",
+      "underline": false
+    },
+    {
+      "backgroundColor": "transparent",
+      "bold": false,
+      "color": "#d08770",
+      "italic": false,
+      "strikethrough": false,
+      "tag": "todo",
+      "underline": false
+    },
+    {
+      "backgroundColor": "transparent",
+      "bold": false,
+      "color": "#ebcd8b",
+      "italic": false,
+      "strikethrough": false,
+      "tag": "note",
+      "underline": false
+    },
+    {
+      "backgroundColor": "transparent",
+      "bold": false,
+      "color": "#a3be8c",
+      "italic": false,
+      "strikethrough": false,
+      "tag": "*",
+      "underline": false
+    },
+    {
+      "backgroundColor": "transparent",
+      "bold": false,
+      "color": "#88c0d0",
+      "italic": false,
+      "strikethrough": false,
+      "tag": "&",
+      "underline": false
+    },
+    {
+      "backgroundColor": "transparent",
+      "bold": false,
+      "color": "#8fbcbb",
+      "italic": false,
+      "strikethrough": false,
+      "tag": "$",
+      "underline": false
+    },
+    {
+      "backgroundColor": "transparent",
+      "bold": false,
+      "color": "#5e81ac",
+      "italic": false,
+      "strikethrough": false,
+      "tag": "?",
+      "underline": false
+    },
+    {
+      "backgroundColor": "transparent",
+      "bold": false,
+      "color": "#4c566a",
+      "italic": false,
+      "strikethrough": true,
+      "tag": "//",
+      "underline": false
+    },
+    {
+      "backgroundColor": "#e5e9f0",
+      "bold": true,
+      "color": "#434c5e",
+      "italic": false,
+      "strikethrough": false,
+      "tag": "#",
+      "underline": true
+    },
+    {
+      "backgroundColor": "#2e3440",
+      "bold": false,
+      "color": "#d8dee9",
+      "italic": true,
+      "strikethrough": false,
+      "tag": ">",
+      "underline": false
+    }
+  ],
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.expand": false,
+  "explorer.fileNesting.patterns": {
+    "*": "${capture}.map, ${basename}.*",
+    "*.js": "${capture}.*, ${basename}.{amd,d,min,system,umd}.*",
+    "package.json": "*.{lock,lockb}, *-{lock,shrinkwrap}.{json,yaml}"
+  },
+  "files.associations": {
+    "*.cff": "yaml",
+    "*.cjs": "javascript",
+    "*.css": "css",
+    "*.htm": "html",
+    "*.html": "html",
+    "*.js": "javascript",
+    "*.json": "json",
+    "*.json5": "json5",
+    "*.jsonc": "jsonc",
+    "*.jsonl": "jsonl",
+    "*.jsx": "javascriptreact",
+    "*.md": "markdown",
+    "*.mjs": "javascript",
+    "*.svg": "svg",
+    "*.ts": "typescript",
+    "*.tsx": "typescriptreact",
+    "*.txt": "plaintext",
+    "*.xml": "xml",
+    "*.yaml": "yaml",
+    "*.yml": "yaml",
+    ".*rc": "json",
+    ".editorconfig": "ini",
+    ".gitattributes": "ini",
+    ".gitignore": "properties",
+    ".npmrc": "ini",
+    ".nvmrc": "properties",
+    "LICENSE": "plaintext"
+  },
+  "github.copilot.advanced": {
+    "enableExperimentalFeatures": true,
+    "enableExperimentalInlineCompletions": true
+  },
+  "github.copilot.chat.agent.autoFix": true,
+  "github.copilot.chat.agent.currentEditorContext.enabled": true,
+  "github.copilot.chat.agent.runTasks": true,
+  "github.copilot.chat.agent.thinkingTool": true,
+  "github.copilot.chat.byok.ollamaEndpoint": "http://localhost:11434",
+  "github.copilot.chat.codeGeneration.useInstructionFiles": true,
+  "github.copilot.chat.codesearch.enabled": true,
+  "github.copilot.chat.commitMessageGeneration.instructions": [
+    {
+      "file": "**/*",
+      "instruction": "Generate a commit message based on the changes made."
+    },
+    {
+      "file": "**/*",
+      "instruction": "Include relevant code changes and context."
+    }
+  ],
+  "github.copilot.chat.copilotDebugCommand.enabled": true,
+  "github.copilot.chat.editor.temporalContext.enabled": true,
+  "github.copilot.chat.edits.newNotebook.enabled": true,
+  "github.copilot.chat.edits.suggestRelatedFilesForTests": true,
+  "github.copilot.chat.edits.suggestRelatedFilesFromGitHistory": true,
+  "github.copilot.chat.edits.temporalContext.enabled": true,
+  "github.copilot.chat.generateTests.codeLens": true,
+  "github.copilot.chat.languageContext.fix.typescript.enabled": true,
+  "github.copilot.chat.languageContext.inline.typescript.enabled": true,
+  "github.copilot.chat.languageContext.typescript.cacheTimeout": 500,
+  "github.copilot.chat.languageContext.typescript.enabled": true,
+  "github.copilot.chat.localeOverride": "auto",
+  "github.copilot.chat.newWorkspaceCreation.enabled": true,
+  "github.copilot.chat.notebook.followCellExecution.enabled": true,
+  "github.copilot.chat.pullRequestDescriptionGeneration.instructions": [
+    {
+      "file": "**/*",
+      "instruction": "Generate a pull request description based on the changes made."
+    },
+    {
+      "file": "**/*",
+      "instruction": "Include relevant code changes and context."
+    }
+  ],
+  "github.copilot.chat.reviewSelection.enabled": true,
+  "github.copilot.chat.reviewSelection.instructions": [
+    {
+      "file": "**/*",
+      "instruction": "Review the code changes and provide feedback."
+    },
+    {
+      "file": "**/*",
+      "instruction": "Check for potential bugs or improvements."
+    }
+  ],
+  "github.copilot.chat.scopeSelection": true,
+  "github.copilot.chat.setupTests.enabled": true,
+  "github.copilot.chat.startDebugging.enabled": true,
+  "github.copilot.chat.summarizeAgentConversationHistory.enabled": true,
+  "github.copilot.chat.terminalChatLocation": "chatView",
+  "github.copilot.chat.useProjectTemplates": true,
+  "github.copilot.editor.enableCodeActions": true,
+  "github.copilot.enable": {
+    "*": true,
+    "plaintext": false,
+    "scminput": false
+  },
+  "github.copilot.nextEditSuggestions.enabled": true,
+  "github.copilot.nextEditSuggestions.fixes": true,
+  "github.copilot.renameSuggestions.triggerAutomatically": true,
+  "github.copilot.selectedCompletionModel": "github.copilot.chat.models.ollama",
+  "jsonColorToken.colorTokenCasing": "Lowercase",
+  "jsonColorToken.cssLanguages": [
+    "css"
+  ],
+  "jsonColorToken.languages": [
+    "json",
+    "jsonl",
+    "jsonc",
+    "json5"
+  ],
+  "jsonColorToken.maxNumberOfColorTokens": 1024,
+  "sortJSON.contextMenu": {
+    "sortJSON": true,
+    "sortJSONAlphaNum": false,
+    "sortJSONAlphaNumReverse": false,
+    "sortJSONKeyLength": false,
+    "sortJSONKeyLengthReverse": false,
+    "sortJSONReverse": false,
+    "sortJSONType": false,
+    "sortJSONTypeReverse": false,
+    "sortJSONValues": false,
+    "sortJSONValuesReverse": false
+  },
+  "sortLines.filterBlankLines": false,
+  "sortLines.ignoreUnselectedLastLine": false,
+  "sortLines.sortEntireFile": false
+}

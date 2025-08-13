@@ -1,4 +1,4 @@
-// src/services/SecureKeyManager.js
+
 import { checkSupport } from '../core/featureDetection.js';
 import * as CryptoUtils from './cryptoUtils.js';
 
@@ -8,7 +8,7 @@ import * as CryptoUtils from './cryptoUtils.js';
  */
 export class SecureKeyManager {
     constructor() {
-        // Ensure crypto support is available before proceeding
+        
         checkSupport('isCryptoSupported', true);
     }
 
@@ -34,23 +34,23 @@ export class SecureKeyManager {
             throw new Error("reencryptionHandler function is required for key rotation.");
         }
 
-        // 1. Derive the new key
+        
         const { key: newKey, salt: newSalt } = await this.generateKeyFromPassword(newPassword);
 
-        // 2. Execute the re-encryption process
+        
         try {
-            console.log("[SecureKeyManager] Starting data re-encryption...");
-            // This handler is expected to iterate over the database, decrypt with oldKey,
-            // encrypt with newKey, and save the results transactionally.
+          console.info("[SecureKeyManager] Starting data re-encryption...");
+            
+            
             await reencryptionHandler(oldKey, newKey);
-            console.log("[SecureKeyManager] Data re-encryption completed.");
+          console.info("[SecureKeyManager] Data re-encryption completed.");
         } catch (error) {
             console.error("[SecureKeyManager] Key rotation failed during data re-encryption:", error);
-            // If rotation fails midway, the database is in an inconsistent state.
+            
             throw new Error("Key rotation failed. Data integrity may be compromised.");
         }
 
-        // 3. Return the new key material
+        
         return { key: newKey, salt: newSalt };
     }
 }

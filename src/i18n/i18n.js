@@ -1,6 +1,6 @@
-// src/i18n/i18n.js
+
 import { LRUCache } from '../core/cache.js';
-import { Emitter } from '../core/helpers.js';
+import { Emitter } from '../utils/events.js';
 
 /**
  * (V6 Feature) Manages internationalization (i18n) and localization.
@@ -22,9 +22,9 @@ export class I18nService extends Emitter {
     }
 
     this.currentLanguage = this.defaultLanguage;
-    // Stores loaded translation tables: Map<lang, translationsObject>
+    
     this.translations = new Map();
-    // Cache for frequently accessed, interpolated translations
+    
     this.cache = new LRUCache(500);
   }
 
@@ -45,7 +45,7 @@ export class I18nService extends Emitter {
     } catch (error) {
       console.error(`Failed to load language "${lang}":`, error);
       if (lang !== this.defaultLanguage && !this.translations.has(this.defaultLanguage)) {
-        // Attempt to load default language as fallback if not already loaded
+        
         await this.loadLanguage(this.defaultLanguage);
       }
     }
@@ -57,7 +57,7 @@ export class I18nService extends Emitter {
   setLanguage(lang) {
     if (this.translations.has(lang) && this.currentLanguage !== lang) {
       this.currentLanguage = lang;
-      this.cache.clear(); // Clear cache when language changes
+      this.cache.clear(); 
       this.emit('languageChanged', lang);
     }
   }
@@ -68,7 +68,7 @@ export class I18nService extends Emitter {
    * @param {object} interpolations - Values to substitute into the translation string.
    */
   translate(key, interpolations = {}) {
-    // Use a stable key for caching (assuming interpolations are serializable)
+    
     const cacheKey = `${key}:${JSON.stringify(interpolations)}`;
     const cachedValue = this.cache.get(cacheKey);
 
@@ -78,13 +78,13 @@ export class I18nService extends Emitter {
 
     let template = this.lookupKey(this.currentLanguage, key);
 
-    // Fallback to default language if key not found in current language
+    
     if (template === undefined && this.currentLanguage !== this.defaultLanguage) {
         template = this.lookupKey(this.defaultLanguage, key);
     }
 
     if (template === undefined) {
-      return key; // Return the key itself if not found anywhere
+      return key; 
     }
 
     const translatedValue = this.interpolate(template, interpolations);

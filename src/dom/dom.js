@@ -1,4 +1,4 @@
-// src/dom/dom.js
+
 import { AsyncQueue } from '../async/concurrency.js';
 import { features } from '../core/featureDetection.js';
 
@@ -12,11 +12,11 @@ export async function* observeMutations(targetElement, options = { childList: tr
     return;
   }
 
-  // Use AsyncQueue to transform the callback-based API into an async stream
+  
   const queue = new AsyncQueue();
   let observer;
 
-  // Callback function for the MutationObserver
+  
   const callback = (mutations) => {
     queue.enqueueValue(mutations);
   };
@@ -25,17 +25,17 @@ export async function* observeMutations(targetElement, options = { childList: tr
     observer = new MutationObserver(callback);
     observer.observe(targetElement, options);
 
-    // Iterate over the queue indefinitely until the generator is stopped.
+    
     for await (const mutations of queue) {
       yield mutations;
     }
 
   } finally {
-    // Ensure the observer is disconnected when the generator is stopped (e.g., break in for await...of)
+    
     if (observer) {
       observer.disconnect();
     }
-    // Close the queue to signal the iterator to finish.
+    
     queue.close();
   }
 }
@@ -58,7 +58,7 @@ export async function* animate(duration) {
 
   try {
     while (true) {
-      // Wait for the next animation frame. The promise resolves with the timestamp.
+      
       const timestamp = await new Promise(resolve => {
         requestId = requestAnimationFrame(resolve);
       });
@@ -69,11 +69,11 @@ export async function* animate(duration) {
       yield progress;
 
       if (progress >= 1) {
-        return; // Animation finished
+        return; 
       }
     }
   } finally {
-    // Clean up the requestAnimationFrame when the iteration stops (e.g., break in loop)
+    
     if (requestId) {
       cancelAnimationFrame(requestId);
     }

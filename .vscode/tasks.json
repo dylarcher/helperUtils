@@ -1,0 +1,375 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    // Build Tasks
+    {
+      "label": "Build",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "build"],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": ["$tsc", "$eslint-stylish"],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared",
+        "showReuseMessage": true,
+        "clear": true
+      },
+      "dependsOrder": "sequence",
+      "dependsOn": ["Build: Clean", "Test: Results"]
+    },
+    {
+      "label": "Build: Clean",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "build:cleanse"],
+      "group": "build",
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "silent",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Build: Types",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "build:types"],
+      "group": "build",
+      "problemMatcher": ["$tsc"],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Build: Compatibility",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "build:compat"],
+      "group": "build",
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Build: Library",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "build:library"],
+      "group": "build",
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Build: Source Maps",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "build:maps"],
+      "group": "build",
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+
+    // Test Tasks
+    {
+      "label": "Test",
+      "type": "shell",
+      "command": "npm",
+      "args": ["test"],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared",
+        "showReuseMessage": true,
+        "clear": true
+      }
+    },
+    {
+      "label": "Test: Types",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "test:types"],
+      "group": "test",
+      "problemMatcher": ["$tsc"],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Test: E2E",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "test:e2e"],
+      "group": "test",
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      },
+      "isBackground": false
+    },
+    {
+      "label": "Test: Build Scripts",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "test:build"],
+      "group": "test",
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Test: Console Logs",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "test:log"],
+      "group": "test",
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Test: Coverage Results",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "test:results"],
+      "group": "test",
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Test: Print Info",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "test:print"],
+      "group": "test",
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+
+    // Development Server Tasks
+    {
+      "label": "Serve: Source",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "serve"],
+      "group": "build",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "new"
+      },
+      "runOptions": {
+        "runOn": "folderOpen"
+      }
+    },
+    {
+      "label": "Serve: Documentation",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "serve:docs"],
+      "group": "build",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "new"
+      }
+    },
+    {
+      "label": "Serve: Examples",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "serve:demo"],
+      "group": "build",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "new"
+      }
+    },
+    {
+      "label": "Serve: Distribution",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "serve:dist"],
+      "group": "build",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "new"
+      }
+    },
+
+    // Setup and Maintenance Tasks
+    {
+      "label": "Setup: Install Dependencies",
+      "type": "shell",
+      "command": "npm",
+      "args": ["install"],
+      "group": "build",
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Setup: Playwright Install",
+      "type": "shell",
+      "command": "npx",
+      "args": ["playwright", "install"],
+      "group": "build",
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+
+    // Composite Tasks
+    {
+      "label": "Full Development Setup",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "Setup: Install Dependencies",
+        "Setup: Playwright Install",
+        "Test: Types"
+      ],
+      "group": "build",
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Pre-Commit Check",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "Test: Types",
+        "Test",
+        "Build: Clean"
+      ],
+      "group": "test",
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Complete Build Pipeline",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "Build: Clean",
+        "Test: Coverage Results",
+        "Build: Types",
+        "Build: Compatibility",
+        "Build: Library",
+        "Build: Source Maps"
+      ],
+      "group": "build",
+      "problemMatcher": ["$tsc"],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared",
+        "clear": true
+      }
+    },
+    {
+      "label": "All Tests Suite",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "Test: Types",
+        "Test",
+        "Test: Build Scripts",
+        "Test: Console Logs",
+        "Test: E2E"
+      ],
+      "group": "test",
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared",
+        "clear": true
+      }
+    }
+  ]
+}

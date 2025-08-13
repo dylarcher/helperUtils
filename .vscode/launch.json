@@ -1,0 +1,28 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Launch GenX Docs",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/docs/index.html",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Launch GenX Examples",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/docs/examples/index.html",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Attach to Process",
+      "type": "node",
+      "request": "attach",
+      "processId": "${command:PickProcess}",
+      "restart": true
+    }
+  ]
+}

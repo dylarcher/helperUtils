@@ -1,4 +1,4 @@
-// src/services/sync/resolvers.js
+
 
 /**
  * (V6 Feature) A collection of common conflict resolution strategies for OfflineDBService.
@@ -30,7 +30,7 @@ export const higherVersionWins = (localRecord, remoteRecord) => {
     if (localVersion > remoteVersion) {
         return localRecord;
     } else {
-        // If versions are equal or remote is higher, remote wins.
+        
         return remoteRecord;
     }
 };
@@ -41,7 +41,7 @@ export const higherVersionWins = (localRecord, remoteRecord) => {
 export const simpleMergeRemoteWins = (localRecord, remoteRecord) => {
     const merged = { ...localRecord, ...remoteRecord };
 
-    // Ensure metadata like version is correctly updated from the winning record (remote)
+    
     merged.version = remoteRecord.version;
     if (remoteRecord.timestamp) {
         merged.timestamp = remoteRecord.timestamp;
@@ -54,7 +54,7 @@ export const simpleMergeRemoteWins = (localRecord, remoteRecord) => {
  */
 export const manualResolver = async (localRecord, remoteRecord) => {
     console.warn('Manual conflict resolution required. Defaulting to local record.', { localRecord, remoteRecord });
-    // const userChoice = await promptUserForResolution(localRecord, remoteRecord);
-    // return userChoice;
+    
+    
     return localRecord;
 };

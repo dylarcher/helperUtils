@@ -1,4 +1,4 @@
-// src/platform/nodeAdapter.js
+
 import { Platform, features } from '../core/featureDetection.js';
 
 /**
@@ -13,7 +13,7 @@ import { Platform, features } from '../core/featureDetection.js';
  */
 export const createNodeWorker = async (scriptPath, options = {}) => {
   if (!Platform.isNode) {
-    // Silently return null if not in Node.js.
+    
     return null;
   }
 
@@ -23,22 +23,22 @@ export const createNodeWorker = async (scriptPath, options = {}) => {
   }
 
   try {
-    // Dynamically import the 'worker_threads' module
+    
     const { Worker } = await import('worker_threads');
 
     const worker = new Worker(scriptPath, options);
 
-    // Adapt Node.js event names to match Web Worker API (onmessage, onerror)
-    // This allows GeneratorWorkerService to interact with it consistently.
+    
+    
 
-    // Add properties expected by the service
+    
     worker.onmessage = null;
     worker.onerror = null;
 
-    // Add listeners to translate Node events to Web Worker style events
+    
     worker.on('message', (message) => {
         if (worker.onmessage) {
-            // Mimic the event structure { data: message }
+            
             worker.onmessage({ data: message });
         }
     });
