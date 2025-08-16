@@ -2,7 +2,7 @@
 
 <!-- markdownlint-disable MD033 -->
 
-[<sup>Docs</sup>](../../../.github/README.md) <sup>»</sup> [<sup>Specs</sup>](../../index.md) <sup>›</sup> [<sup>Tutorials</sup>](../../index.md)<sup>: _Getting Started_</sup>
+[<sup>Docs</sup>](../../../.github/README.md) <sup>»</sup> [<sup>Specs</sup>](../../index.md) <sup>›</sup> <sup>**Tutorials**: _Getting Started_</sup>
 
 This tutorial guides you through installing GenX and making your first imports.
 

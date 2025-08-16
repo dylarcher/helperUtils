@@ -13,6 +13,8 @@
 
 # GenX Documentation
 
+[Return Home](../.github/README.md)
+
 Welcome to the official documentation for GenX, a comprehensive, hardened, and optimized JavaScript utility library.
 
 GenX leverages modern generator patterns, reactive extensions, resilience patterns, and advanced data synchronization. It provides tools for efficient and robust application development.

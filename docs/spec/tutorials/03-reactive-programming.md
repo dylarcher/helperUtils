@@ -2,7 +2,7 @@
 
 <!-- markdownlint-disable MD033 -->
 
-[<sup>Docs</sup>](../../../.github/README.md) <sup>»</sup> [<sup>Specs</sup>](../../index.md) <sup>›</sup> [<sup>Tutorials</sup>](../../index.md)<sup>: _Reactive Programming_</sup>
+[<sup>Docs</sup>](../../../.github/README.md) <sup>»</sup> [<sup>Specs</sup>](../../index.md) <sup>›</sup> <sup>**Tutorials**: _Reactive Prrogramming_</sup>
 
 This tutorial explores GenX's capabilities for reactive state management and implementing resilience patterns like the Circuit Breaker. These are crucial for building robust and responsive applications.
 

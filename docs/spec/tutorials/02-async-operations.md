@@ -2,7 +2,7 @@
 
 <!-- markdownlint-disable MD033 -->
 
-[<sup>Docs</sup>](../../../.github/README.md) <sup>›</sup> [<sup>Specs</sup>](../../index.md) <sup>›</sup> [<sup>Tutorials</sup>](../../index.md)<sup>: _Async Operations_</sup>
+[<sup>Docs</sup>](../../../.github/README.md) <sup>»</sup> [<sup>Specs</sup>](../../index.md) <sup>›</sup> <sup>**Tutorials**: _Async Operations_</sup>
 
 This tutorial demonstrates how to use GenX's `async` module to manage concurrency and asynchronous queues, enabling efficient handling of multiple asynchronous tasks.
 

@@ -2,7 +2,7 @@
 
 <!-- markdownlint-disable MD033 -->
 
-[<sup>Docs</sup>](../../../.github/README.md) <sup>»</sup> [<sup>Specs</sup>](../../index.md) <sup>›</sup> [<sup>Reference</sup>](../../index.md)<sup>: _Resilience_</sup>
+[<sup>Docs</sup>](../../../.github/README.md) <sup>»</sup> [<sup>Specs</sup>](../index.md) <sup>›</sup> [<sup>Reference</sup>](../reference/index.md)<sup>: _Resilience_</sup>
 
 This module contains utilities for implementing resilience patterns and fault tolerance mechanisms within the GenX library, enabling applications to handle failures gracefully and maintain stability.
 
