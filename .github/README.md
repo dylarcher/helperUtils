@@ -1,10 +1,6 @@
 # GenX: The Generator-Powered JavaScript Utility Library
 
 <!-- markdownlint-disable MD033 -->
-<sup>
-
-[Specs](../docs/specs/index.md) &middot; [Reference](../docs/specs/reference/index.md) &middot; [How-to Guides](../docs/specs/how-to-guides/index.md) &middot; [Tutorials](../docs/specs/tutorials/01-getting-started.md) &middot; [Async](../docs/specs/reference/async.md) &middot; [Core](../docs/specs/reference/core.md) &middot; [Data](../docs/specs/reference/data.md) &middot; [DOM](../docs/specs/reference/dom.md) &middot; [Forms](../docs/specs/reference/forms.md) &middot; [i18n](../docs/specs/reference/i18n.md) &middot; [Platform](../docs/specs/reference/platform.md) &middot; [Reactive](../docs/specs/reference/reactive.md) &middot; [Resilience](../docs/specs/reference/resilience.md) &middot; [Services](../docs/specs/reference/services.md) &middot; [State](../docs/specs/reference/state.md) &middot; [Sync](../docs/specs/reference/sync.md) &middot; [Utils](../docs/specs/reference/utils.md)
-</sup>
 
 [![NPM Version](https://img.shields.io/npm/v/genx-lib.svg)](https://www.npmjs.com/package/genx-lib)
 [![Build Status](https://img.shields.io/github/actions/workflow/status/dylarcher/GenX/ci.yml)](https://github.com/dylarcher/GenX/actions)
