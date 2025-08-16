@@ -1,6 +1,6 @@
 # Reactive Programming Module
 
-> [GenX](../../README.markdown) > [src](../README.markdown) > [reactive](./)
+> [GenX](../../README.md) > [src](../README.md) > [reactive](./)
 
 This directory contains utilities for reactive programming patterns and observable data structures within the GenX library, enabling reactive and event-driven application architectures.
 

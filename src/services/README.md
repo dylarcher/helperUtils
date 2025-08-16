@@ -1,6 +1,6 @@
 # Services Module
 
-> [GenX](../../README.markdown) > [src](../README.markdown) > [services](./)
+> [GenX](../../README.md) > [src](../README.md) > [services](./)
 
 This directory contains service utilities and specialized functionality within the GenX library, providing cryptographic operations, worker management, offline storage, and security key management.
 

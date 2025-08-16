@@ -1,6 +1,6 @@
 # Data Processing Module
 
-> [GenX](../../README.markdown) > [src](../README.markdown) > [data](./)
+> [GenX](../../README.md) > [src](../README.md) > [data](./)
 
 This directory contains utilities for data tokenization, transformation, and mapping operations within the GenX library, providing sophisticated tools for parsing and manipulating structured data.
 

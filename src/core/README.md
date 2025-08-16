@@ -1,6 +1,6 @@
 # Core Library Utilities
 
-> [GenX](../../README.markdown) > [src](../README.markdown) > [core](./)
+> [GenX](../../README.md) > [src](../README.md) > [core](./)
 
 This directory contains the foundational utilities and core functionality that powers the GenX library, including caching, feature detection, helper functions, iterator tools, and plugin management.
 

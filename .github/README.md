@@ -51,23 +51,23 @@ This approach offers significant advantages:
 
 GenX is organized into the following main directories:
 
-- **[`src/`](./src/README.markdown)** - Source code modules for all library functionality
-  - **[`async/`](./src/async/README.markdown)** - Concurrency control, async queues, and CSP channels
-  - **[`core/`](./src/core/README.markdown)** - Iterator tools, caching, and plugin management
-  - **[`data/`](./src/data/README.markdown)** - Tokenization and data mapping utilities
-  - **[`dom/`](./src/dom/README.markdown)** - DOM manipulation and observation tools
-  - **[`forms/`](./src/forms/README.markdown)** - Advanced form handling and validation
-  - **[`i18n/`](./src/i18n/README.markdown)** - Internationalization support
-  - **[`platform/`](./src/platform/README.markdown)** - Platform-specific adapters
-  - **[`reactive/`](./src/reactive/README.markdown)** - Observable patterns and reactive programming
-  - **[`resiliance/`](./src/resiliance/README.markdown)** - Circuit breakers and failure handling
-  - **[`services/`](./src/services/README.markdown)** - High-level services (Workers, DB, Crypto)
-  - **[`state/`](./src/state/README.markdown)** - State management and machines
-  - **[`sync/`](./src/sync/README.markdown)** - Data synchronization and conflict resolution
-  - **[`utils/`](./src/utils/README.markdown)** - Common utilities and helpers
-- **[`docs/`](./docs/README.markdown)** - Documentation and interactive examples
-- **[`scripts/`](./scripts/README.markdown)** - Build scripts and automation tools
-- **[`.github/`](./.github/README.markdown)** - Repository configuration and CI/CD
+- **[`src/`](./src/README.md)** - Source code modules for all library functionality
+  - **[`async/`](./src/async/README.md)** - Concurrency control, async queues, and CSP channels
+  - **[`core/`](./src/core/README.md)** - Iterator tools, caching, and plugin management
+  - **[`data/`](./src/data/README.md)** - Tokenization and data mapping utilities
+  - **[`dom/`](./src/dom/README.md)** - DOM manipulation and observation tools
+  - **[`forms/`](./src/forms/README.md)** - Advanced form handling and validation
+  - **[`i18n/`](./src/i18n/README.md)** - Internationalization support
+  - **[`platform/`](./src/platform/README.md)** - Platform-specific adapters
+  - **[`reactive/`](./src/reactive/README.md)** - Observable patterns and reactive programming
+  - **[`resiliance/`](./src/resiliance/README.md)** - Circuit breakers and failure handling
+  - **[`services/`](./src/services/README.md)** - High-level services (Workers, DB, Crypto)
+  - **[`state/`](./src/state/README.md)** - State management and machines
+  - **[`sync/`](./src/sync/README.md)** - Data synchronization and conflict resolution
+  - **[`utils/`](./src/utils/README.md)** - Common utilities and helpers
+- **[`docs/`](./docs/README.md)** - Documentation and interactive examples
+- **[`scripts/`](./scripts/README.md)** - Build scripts and automation tools
+- **[`.github/`](./.github/README.md)** - Repository configuration and CI/CD
 
 Each directory contains detailed README documentation explaining its contents and purpose.
 
@@ -313,7 +313,7 @@ For a deeper dive into the library's features and interactive demonstrations, pl
 
 - **[Infographic & Feature Overview](./docs/index.html)**
 - **[Live Interactive Examples](./docs/examples/index.html)**
-- **[Complete Documentation Directory](./docs/README.markdown)**
+- **[Complete Documentation Directory](./docs/README.md)**
 
 #### Module Documentation
 
@@ -321,25 +321,25 @@ Explore detailed documentation for each module:
 
 **Source Code Modules:**
 
-- **[Source Code Overview](./src/README.markdown)** - Complete overview of the library source structure
-- **[Async Operations](./src/async/README.markdown)** - Asynchronous utilities, concurrency control, and CSP patterns
-- **[Core Utilities](./src/core/README.markdown)** - Foundational utilities including caching and feature detection
-- **[Data Processing](./src/data/README.markdown)** - Tokenization and data transformation utilities
-- **[DOM Manipulation](./src/dom/README.markdown)** - DOM utilities and event handling
-- **[Forms Management](./src/forms/README.markdown)** - Form validation and control management
-- **[Internationalization](./src/i18n/README.markdown)** - i18n and localization support
-- **[Platform Adaptation](./src/platform/README.markdown)** - Cross-platform compatibility and Node.js support
-- **[Reactive Programming](./src/reactive/README.markdown)** - Observable patterns and reactive streams
-- **[Resilience Patterns](./src/resiliance/README.markdown)** - Circuit breaker and fault tolerance
-- **[Services](./src/services/README.markdown)** - Cryptographic utilities and background services
-- **[State Management](./src/state/README.markdown)** - Centralized state handling and reactive updates
-- **[Synchronization](./src/sync/README.markdown)** - Conflict resolution and coordination patterns
+- **[Source Code Overview](./src/README.md)** - Complete overview of the library source structure
+- **[Async Operations](./src/async/README.md)** - Asynchronous utilities, concurrency control, and CSP patterns
+- **[Core Utilities](./src/core/README.md)** - Foundational utilities including caching and feature detection
+- **[Data Processing](./src/data/README.md)** - Tokenization and data transformation utilities
+- **[DOM Manipulation](./src/dom/README.md)** - DOM utilities and event handling
+- **[Forms Management](./src/forms/README.md)** - Form validation and control management
+- **[Internationalization](./src/i18n/README.md)** - i18n and localization support
+- **[Platform Adaptation](./src/platform/README.md)** - Cross-platform compatibility and Node.js support
+- **[Reactive Programming](./src/reactive/README.md)** - Observable patterns and reactive streams
+- **[Resilience Patterns](./src/resiliance/README.md)** - Circuit breaker and fault tolerance
+- **[Services](./src/services/README.md)** - Cryptographic utilities and background services
+- **[State Management](./src/state/README.md)** - Centralized state handling and reactive updates
+- **[Synchronization](./src/sync/README.md)** - Conflict resolution and coordination patterns
 - **[Type Definitions](https://github.com/dylarcher/GenX/tree/main/dist)** - TypeScript definitions and interfaces
-- **[Utility Functions](./src/utils/README.markdown)** - Performance monitoring and helper utilities
+- **[Utility Functions](./src/utils/README.md)** - Performance monitoring and helper utilities
 
 **Configuration:**
 
-- **[GitHub Configuration](./.github/README.markdown)** - Repository automation and CI/CD setup
+- **[GitHub Configuration](./.github/README.md)** - Repository automation and CI/CD setup
 
 ---
 

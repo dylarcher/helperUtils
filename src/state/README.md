@@ -1,6 +1,6 @@
 # State Management Module
 
-> [GenX](../../README.markdown) > [src](../README.markdown) > [state](./)
+> [GenX](../../README.md) > [src](../README.md) > [state](./)
 
 This directory contains utilities for application state management within the GenX library, providing centralized state handling and reactive state updates.
 

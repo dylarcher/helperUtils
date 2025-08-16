@@ -1,6 +1,6 @@
 # Utility Functions Module
 
-> [GenX](../../README.markdown) > [src](../README.markdown) > [utils](./)
+> [GenX](../../README.md) > [src](../README.md) > [utils](./)
 
 This directory contains general-purpose utility functions and helper methods within the GenX library, providing commonly needed functionality across different modules.
 

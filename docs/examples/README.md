@@ -1,6 +1,6 @@
 # GenX Library Examples Directory
 
-> [GenX](../../README.markdown) > [docs](../README.markdown) > [examples](./)
+> [GenX](../../README.md) > [docs](../README.md) > [examples](./)
 
 This directory contains interactive examples and code demonstrations for the GenX library, providing hands-on learning resources and implementation guides for developers.
 
@@ -10,7 +10,7 @@ This directory contains interactive examples and code demonstrations for the Gen
 docs/examples/
 ├── index.html    # Examples showcase page with interactive demonstrations
 ├── main.js       # JavaScript for examples functionality and interaction
-└── README.markdown     # Documentation for the examples directory
+└── README.md     # Documentation for the examples directory
 ```
 
 ## Contents Overview

@@ -1,6 +1,6 @@
 # Forms Management Module
 
-> [GenX](../../README.markdown) > [src](../README.markdown) > [forms](./)
+> [GenX](../../README.md) > [src](../README.md) > [forms](./)
 
 This directory contains utilities for form handling, validation, and user input management within the GenX library, providing comprehensive tools for building robust form experiences.
 

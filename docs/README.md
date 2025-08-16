@@ -1,6 +1,6 @@
 # GenX Library Documentation Directory
 
-> [GenX](../README.markdown) > [docs](./)
+> [GenX](../README.md) > [docs](./)
 
 This directory contains the comprehensive documentation and visual resources for the GenX library, providing interactive guides, examples, and reference materials to help developers understand and implement the library's features.
 

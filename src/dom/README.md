@@ -1,6 +1,6 @@
 # DOM Manipulation Module
 
-> [GenX](../../README.markdown) > [src](../README.markdown) > [dom](./)
+> [GenX](../../README.md) > [src](../README.md) > [dom](./)
 
 This directory contains utilities for DOM (Document Object Model) manipulation and interaction within the GenX library, providing powerful tools for web document structure manipulation.
 

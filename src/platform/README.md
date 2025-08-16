@@ -1,6 +1,6 @@
 # Platform Adaptation Module
 
-> [GenX](../../README.markdown) > [src](../README.markdown) > [platform](./)
+> [GenX](../../README.md) > [src](../README.md) > [platform](./)
 
 This directory contains utilities for platform detection and environment adaptation within the GenX library, enabling applications to adapt behavior based on the runtime environment.
 

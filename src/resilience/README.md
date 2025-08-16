@@ -1,6 +1,6 @@
 # Resilience Patterns Module
 
-> [GenX](../../README.markdown) > [src](../README.markdown) > [resiliance](./)
+> [GenX](../../README.md) > [src](../README.md) > [resiliance](./)
 
 This directory contains utilities for implementing resilience patterns and fault tolerance mechanisms within the GenX library, enabling applications to handle failures gracefully and maintain stability.
 

@@ -1,6 +1,6 @@
 # Asynchronous Operations Module
 
-> [GenX](../../README.markdown) > [src](../README.markdown) > [async](./)
+> [GenX](../../README.md) > [src](../README.md) > [async](./)
 
 This directory contains utilities and tools for handling asynchronous operations, concurrency control, and Communicating Sequential Processes (CSP) patterns within the GenX library.
 

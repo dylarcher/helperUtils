@@ -1,6 +1,6 @@
 # Synchronization Module
 
-> [GenX](../../README.markdown) > [src](../README.markdown) > [sync](./)
+> [GenX](../../README.md) > [src](../README.md) > [sync](./)
 
 This directory contains utilities for synchronization patterns and coordination mechanisms within the GenX library, providing tools for managing concurrent operations and resolving conflicts.
 

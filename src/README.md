@@ -1,6 +1,6 @@
 # GenX Library Source Directory
 
-> [GenX](../README.markdown) > [src](./)
+> [GenX](../README.md) > [src](./)
 
 This directory contains the modular source code for the GenX library, organized into functional areas including core utilities, DOM manipulation, data handling, reactive programming, state management, async operations, forms, internationalization, platform detection, resilience patterns, services, synchronization, and utility functions.
 
@@ -64,21 +64,21 @@ Each module includes comprehensive testing with three types of test files:
 
 ### Core Modules
 
-**[async/](./async/README.markdown)** - Advanced concurrency control and async utilities
+**[async/](./async/README.md)** - Advanced concurrency control and async utilities
 
 - Pool-based task execution with concurrency limits
 - AsyncQueue for sequential task processing and streaming
 - CSP-style channels for communication
 - Debouncing, throttling, and timeout utilities
 
-**[core/](./core/README.markdown)** - Foundational utilities and abstractions
+**[core/](./core/README.md)** - Foundational utilities and abstractions
 
 - Lazy iterator tools following the iterator protocol
 - LRU cache with TTL and size limits
 - Feature detection for environment-specific optimizations
 - Plugin architecture for extensibility
 
-**[reactive/](./reactive/README.markdown)** - Observable patterns and reactive programming
+**[reactive/](./reactive/README.md)** - Observable patterns and reactive programming
 
 - Observable implementation with comprehensive operators
 - Reactive state management with automatic change tracking
@@ -86,19 +86,19 @@ Each module includes comprehensive testing with three types of test files:
 
 ### Specialized Modules
 
-**[resiliance/](./resiliance/README.markdown)** - Fault tolerance and failure handling
+**[resiliance/](./resiliance/README.md)** - Fault tolerance and failure handling
 
 - Circuit breaker pattern implementation
 - Bulkhead isolation and resource protection
 - Retry mechanisms with exponential backoff
 
-**[services/](./services/README.markdown)** - High-level service abstractions
+**[services/](./services/README.md)** - High-level service abstractions
 
 - Web Worker integration with generator support
 - Offline-first database with conflict resolution
 - Cryptographic services and key management
 
-**[utils/](./utils/README.markdown)** - Essential utilities and helpers
+**[utils/](./utils/README.md)** - Essential utilities and helpers
 
 - Performance monitoring and metrics collection
 - Error handling and custom error types

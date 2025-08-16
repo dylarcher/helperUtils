@@ -1,6 +1,6 @@
 # Internationalization Module
 
-> [GenX](../../README.markdown) > [src](../README.markdown) > [i18n](./)
+> [GenX](../../README.md) > [src](../README.md) > [i18n](./)
 
 This directory contains utilities for internationalization (i18n) and localization support within the GenX library, enabling applications to support multiple languages and regional preferences.
 
