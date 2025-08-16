@@ -2,8 +2,6 @@
 
 <!-- markdownlint-disable MD033 -->
 
-[<sup>Docs</sup>](../../../.github/README.md) <sup>›</sup> [<sup>Specs</sup>](../index.md): <sup>Reference</sup>
-
 This section provides a detailed reference for each module in the GenX library.
 
 ## Modules

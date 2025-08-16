@@ -42,7 +42,7 @@ export class MappedTokenNode {
     this.children = [];
     /** @type {Map<string, any[]>} */
     this.externalAssociations = new Map();
-    
+
     if (parent) {
       this.setParent(parent);
     }
@@ -193,7 +193,7 @@ export class TokenMapper {
         if (stack.length > 0) {
           stack.pop();
         }
-        // After popping, the end marker's parent is the new current parent
+
         const endParent = stack.length > 0 ? stack[stack.length - 1] : null;
         node.setParent(endParent);
       } else {

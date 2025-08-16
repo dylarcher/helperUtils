@@ -68,7 +68,6 @@ describe("Reactive Programming", () => {
 
       const subscription = observable.subscribe(() => {});
 
-      // Wait a bit for the subscription to be established
       await new Promise((resolve) => setTimeout(resolve, 10));
 
       subscription.unsubscribe();

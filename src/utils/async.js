@@ -107,7 +107,6 @@ export async function executeWithConcurrency(asyncFunctions, concurrency = 3) {
     }
   }
 
-  // Wait for all remaining promises to complete
   await Promise.all(executing);
 
   return results;
@@ -138,9 +137,7 @@ export async function* withPeriodicYield(generatorFn, yieldInterval = 1000) {
  * @returns {Function} Function that returns a Promise instead of using callbacks
  */
 export function promisify(callbackFn) {
-  return function (/** @type {any[]} */ ...args) {
-    /** @type {any} */
-    // @ts-ignore - Dynamic this context is intentional for promisify
+  return /** @this {any} */ function (/** @type {any[]} */ ...args) {
     const self = this;
     return new Promise((resolve, reject) => {
       callbackFn.call(
@@ -173,9 +170,6 @@ export function debounceAsync(asyncFn, delayMs) {
   let latestReject;
 
   return function (/** @type {any[]} */ ...args) {
-    /** @type {any} */
-    // @ts-ignore - Dynamic this context is intentional for debounceAsync
-    const self = this;
     return new Promise((resolve, reject) => {
       if (timeoutId) {
         clearTimeout(timeoutId);
@@ -211,9 +205,7 @@ export function throttleAsync(asyncFn, intervalMs) {
   /** @type {NodeJS.Timeout | undefined} */
   let timeoutId;
 
-  return function (/** @type {any[]} */ ...args) {
-    /** @type {any} */
-    // @ts-ignore - Dynamic this context is intentional for throttleAsync
+  return /** @this {any} */ function (/** @type {any[]} */ ...args) {
     const self = this;
     const now = Date.now();
     const timeSinceLastCall = now - lastCallTime;

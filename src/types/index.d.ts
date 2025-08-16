@@ -166,8 +166,6 @@ async function* debounceAsync$1(iterable, ms) {
       break;
     }
     lastValue = result.value;
-    // If next value comes before timeout, keep updating lastValue
-    // Only yield when timeout occurs or iterator is done
   }
 }
 
@@ -343,7 +341,6 @@ async function* pool(tasks, limit) {
   };
 
   try {
-    // Start initial tasks up to the limit
     for (let i = 0; i < limit; i++) {
       const nextTask = iterator.next();
       if (nextTask.done) break;
@@ -351,7 +348,6 @@ async function* pool(tasks, limit) {
     }
 
     while (executing.size > 0) {
-      // Wait for the first promise to complete
       const result = await Promise.race(
         Array.from(executing).map((p) =>
           p
@@ -380,7 +376,6 @@ async function* pool(tasks, limit) {
 
       yield result.value;
 
-      // Start new task if available and we're under the limit
       if (executing.size < limit) {
         const nextTask = iterator.next();
         if (!nextTask.done) {
@@ -389,7 +384,6 @@ async function* pool(tasks, limit) {
       }
     }
   } catch (error) {
-    // Clean up any remaining promises when error occurs
     await Promise.allSettled(executing);
     throw error;
   }
@@ -518,18 +512,17 @@ function createBufferedChannel(capacity) {
       if (closed) throw new Error("Channel closed");
       if (buffer.length < capacity) {
         buffer.push(value);
-        // If there are waiting puts and buffer has space, trigger next waiting put
+
         if (waiting.length && buffer.length < capacity) {
           const waitingFn = waiting.shift();
           if (waitingFn) waitingFn();
         }
         return Promise.resolve();
       } else {
-        // Block until buffer is drained, then resolve after a delay
         return new Promise((resolve) => {
           waiting.push(() => {
             buffer.push(value);
-            setTimeout(resolve, 50); // Only resolve after buffer is drained and 50ms delay
+            setTimeout(resolve, 50);
           });
         });
       }
@@ -542,9 +535,7 @@ function createBufferedChannel(capacity) {
         if (buffer.length > 0) {
           const value = buffer.shift();
 
-          // After taking from buffer, if there are waiting puts and buffer has space, trigger next waiting put
           if (waiting.length > 0 && buffer.length < capacity) {
-            // Trigger the waiting put, which will add to buffer and resolve after delay
             const waitingFn = waiting.shift();
             if (waitingFn) waitingFn();
           }
@@ -567,7 +558,6 @@ async function select(channels) {
   return new Promise((resolve) => {
     let resolved = false;
 
-    // Create async iterator for each channel
     const iterators = channels.map(async ({ channel, action }) => {
       try {
         const iterator = channel.iterate();
@@ -576,12 +566,9 @@ async function select(channels) {
           resolved = true;
           resolve(action(value));
         }
-      } catch (error) {
-        // Channel might be closed, ignore
-      }
+      } catch (error) {}
     });
 
-    // Wait for first channel to have a value
     Promise.race(iterators);
   });
 }
@@ -1669,7 +1656,6 @@ async function executeWithConcurrency(asyncFunctions, concurrency = 3) {
     }
   }
 
-  // Wait for all remaining promises to complete
   await Promise.all(executing);
 
   return results;
@@ -1702,7 +1688,7 @@ async function* withPeriodicYield(generatorFn, yieldInterval = 1000) {
 function promisify(callbackFn) {
   return function (/** @type {any[]} */ ...args) {
     /** @type {any} */
-    // @ts-ignore - Dynamic this context is intentional for promisify
+
     const self = this;
     return new Promise((resolve, reject) => {
       callbackFn.call(
@@ -1734,7 +1720,7 @@ function debounceAsync(asyncFn, delayMs) {
 
   return function (/** @type {any[]} */ ...args) {
     /** @type {any} */
-    // @ts-ignore - Dynamic this context is intentional for debounceAsync
+
     const self = this;
     return new Promise((resolve, reject) => {
       if (timeoutId) {
@@ -1771,7 +1757,7 @@ function throttleAsync(asyncFn, intervalMs) {
 
   return function (/** @type {any[]} */ ...args) {
     /** @type {any} */
-    // @ts-ignore - Dynamic this context is intentional for throttleAsync
+
     const self = this;
     const now = Date.now();
     const timeSinceLastCall = now - lastCallTime;
@@ -1838,11 +1824,15 @@ class MappedTokenNode {
   constructor(token, parent = null) {
     this.token = token;
     /** @type {MappedTokenNode|null} */
-    this._parent = parent;
+    this._parent = null;
     /** @type {MappedTokenNode[]} */
     this.children = [];
     /** @type {Map<string, any[]>} */
     this.externalAssociations = new Map();
+
+    if (parent) {
+      this.setParent(parent);
+    }
   }
 
   /**
@@ -1991,7 +1981,8 @@ class TokenMapper {
           stack.pop();
         }
 
-        node.setParent(currentParent);
+        const endParent = stack.length > 0 ? stack[stack.length - 1] : null;
+        node.setParent(endParent);
       } else {
         node.setParent(currentParent);
       }
@@ -2597,10 +2588,6 @@ declare namespace index$7 {
 }
 
 /**
- * Adapters for Node.js specific functionalities, enabling cross-platform compatibility.
- */
-
-/**
  * Creates a Node.js worker thread instance, adapting it to mimic the Web Worker API interface.
  * @param {string} scriptPath - Path to the worker script file (must be resolvable in Node.js).
  * @param {object} options - Worker options.
@@ -2623,7 +2610,6 @@ const createNodeWorker = async (scriptPath, options = {}) => {
 
     const worker = new Worker(scriptPath, options);
 
-    // Add browser-like properties to make it compatible with Web Worker API
     /** @type {((event: { data: any }) => void) | null} */
     /** @type {any} */ worker.onmessage = null;
     /** @type {((error: any) => void) | null} */
@@ -4199,7 +4185,6 @@ function withErrorHandling(fn, component, options = {}) {
 
   return async function wrappedFunction(/** @type {any[]} */ ...args) {
     try {
-      // @ts-ignore - Dynamic this context is intentional for error handling wrapper
       return await fn.apply(this, args);
     } catch (error) {
       const enhancedError = createError(
@@ -5093,13 +5078,6 @@ declare namespace index$2 {
   };
 }
 
-/**
- * (V6 Feature) Defines synchronization strategies for OfflineDBService.
- */
-
-/**
- * Base class/interface for synchronization strategies.
- */
 class SyncStrategy {
   constructor() {
     /** @type {any} */
@@ -5133,20 +5111,11 @@ class SyncStrategy {
     throw new Error("Method 'pullUpdates()' must be implemented.");
   }
 
-  /**
-   * Connect to the remote service
-   */
   connect() {}
 
-  /**
-   * Disconnect from the remote service
-   */
   disconnect() {}
 }
 
-/**
- * Polling strategy using the Fetch API (Standard HTTP).
- */
 class PollingSyncStrategy extends SyncStrategy {
   /**
    * @param {object} options
@@ -5210,9 +5179,6 @@ class PollingSyncStrategy extends SyncStrategy {
   }
 }
 
-/**
- * WebSocket strategy for real-time synchronization.
- */
 class WebSocketSyncStrategy extends SyncStrategy {
   /**
    * @param {object} options
@@ -5237,9 +5203,6 @@ class WebSocketSyncStrategy extends SyncStrategy {
     this.connect();
   }
 
-  /**
-   * Connect to the WebSocket server
-   */
   connect() {
     if (
       this.ws &&
@@ -5316,13 +5279,8 @@ class WebSocketSyncStrategy extends SyncStrategy {
     console.info(
       "[WebSocketSync] Pull requested. Relying on server push or implementing request/response pattern.",
     );
-    // WebSocket typically doesn't pull, it receives pushes
-    // This is a no-op for WebSocket strategy
   }
 
-  /**
-   * Disconnect from the WebSocket server
-   */
   disconnect() {
     if (this.ws) {
       this.ws.close();
@@ -5332,6 +5290,8 @@ class WebSocketSyncStrategy extends SyncStrategy {
 
 type index$1_PollingSyncStrategy = PollingSyncStrategy;
 declare const index$1_PollingSyncStrategy: typeof PollingSyncStrategy;
+type index$1_SyncStrategy = SyncStrategy;
+declare const index$1_SyncStrategy: typeof SyncStrategy;
 type index$1_WebSocketSyncStrategy = WebSocketSyncStrategy;
 declare const index$1_WebSocketSyncStrategy: typeof WebSocketSyncStrategy;
 declare const index$1_higherVersionWins: typeof higherVersionWins;
@@ -5341,6 +5301,7 @@ declare const index$1_timestampLWW: typeof timestampLWW;
 declare namespace index$1 {
   export {
     index$1_PollingSyncStrategy as PollingSyncStrategy,
+    index$1_SyncStrategy as SyncStrategy,
     index$1_WebSocketSyncStrategy as WebSocketSyncStrategy,
     index$1_higherVersionWins as higherVersionWins,
     index$1_manualResolver as manualResolver,

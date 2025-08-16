@@ -2,8 +2,6 @@
 
 <!-- markdownlint-disable MD033 -->
 
-[<sup>Docs</sup>](../../../.github/README.md) <sup>»</sup> [<sup>Specs</sup>](../index.md) <sup>›</sup> [<sup>Reference</sup>](../reference/index.html)<sup>: _DOM_</sup>
-
 This module contains utilities for DOM (Document Object Model) manipulation and interaction within the GenX library, providing powerful tools for web document structure manipulation.
 
 ## Directory Structure

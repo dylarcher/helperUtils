@@ -2,8 +2,6 @@
 
 <!-- markdownlint-disable MD033 -->
 
-[<sup>Docs</sup>](../../../.github/README.md) <sup>»</sup> [<sup>Specs</sup>](../index.md) <sup>›</sup> [<sup>Reference</sup>](../reference/index.md)<sup>: _Services_</sup>
-
 This module contains service utilities and specialized functionality within the GenX library, providing cryptographic operations, worker management, offline storage, and security key management.
 
 ## Directory Structure

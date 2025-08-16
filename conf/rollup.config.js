@@ -12,27 +12,22 @@ import del from "rollup-plugin-delete";
  * @returns {string|null} Chunk name or null for default chunking
  */
 const createManualChunks = (id) => {
-  // Vendor dependencies
   if (id.includes("node_modules")) {
     return "vendor";
   }
 
-  // Core modules that are frequently used together
   if (id.includes("/core/") || id.includes("/utils/")) {
     return "core";
   }
 
-  // Async-related modules
   if (id.includes("/async/") || id.includes("/reactive/")) {
     return "async";
   }
 
-  // Services and data handling
   if (id.includes("/services/") || id.includes("/data/")) {
     return "services";
   }
 
-  // UI-related modules
   if (id.includes("/dom/") || id.includes("/forms/") || id.includes("/i18n/")) {
     return "ui";
   }
@@ -46,14 +41,12 @@ const createManualChunks = (id) => {
 export default defineConfig({
   input: "src/index.js",
   output: [
-    // ES Module (modern browsers)
     {
       file: "lib/index.mjs",
       format: "es",
       sourcemap: true,
       minifyInternalExports: true,
     },
-    // CommonJS (Node.js)
     {
       file: "lib/index.cjs",
       format: "cjs",
@@ -61,7 +54,6 @@ export default defineConfig({
       minifyInternalExports: true,
       exports: "named",
     },
-    // UMD (Universal)
     {
       file: "lib/index.umd.js",
       format: "umd",
@@ -69,14 +61,12 @@ export default defineConfig({
       sourcemap: true,
       minifyInternalExports: true,
     },
-    // AMD (RequireJS)
     {
       file: "lib/index.amd.js",
       format: "amd",
       sourcemap: true,
       minifyInternalExports: true,
     },
-    // IIFE (Browser global)
     {
       file: "lib/index.js",
       format: "iife",
@@ -84,14 +74,12 @@ export default defineConfig({
       sourcemap: true,
       minifyInternalExports: true,
     },
-    // SystemJS (Legacy browsers)
     {
       file: "lib/index.system.js",
       format: "system",
       sourcemap: true,
       minifyInternalExports: true,
     },
-    // Modern ES modules with chunking
     {
       dir: "lib/internals",
       format: "es",

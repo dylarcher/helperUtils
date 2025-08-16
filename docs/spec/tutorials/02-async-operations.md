@@ -2,8 +2,6 @@
 
 <!-- markdownlint-disable MD033 -->
 
-[<sup>Docs</sup>](../../../.github/README.md) <sup>»</sup> [<sup>Specs</sup>](../../index.md) <sup>›</sup> <sup>**Tutorials**: _Async Operations_</sup>
-
 This tutorial demonstrates how to use GenX's `async` module to manage concurrency and asynchronous queues, enabling efficient handling of multiple asynchronous tasks.
 
 ## Concurrency Control with `pool()`
@@ -19,7 +17,7 @@ import { pool } from "genx/async";
 
 const tasks = Array.from({ length: 100 }, (_, i) => async () => {
   console.log(`Starting task ${i}`);
-  // Simulate an API call
+
   await new Promise((resolve) => setTimeout(resolve, Math.random() * 1000));
   console.log(`Completed task ${i}`);
   return `Data from API ${i}`;
@@ -50,7 +48,7 @@ const queue = new AsyncQueue();
 
 async function processData(data) {
   console.log(`Processing: ${data}`);
-  await new Promise((resolve) => setTimeout(resolve, 500)); // Simulate work
+  await new Promise((resolve) => setTimeout(resolve, 500));
   return `Processed: ${data}`;
 }
 

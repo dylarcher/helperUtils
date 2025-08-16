@@ -1,5 +1,4 @@
 import { initializeTheme } from "../theme.js";
-// Import all modules
 import { debounceAsync } from "../../src/async/asyncTools.js";
 import { AsyncQueue } from "../../src/async/concurrency.js";
 import { map } from "../../src/core/iteratorTools.js";
@@ -15,23 +14,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   console.info("--- GenX Examples Initialized ---");
 
-  // --- Navigation ---
   const sections = document.querySelectorAll(".module-section");
   const navLinks = document.querySelectorAll(".nav-link, .mobile-tab");
 
   const observer = new IntersectionObserver(
     (entries) => {
       let activeSectionId = null;
-      // Find the last intersecting section. This is a simple way to handle
-      // scrolling past multiple sections quickly.
+
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           activeSectionId = entry.target.id;
         }
       });
 
-      // Only update if there is an active section. This prevents
-      // de-activating all links when scrolling through a gap.
       if (activeSectionId) {
         navLinks.forEach((link) => {
           const isActive = link.getAttribute("href") === `#${activeSectionId}`;
@@ -68,15 +63,12 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // --- Examples Initialization ---
-  // Iterator Tools
   (() => {
     const numbers = [1, 2, 3, 4, 5];
     const squared = map(numbers, (x) => x * x);
     console.info("map() result:", [...squared]);
   })();
 
-  // State Management
   (() => {
     const counterOutput = document.getElementById("counter-output");
     const incrementBtn = document.getElementById("increment-btn");
@@ -92,7 +84,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   })();
 
-  // Async & Concurrency
   (async () => {
     const inputEl = document.getElementById("debounce-input");
     const outputEl = document.getElementById("debounce-output");
@@ -109,7 +100,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   })();
 
-  // Data Structures
   (async () => {
     const css = ".my-class { color: #FFF; }";
     const rules = new Map([
@@ -136,7 +126,6 @@ document.addEventListener("DOMContentLoaded", () => {
     console.info("AST Root:", rootNode);
   })();
 
-  // DOM Observers
   (() => {
     const animateBtn = document.getElementById("animate-btn");
     const progressBar = document.getElementById("progress-bar");
@@ -152,7 +141,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   })();
 
-  // Services
   (() => {
     const addDataBtn = document.getElementById("add-data-btn");
     const getDataBtn = document.getElementById("get-data-btn");
@@ -211,7 +199,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   })();
 
-  // Encryption Example
   (() => {
     const addBtn = document.getElementById("encrypt-add-btn");
     const getBtn = document.getElementById("encrypt-get-btn");
@@ -290,7 +277,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   })();
 
-  // Migration Example
   (() => {
     const runBtn = document.getElementById("run-migration-btn");
     const statusEl = document.getElementById("migration-db-status");

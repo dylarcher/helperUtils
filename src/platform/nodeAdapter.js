@@ -1,10 +1,6 @@
 import { Platform, features } from "../core/featureDetection.js";
 
 /**
- * Adapters for Node.js specific functionalities, enabling cross-platform compatibility.
- */
-
-/**
  * Creates a Node.js worker thread instance, adapting it to mimic the Web Worker API interface.
  * @param {string} scriptPath - Path to the worker script file (must be resolvable in Node.js).
  * @param {object} options - Worker options.
@@ -27,7 +23,6 @@ export const createNodeWorker = async (scriptPath, options = {}) => {
 
     const worker = new Worker(scriptPath, options);
 
-    // Add browser-like properties to make it compatible with Web Worker API
     /** @type {((event: { data: any }) => void) | null} */
     /** @type {any} */ (worker).onmessage = null;
     /** @type {((error: any) => void) | null} */

@@ -2,8 +2,6 @@
 
 <!-- markdownlint-disable MD033 -->
 
-[<sup>Docs</sup>](../../../.github/README.md) <sup>»</sup> [<sup>Specs</sup>](../../index.md) <sup>›</sup> [<sup>Explanation</sup>](../../)<sup>: _Design Philosophy_</sup>
-
 GenX's core is built on JavaScript [Generators](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Generator) and the iterator protocol. This enables **lazy evaluation**, where computations are performed only when needed.
 
 This approach offers significant advantages:

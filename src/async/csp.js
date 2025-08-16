@@ -28,18 +28,17 @@ export function createBufferedChannel(capacity) {
       if (closed) throw new Error("Channel closed");
       if (buffer.length < capacity) {
         buffer.push(value);
-        // If there are waiting puts and buffer has space, trigger next waiting put
+
         if (waiting.length && buffer.length < capacity) {
           const waitingFn = waiting.shift();
           if (waitingFn) waitingFn();
         }
         return Promise.resolve();
       } else {
-        // Block until buffer is drained, then resolve after a delay
         return new Promise((resolve) => {
           waiting.push(() => {
             buffer.push(value);
-            setTimeout(resolve, 50); // Only resolve after buffer is drained and 50ms delay
+            setTimeout(resolve, 50);
           });
         });
       }
@@ -52,9 +51,7 @@ export function createBufferedChannel(capacity) {
         if (buffer.length > 0) {
           const value = buffer.shift();
 
-          // After taking from buffer, if there are waiting puts and buffer has space, trigger next waiting put
           if (waiting.length > 0 && buffer.length < capacity) {
-            // Trigger the waiting put, which will add to buffer and resolve after delay
             const waitingFn = waiting.shift();
             if (waitingFn) waitingFn();
           }
@@ -77,7 +74,6 @@ export async function select(channels) {
   return new Promise((resolve) => {
     let resolved = false;
 
-    // Create async iterator for each channel
     const iterators = channels.map(async ({ channel, action }) => {
       try {
         const iterator = channel.iterate();
@@ -86,12 +82,9 @@ export async function select(channels) {
           resolved = true;
           resolve(action(value));
         }
-      } catch (error) {
-        // Channel might be closed, ignore
-      }
+      } catch (error) {}
     });
 
-    // Wait for first channel to have a value
     Promise.race(iterators);
   });
 }

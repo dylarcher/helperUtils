@@ -39,19 +39,16 @@ describe("State Management", () => {
 
     unsubscribe();
     state.count = 2;
-    expect(listener).toHaveBeenCalledTimes(1); // Should not be called after unsubscribe
+    expect(listener).toHaveBeenCalledTimes(1);
   });
 
   test("createReactiveState updates generator receives new state", () => {
     const { state, updates } = createReactiveState({ value: "initial" });
 
-    // The generator should start with the initial state
     expect(updates.next().value).toEqual({ value: "initial" });
 
-    // Change the state
     state.value = "updated";
 
-    // The generator should receive the new state
     expect(updates.next().value).toEqual({ value: "updated" });
   });
 

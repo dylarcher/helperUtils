@@ -19,9 +19,8 @@ describe("Services Tests", () => {
 
         expect(salt1).toBeInstanceOf(Uint8Array);
         expect(salt1.length).toBeGreaterThan(0);
-        expect(salt1).not.toEqual(salt2); // Different salts each time
+        expect(salt1).not.toEqual(salt2);
       } catch (error) {
-        // Expected in test environment without crypto support
         expect(error.message).toContain("Web Crypto API");
       }
     });
@@ -33,7 +32,6 @@ describe("Services Tests", () => {
         const key = await deriveKey(password, salt);
         expect(key).toBeDefined();
       } catch (error) {
-        // Expected in test environment without crypto support
         expect(error.message).toContain("Web Crypto API");
       }
     });
@@ -56,13 +54,12 @@ describe("Services Tests", () => {
         );
         expect(decrypted).toEqual(data);
       } catch (error) {
-        // Expected in test environment without crypto support
         expect(error.message).toContain("Web Crypto API");
       }
     });
 
     test("bufferToBase64 converts buffer to base64", () => {
-      const buffer = new Uint8Array([72, 101, 108, 108, 111]).buffer; // "Hello"
+      const buffer = new Uint8Array([72, 101, 108, 108, 111]).buffer;
       const base64 = bufferToBase64(buffer);
       expect(typeof base64).toBe("string");
       expect(base64.length).toBeGreaterThan(0);
@@ -96,7 +93,6 @@ describe("Services Tests", () => {
         expect(encrypted1.ciphertext).not.toEqual(encrypted2.ciphertext);
         expect(encrypted1.iv).not.toEqual(encrypted2.iv);
       } catch (error) {
-        // Skip test if crypto not available or other issues
         expect(error.message).toMatch(/not available|CryptoKey|encrypt/);
       }
     });
@@ -123,7 +119,6 @@ describe("Services Tests", () => {
         const manager = new SecureKeyManager();
         expect(manager).toBeInstanceOf(SecureKeyManager);
       } catch (error) {
-        // Expected in test environment without crypto support
         expect(error.message).toContain("not supported");
       }
     });
@@ -135,7 +130,6 @@ describe("Services Tests", () => {
         expect(result).toHaveProperty("key");
         expect(result).toHaveProperty("salt");
       } catch (error) {
-        // Expected in test environment without crypto support
         expect(error.message).toContain("not supported");
       }
     });
@@ -146,7 +140,6 @@ describe("Services Tests", () => {
         const { key: oldKey, salt } =
           await manager.generateKeyFromPassword("old-password");
         const handler = async (oldKey, newKey) => {
-          // Mock re-encryption handler
           expect(oldKey).toBeDefined();
           expect(newKey).toBeDefined();
         };
@@ -155,7 +148,6 @@ describe("Services Tests", () => {
         expect(result).toHaveProperty("key");
         expect(result).toHaveProperty("salt");
       } catch (error) {
-        // Expected in test environment without crypto support
         expect(error.message).toContain("not supported");
       }
     });
@@ -184,7 +176,6 @@ describe("Services Tests", () => {
         manager.setKeyRotationHandler(handler);
         expect(manager.keyRotationHandler).toBe(handler);
       } catch (error) {
-        // SecureKeyManager doesn't have setKeyRotationHandler method
         expect(error.message).toContain(
           "setKeyRotationHandler is not a function",
         );
@@ -198,7 +189,6 @@ describe("Services Tests", () => {
         expect(key).toBeDefined();
         expect(manager.getCurrentKey()).toBe(key);
       } catch (error) {
-        // SecureKeyManager doesn't have generateKey method
         expect(error.message).toContain("generateKey is not a function");
       }
     });
@@ -213,7 +203,6 @@ describe("Services Tests", () => {
         await manager.rotateKey();
         expect(handler).toHaveBeenCalled();
       } catch (error) {
-        // SecureKeyManager doesn't have generateKey method
         expect(error.message).toContain("generateKey is not a function");
       }
     });
@@ -221,20 +210,19 @@ describe("Services Tests", () => {
 });
 
 describe("GeneratorWorkerService Tests", () => {
-  let GeneratorWorkerService;
+  let GeneratorWorkerService, AdaptiveWorkerPool;
 
   beforeAll(async () => {
     try {
       const module = await import("./GeneratorWorkerService.js");
       GeneratorWorkerService = module.GeneratorWorkerService;
-    } catch (error) {
-      // Service not available in this environment
-    }
+      AdaptiveWorkerPool = module.AdaptiveWorkerPool;
+    } catch (error) {}
   });
 
   test("creates instance with default options", () => {
     if (!GeneratorWorkerService) {
-      expect(true).toBe(true); // Skip if not available
+      expect(true).toBe(true);
       return;
     }
 
@@ -245,14 +233,13 @@ describe("GeneratorWorkerService Tests", () => {
       expect(service.poolSize).toBeGreaterThan(0);
       expect(service.cspPolicyName).toBe("genx-worker-service");
     } catch (error) {
-      // Expected in test environment without web workers
       expect(error.message).toContain("Worker");
     }
   });
 
   test("creates instance with custom options", () => {
     if (!GeneratorWorkerService) {
-      expect(true).toBe(true); // Skip if not available
+      expect(true).toBe(true);
       return;
     }
 
@@ -263,7 +250,6 @@ describe("GeneratorWorkerService Tests", () => {
       expect(service.poolSize).toBe(2);
       expect(service.cspPolicyName).toBe("custom-policy");
     } catch (error) {
-      // Expected in test environment without web workers
       expect(error.message).toContain("Worker");
     }
   });
@@ -308,7 +294,6 @@ describe("GeneratorWorkerService Tests", () => {
       return;
     }
 
-    // Mock Trusted Types support
     const originalWindow = global.window;
     global.window = {
       trustedTypes: {
@@ -329,6 +314,110 @@ describe("GeneratorWorkerService Tests", () => {
     }
   });
 
+  test("handles CSP policy creation errors", () => {
+    if (!GeneratorWorkerService) {
+      expect(true).toBe(true);
+      return;
+    }
+
+    const originalWindow = global.window;
+    const originalConsole = console.warn;
+    console.warn = vi.fn();
+
+    global.window = {
+      trustedTypes: {
+        createPolicy: vi.fn().mockImplementation(() => {
+          throw new Error("Policy creation failed");
+        }),
+      },
+    };
+
+    try {
+      const service = new GeneratorWorkerService("test-worker.js");
+      service.initCSP();
+      expect(console.warn).toHaveBeenCalledWith(
+        "Failed to create Trusted Types policy:",
+        expect.any(Error),
+      );
+    } catch (error) {
+      expect(error.message).toContain("Worker");
+    } finally {
+      global.window = originalWindow;
+      console.warn = originalConsole;
+    }
+  });
+
+  test("validates trusted script URLs", () => {
+    if (!GeneratorWorkerService) {
+      expect(true).toBe(true);
+      return;
+    }
+
+    const originalWindow = global.window;
+    let policyHandler;
+
+    global.window = {
+      trustedTypes: {
+        createPolicy: vi.fn().mockImplementation((name, policy) => {
+          policyHandler = policy;
+          return {
+            createScriptURL: policy.createScriptURL,
+          };
+        }),
+      },
+    };
+
+    try {
+      const service = new GeneratorWorkerService("test-worker.js");
+      service.initCSP();
+
+      expect(policyHandler.createScriptURL("test-worker.js")).toBe(
+        "test-worker.js",
+      );
+
+      expect(() =>
+        policyHandler.createScriptURL("malicious-script.js"),
+      ).toThrow("Untrusted URL");
+    } catch (error) {
+      expect(error.message).toContain("Worker");
+    } finally {
+      global.window = originalWindow;
+    }
+  });
+
+  test("handles worker creation failure in browser", async () => {
+    if (!GeneratorWorkerService) {
+      expect(true).toBe(true);
+      return;
+    }
+
+    const originalConsole = console.error;
+    console.error = vi.fn();
+
+    const platformModule = await import("../core/featureDetection.js");
+    const originalIsNode = platformModule.Platform.isNode;
+    platformModule.Platform.isNode = false;
+
+    global.Worker = vi.fn().mockImplementation(() => {
+      throw new Error("Failed to create browser worker");
+    });
+
+    try {
+      const service = new GeneratorWorkerService("test-worker.js");
+      const worker = await service.createWorker();
+      expect(worker).toBeNull();
+      expect(console.error).toHaveBeenCalledWith(
+        "Failed to create browser worker:",
+        expect.any(Error),
+      );
+    } catch (error) {
+      expect(error.message).toContain("Worker");
+    } finally {
+      console.error = originalConsole;
+      platformModule.Platform.isNode = originalIsNode;
+    }
+  });
+
   test("handles worker message types correctly", () => {
     if (!GeneratorWorkerService) {
       expect(true).toBe(true);
@@ -339,10 +428,172 @@ describe("GeneratorWorkerService Tests", () => {
       const service = new GeneratorWorkerService("test-worker.js");
       const mockWorker = { isReady: false };
 
-      // Test WORKER_READY message
       const readyMessage = { type: "WORKER_READY", payload: null, jobId: null };
       service.handleWorkerMessage(mockWorker, readyMessage);
       expect(mockWorker.isReady).toBe(true);
+    } catch (error) {
+      expect(error.message).toContain("Worker");
+    }
+  });
+
+  test("handles JOB_RESULT message", () => {
+    if (!GeneratorWorkerService) {
+      expect(true).toBe(true);
+      return;
+    }
+
+    try {
+      const service = new GeneratorWorkerService("test-worker.js");
+      const mockWorker = { isReady: true };
+      const jobId = "test-job-123";
+      const result = { data: "test result" };
+
+      const mockJob = {
+        resolve: vi.fn(),
+        reject: vi.fn(),
+      };
+      service.activeJobs.set(jobId, mockJob);
+
+      const cleanupSpy = vi.spyOn(service, "cleanupJob");
+
+      const resultMessage = { type: "JOB_RESULT", payload: result, jobId };
+      service.handleWorkerMessage(mockWorker, resultMessage);
+
+      expect(mockJob.resolve).toHaveBeenCalledWith(result);
+      expect(cleanupSpy).toHaveBeenCalledWith(jobId, mockWorker);
+    } catch (error) {
+      expect(error.message).toContain("Worker");
+    }
+  });
+
+  test("handles JOB_PROGRESS message", () => {
+    if (!GeneratorWorkerService) {
+      expect(true).toBe(true);
+      return;
+    }
+
+    try {
+      const service = new GeneratorWorkerService("test-worker.js");
+      const mockWorker = { isReady: true };
+      const jobId = "test-job-123";
+      const progress = { completed: 50, total: 100 };
+
+      const mockJob = {
+        onProgress: vi.fn(),
+      };
+      service.activeJobs.set(jobId, mockJob);
+
+      const progressMessage = {
+        type: "JOB_PROGRESS",
+        payload: progress,
+        jobId,
+      };
+      service.handleWorkerMessage(mockWorker, progressMessage);
+
+      expect(mockJob.onProgress).toHaveBeenCalledWith(progress);
+    } catch (error) {
+      expect(error.message).toContain("Worker");
+    }
+  });
+
+  test("handles JOB_ERROR message", () => {
+    if (!GeneratorWorkerService) {
+      expect(true).toBe(true);
+      return;
+    }
+
+    try {
+      const service = new GeneratorWorkerService("test-worker.js");
+      const mockWorker = { isReady: true };
+      const jobId = "test-job-123";
+      const error = { error: "Task failed" };
+
+      const mockJob = {
+        resolve: vi.fn(),
+        reject: vi.fn(),
+      };
+      service.activeJobs.set(jobId, mockJob);
+
+      const cleanupSpy = vi.spyOn(service, "cleanupJob");
+
+      const errorMessage = { type: "JOB_ERROR", payload: error, jobId };
+      service.handleWorkerMessage(mockWorker, errorMessage);
+
+      expect(mockJob.reject).toHaveBeenCalledWith(expect.any(Error));
+      expect(cleanupSpy).toHaveBeenCalledWith(jobId, mockWorker);
+    } catch (error) {
+      expect(error.message).toContain("Worker");
+    }
+  });
+
+  test("handles unknown message types", () => {
+    if (!GeneratorWorkerService) {
+      expect(true).toBe(true);
+      return;
+    }
+
+    try {
+      const service = new GeneratorWorkerService("test-worker.js");
+      const mockWorker = { isReady: true };
+
+      const unknownMessage = {
+        type: "UNKNOWN_TYPE",
+        payload: {},
+        jobId: "test",
+      };
+
+      expect(() => {
+        service.handleWorkerMessage(mockWorker, unknownMessage);
+      }).not.toThrow();
+    } catch (error) {
+      expect(error.message).toContain("Worker");
+    }
+  });
+
+  test("cleans up jobs correctly", () => {
+    if (!GeneratorWorkerService) {
+      expect(true).toBe(true);
+      return;
+    }
+
+    try {
+      const service = new GeneratorWorkerService("test-worker.js");
+      const mockWorker = { isReady: true, isTerminating: false };
+      const jobId = "test-job-123";
+
+      service.activeJobs.set(jobId, { worker: mockWorker });
+      service.idleWorkers.enqueueValue = vi.fn();
+
+      const processQueueSpy = vi.spyOn(service, "processQueue");
+
+      service.cleanupJob(jobId, mockWorker);
+
+      expect(service.activeJobs.has(jobId)).toBe(false);
+      expect(service.idleWorkers.enqueueValue).toHaveBeenCalledWith(mockWorker);
+      expect(processQueueSpy).toHaveBeenCalled();
+    } catch (error) {
+      expect(error.message).toContain("Worker");
+    }
+  });
+
+  test("skips idle worker requeue for terminating workers", () => {
+    if (!GeneratorWorkerService) {
+      expect(true).toBe(true);
+      return;
+    }
+
+    try {
+      const service = new GeneratorWorkerService("test-worker.js");
+      const mockWorker = { isReady: true, isTerminating: true };
+      const jobId = "test-job-123";
+
+      service.activeJobs.set(jobId, { worker: mockWorker });
+      service.idleWorkers.enqueueValue = vi.fn();
+
+      service.cleanupJob(jobId, mockWorker);
+
+      expect(service.activeJobs.has(jobId)).toBe(false);
+      expect(service.idleWorkers.enqueueValue).not.toHaveBeenCalled();
     } catch (error) {
       expect(error.message).toContain("Worker");
     }
@@ -376,10 +627,379 @@ describe("GeneratorWorkerService Tests", () => {
       const mockError = new Error("Test error");
 
       const emitSpy = vi.spyOn(service, "emit");
+      const replaceWorkerSpy = vi
+        .spyOn(service, "replaceWorker")
+        .mockImplementation(() => {});
+
       service.handleWorkerError(mockWorker, mockError);
 
-      // Should handle error without throwing
-      expect(service).toBeDefined();
+      expect(emitSpy).toHaveBeenCalledWith("workerError", {
+        worker: mockWorker,
+        error: mockError,
+      });
+      expect(replaceWorkerSpy).toHaveBeenCalledWith(mockWorker);
+    } catch (error) {
+      expect(error.message).toContain("Worker");
+    }
+  });
+
+  test("replaces failed workers", async () => {
+    if (!GeneratorWorkerService) {
+      expect(true).toBe(true);
+      return;
+    }
+
+    try {
+      const service = new GeneratorWorkerService("test-worker.js");
+      const mockWorker = { terminate: vi.fn(), isTerminating: false };
+      const mockNewWorker = { isReady: false, postMessage: vi.fn() };
+
+      service.workers = [mockWorker];
+      service.registeredTasks.add("testTask");
+
+      service.createWorker = vi.fn().mockResolvedValue(mockNewWorker);
+      const processQueueSpy = vi.spyOn(service, "processQueue");
+
+      await service.replaceWorker(mockWorker);
+
+      expect(mockWorker.isTerminating).toBe(true);
+      expect(mockWorker.terminate).toHaveBeenCalled();
+      expect(service.workers).toContain(mockNewWorker);
+      expect(service.workers).not.toContain(mockWorker);
+      expect(processQueueSpy).toHaveBeenCalled();
+    } catch (error) {
+      expect(error.message).toContain("Worker");
+    }
+  });
+
+  test("requeues jobs from failed workers", async () => {
+    if (!GeneratorWorkerService) {
+      expect(true).toBe(true);
+      return;
+    }
+
+    try {
+      const service = new GeneratorWorkerService("test-worker.js");
+      const mockWorker = { terminate: vi.fn(), isTerminating: false };
+      const jobId = "test-job-123";
+
+      const mockJob = {
+        worker: mockWorker,
+        priority: 1,
+        jobId,
+        taskName: "testTask",
+      };
+
+      service.activeJobs.set(jobId, mockJob);
+      service.workers = [mockWorker];
+
+      service.createWorker = vi.fn().mockResolvedValue(null);
+
+      await service.replaceWorker(mockWorker);
+
+      expect(service.activeJobs.has(jobId)).toBe(false);
+      expect(service.jobQueue).toContainEqual(
+        expect.objectContaining({
+          jobId,
+          priority: 6,
+        }),
+      );
+    } catch (error) {
+      expect(error.message).toContain("Worker");
+    }
+  });
+
+  test("registers tasks correctly", () => {
+    if (!GeneratorWorkerService) {
+      expect(true).toBe(true);
+      return;
+    }
+
+    try {
+      const service = new GeneratorWorkerService("test-worker.js");
+      const mockWorker = { postMessage: vi.fn() };
+      service.workers = [mockWorker];
+      service.isSupported = true;
+
+      service.registerTask("testTask");
+
+      expect(service.registeredTasks.has("testTask")).toBe(true);
+      expect(mockWorker.postMessage).toHaveBeenCalledWith({
+        type: "REGISTER_TASK",
+        payload: { taskName: "testTask" },
+      });
+    } catch (error) {
+      expect(error.message).toContain("Worker");
+    }
+  });
+
+  test("skips duplicate task registration", () => {
+    if (!GeneratorWorkerService) {
+      expect(true).toBe(true);
+      return;
+    }
+
+    try {
+      const service = new GeneratorWorkerService("test-worker.js");
+      const mockWorker = { postMessage: vi.fn() };
+      service.workers = [mockWorker];
+      service.isSupported = true;
+
+      service.registerTask("testTask");
+      service.registerTask("testTask");
+
+      expect(service.registeredTasks.has("testTask")).toBe(true);
+      expect(mockWorker.postMessage).toHaveBeenCalledTimes(1);
+    } catch (error) {
+      expect(error.message).toContain("Worker");
+    }
+  });
+
+  test("submits jobs successfully", async () => {
+    if (!GeneratorWorkerService) {
+      expect(true).toBe(true);
+      return;
+    }
+
+    try {
+      const service = new GeneratorWorkerService("test-worker.js");
+      service.isSupported = true;
+      service.registeredTasks.add("testTask");
+
+      const processQueueSpy = vi.spyOn(service, "processQueue");
+
+      const jobPromise = service.submitJob(
+        "testTask",
+        { data: "test" },
+        { priority: 5 },
+      );
+
+      expect(service.jobQueue.length).toBe(1);
+      expect(service.jobQueue[0].taskName).toBe("testTask");
+      expect(service.jobQueue[0].priority).toBe(5);
+      expect(processQueueSpy).toHaveBeenCalled();
+
+      expect(jobPromise).toBeInstanceOf(Promise);
+    } catch (error) {
+      expect(error.message).toContain("Worker");
+    }
+  });
+
+  test("rejects jobs for unregistered tasks", async () => {
+    if (!GeneratorWorkerService) {
+      expect(true).toBe(true);
+      return;
+    }
+
+    try {
+      const service = new GeneratorWorkerService("test-worker.js");
+      service.isSupported = true;
+
+      await expect(service.submitJob("unregisteredTask", {})).rejects.toThrow(
+        'Task "unregisteredTask" is not registered',
+      );
+    } catch (error) {
+      expect(error.message).toContain("Worker");
+    }
+  });
+
+  test("rejects jobs when workers not supported", async () => {
+    if (!GeneratorWorkerService) {
+      expect(true).toBe(true);
+      return;
+    }
+
+    try {
+      const service = new GeneratorWorkerService("test-worker.js");
+      service.isSupported = false;
+
+      await expect(service.submitJob("testTask", {})).rejects.toThrow(
+        "Workers are not supported",
+      );
+    } catch (error) {
+      expect(error.message).toContain("Worker");
+    }
+  });
+
+  test("handles job abortion", () => {
+    if (!GeneratorWorkerService) {
+      expect(true).toBe(true);
+      return;
+    }
+
+    try {
+      const service = new GeneratorWorkerService("test-worker.js");
+      const mockWorker = { postMessage: vi.fn() };
+      const jobId = "test-job-123";
+
+      const mockJob = { worker: mockWorker };
+      service.activeJobs.set(jobId, mockJob);
+
+      service.abortJob(jobId, "manual");
+
+      expect(mockWorker.postMessage).toHaveBeenCalledWith({
+        type: "ABORT_JOB",
+        jobId,
+      });
+    } catch (error) {
+      expect(error.message).toContain("Worker");
+    }
+  });
+
+  test("handles queued job abortion", () => {
+    if (!GeneratorWorkerService) {
+      expect(true).toBe(true);
+      return;
+    }
+
+    try {
+      const service = new GeneratorWorkerService("test-worker.js");
+      const jobId = "test-job-123";
+
+      const mockJob = {
+        jobId,
+        reject: vi.fn(),
+      };
+      service.jobQueue = [mockJob];
+
+      service.abortJob(jobId, "timeout");
+
+      expect(service.jobQueue.length).toBe(0);
+      expect(mockJob.reject).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: "Job aborted: timeout",
+          name: "AbortError",
+        }),
+      );
+    } catch (error) {
+      expect(error.message).toContain("Worker");
+    }
+  });
+
+  test("AdaptiveWorkerPool scales up workers", async () => {
+    if (!AdaptiveWorkerPool) {
+      expect(true).toBe(true);
+      return;
+    }
+
+    try {
+      const service = new AdaptiveWorkerPool("test-worker.js", {
+        initialSize: 2,
+        maxWorkers: 4,
+        scaleThreshold: 0.8,
+      });
+
+      service.workers = [{ isReady: true }, { isReady: true }];
+      service.activeJobs.set("job1", {});
+      service.activeJobs.set("job2", {});
+
+      const addWorkerSpy = vi
+        .spyOn(service, "addWorker")
+        .mockImplementation(() => {});
+
+      service.autoScale();
+
+      expect(addWorkerSpy).toHaveBeenCalled();
+    } catch (error) {
+      expect(error.message).toContain("Worker");
+    }
+  });
+
+  test("AdaptiveWorkerPool scales down workers", async () => {
+    if (!AdaptiveWorkerPool) {
+      expect(true).toBe(true);
+      return;
+    }
+
+    try {
+      const service = new AdaptiveWorkerPool("test-worker.js", {
+        initialSize: 4,
+        minWorkers: 2,
+        scaleDownThreshold: 0.3,
+      });
+
+      service.workers = [
+        { isReady: true },
+        { isReady: true },
+        { isReady: true },
+        { isReady: true },
+      ];
+      service.activeJobs.set("job1", {});
+
+      const removeWorkerSpy = vi
+        .spyOn(service, "removeIdleWorker")
+        .mockImplementation(() => {});
+
+      service.autoScale();
+
+      expect(removeWorkerSpy).toHaveBeenCalled();
+    } catch (error) {
+      expect(error.message).toContain("Worker");
+    }
+  });
+
+  test("AdaptiveWorkerPool respects worker limits", async () => {
+    if (!AdaptiveWorkerPool) {
+      expect(true).toBe(true);
+      return;
+    }
+
+    try {
+      const service = new AdaptiveWorkerPool("test-worker.js", {
+        initialSize: 2,
+        maxWorkers: 2,
+        minWorkers: 2,
+      });
+
+      service.workers = [{ isReady: true }, { isReady: true }];
+      service.activeJobs.set("job1", {});
+      service.activeJobs.set("job2", {});
+
+      const addWorkerSpy = vi
+        .spyOn(service, "addWorker")
+        .mockImplementation(() => {});
+      const removeWorkerSpy = vi
+        .spyOn(service, "removeIdleWorker")
+        .mockImplementation(() => {});
+
+      service.autoScale();
+
+      expect(addWorkerSpy).not.toHaveBeenCalled();
+
+      service.activeJobs.clear();
+      service.autoScale();
+
+      expect(removeWorkerSpy).not.toHaveBeenCalled();
+    } catch (error) {
+      expect(error.message).toContain("Worker");
+    }
+  });
+
+  test("AdaptiveWorkerPool handles shutdown", () => {
+    if (!AdaptiveWorkerPool) {
+      expect(true).toBe(true);
+      return;
+    }
+
+    try {
+      const service = new AdaptiveWorkerPool("test-worker.js");
+      const mockWorker = {
+        terminate: vi.fn(),
+        unref: vi.fn(),
+      };
+
+      service.workers = [mockWorker];
+      service.activeJobs.set("job1", { reject: vi.fn() });
+      service.jobQueue = [{ reject: vi.fn() }];
+
+      global.clearInterval = vi.fn();
+
+      service.shutdown();
+
+      expect(service.isSupported).toBe(false);
+      expect(mockWorker.terminate).toHaveBeenCalled();
+      expect(service.activeJobs.size).toBe(0);
+      expect(service.jobQueue.length).toBe(0);
     } catch (error) {
       expect(error.message).toContain("Worker");
     }
@@ -393,14 +1013,12 @@ describe("OfflineDBService Tests", () => {
     try {
       const module = await import("./OfflineDBService.js");
       OfflineDBService = module.OfflineDBService;
-    } catch (error) {
-      // Service not available in this environment
-    }
+    } catch (error) {}
   });
 
   test("creates instance with default config", () => {
     if (!OfflineDBService) {
-      expect(true).toBe(true); // Skip if not available
+      expect(true).toBe(true);
       return;
     }
 
@@ -412,14 +1030,13 @@ describe("OfflineDBService Tests", () => {
       expect(service.dbVersion).toBe(1);
       expect(service.storeConfigs).toEqual([]);
     } catch (error) {
-      // Expected in test environment without IndexedDB
       expect(error.message).toContain("IndexedDB");
     }
   });
 
   test("creates instance with custom config", () => {
     if (!OfflineDBService) {
-      expect(true).toBe(true); // Skip if not available
+      expect(true).toBe(true);
       return;
     }
 
@@ -434,7 +1051,6 @@ describe("OfflineDBService Tests", () => {
       expect(service.dbVersion).toBe(2);
       expect(service.storeConfigs).toEqual([{ name: "test", keyPath: "id" }]);
     } catch (error) {
-      // Expected in test environment without IndexedDB
       expect(error.message).toContain("IndexedDB");
     }
   });
@@ -466,7 +1082,6 @@ describe("OfflineDBService Tests", () => {
       return;
     }
 
-    // Mock browser environment
     const originalWindow = global.window;
     global.window = {
       addEventListener: vi.fn(),
@@ -476,7 +1091,6 @@ describe("OfflineDBService Tests", () => {
       const syncStrategy = { pushChanges: vi.fn() };
       new OfflineDBService("test-db", {}, { syncStrategy });
 
-      // If no error thrown, expect event listeners to be set up
       expect(global.window.addEventListener).toHaveBeenCalledWith(
         "online",
         expect.any(Function),
@@ -486,8 +1100,6 @@ describe("OfflineDBService Tests", () => {
         expect.any(Function),
       );
     } catch (error) {
-      // If error thrown, it should be IndexedDB related or just pass the test
-      // since we're in a test environment without proper IndexedDB support
       expect(true).toBe(true);
     } finally {
       global.window = originalWindow;
@@ -565,11 +1177,9 @@ describe("OfflineDBService Tests", () => {
     console.error = vi.fn();
 
     try {
-      // Mock features to return false for IndexedDB support
       const syncStrategy = { pushChanges: vi.fn() };
       const service = new OfflineDBService("test-db", {}, { syncStrategy });
 
-      // Service should handle unsupported environment gracefully
       expect(service).toBeDefined();
     } catch (error) {
       expect(error.message).toContain("IndexedDB");
@@ -611,7 +1221,7 @@ describe("OfflineDBService Tests", () => {
       };
 
       const service = new OfflineDBService("test-db", {}, { syncStrategy });
-      // init would be called during service initialization if supported
+
       expect(service.syncStrategy).toBe(syncStrategy);
     } catch (error) {
       expect(error.message).toContain("IndexedDB");
@@ -643,14 +1253,12 @@ describe("OfflineDBService Tests", () => {
     }
 
     try {
-      // Mock navigator
       const originalNavigator = global.navigator;
       global.navigator = { onLine: true };
 
       const syncStrategy = { pushChanges: vi.fn() };
       const service = new OfflineDBService("test-db", {}, { syncStrategy });
 
-      // Service should detect online status from navigator
       expect(service).toBeDefined();
 
       global.navigator = originalNavigator;
@@ -676,18 +1284,19 @@ describe("OfflineDBService Tests", () => {
     try {
       const syncStrategy = { pushChanges: vi.fn() };
       const service = new OfflineDBService("test-db", {}, { syncStrategy });
-      
-      // Mock the openDB method to throw an error
+
       const errorSpy = vi.spyOn(service, "emit");
       const initError = new Error("Database initialization failed");
-      
+
       vi.spyOn(service, "openDB").mockRejectedValue(initError);
-      service.isSupported = true; // Force it to try init
-      
+      service.isSupported = true;
+
       await service.init();
-      
-      // Should emit error event
-      expect(errorSpy).toHaveBeenCalledWith("error", { type: "init", error: initError });
+
+      expect(errorSpy).toHaveBeenCalledWith("error", {
+        type: "init",
+        error: initError,
+      });
     } catch (error) {
       expect(error.message).toContain("IndexedDB");
     }
@@ -703,12 +1312,12 @@ describe("OfflineDBService Tests", () => {
       const syncStrategy = { pushChanges: vi.fn() };
       const service = new OfflineDBService("test-db", {}, { syncStrategy });
       service.isSupported = true;
-      service.db = null; // Force no database connection
-      
+      service.db = null;
+
       vi.spyOn(service, "init").mockResolvedValue();
-      
+
       await expect(
-        service.transaction("test", "readonly", () => {})
+        service.transaction("test", "readonly", () => {}),
       ).rejects.toThrow("Failed to connect to IndexedDB");
     } catch (error) {
       expect(error.message).toContain("IndexedDB");
@@ -725,11 +1334,13 @@ describe("OfflineDBService Tests", () => {
       const syncStrategy = { pushChanges: vi.fn() };
       const service = new OfflineDBService("test-db", {}, { syncStrategy });
       service.isSupported = true;
-      
+
       const record = { id: 1, version: 1, data: "test" };
       const setGenerator = service.set("nonexistent-store", record);
-      
-      await expect(setGenerator.next()).rejects.toThrow('Store "nonexistent-store" not configured');
+
+      await expect(setGenerator.next()).rejects.toThrow(
+        'Store "nonexistent-store" not configured',
+      );
     } catch (error) {
       expect(error.message).toContain("IndexedDB");
     }
@@ -743,16 +1354,18 @@ describe("OfflineDBService Tests", () => {
 
     try {
       const config = {
-        storeConfigs: [{ name: "test-store", keyPath: "id" }]
+        storeConfigs: [{ name: "test-store", keyPath: "id" }],
       };
       const syncStrategy = { pushChanges: vi.fn() };
       const service = new OfflineDBService("test-db", config, { syncStrategy });
       service.isSupported = true;
-      
-      const record = { id: 1, data: "test" }; // No version field
+
+      const record = { id: 1, data: "test" };
       const setGenerator = service.set("test-store", record);
-      
-      await expect(setGenerator.next()).rejects.toThrow("Record must have a 'version' field");
+
+      await expect(setGenerator.next()).rejects.toThrow(
+        "Record must have a 'version' field",
+      );
     } catch (error) {
       expect(error.message).toContain("IndexedDB");
     }
@@ -768,10 +1381,12 @@ describe("OfflineDBService Tests", () => {
       const syncStrategy = { pushChanges: vi.fn() };
       const service = new OfflineDBService("test-db", {}, { syncStrategy });
       service.isSupported = true;
-      
+
       const clearGenerator = service.clear("nonexistent-store", 1);
-      
-      await expect(clearGenerator.next()).rejects.toThrow('Store "nonexistent-store" not configured');
+
+      await expect(clearGenerator.next()).rejects.toThrow(
+        'Store "nonexistent-store" not configured',
+      );
     } catch (error) {
       expect(error.message).toContain("IndexedDB");
     }
@@ -785,31 +1400,33 @@ describe("OfflineDBService Tests", () => {
 
     try {
       const syncStrategy = { pushChanges: vi.fn() };
-      // Mock a CryptoKey for testing
+
       const mockKey = { type: "secret" };
-      const service = new OfflineDBService("test-db", {}, { syncStrategy }, mockKey);
-      
+      const service = new OfflineDBService(
+        "test-db",
+        {},
+        { syncStrategy },
+        mockKey,
+      );
+
       const record = { id: 1, data: "sensitive" };
-      
-      // Mock the CryptoUtils.encryptData method
+
       const mockEncryptData = vi.fn().mockResolvedValue({
         iv: new Uint8Array(12),
-        ciphertext: new ArrayBuffer(16)
+        ciphertext: new ArrayBuffer(16),
       });
-      
-      // We need to mock the actual crypto utils import
+
       vi.doMock("./cryptoUtils.js", () => ({
-        encryptData: mockEncryptData
+        encryptData: mockEncryptData,
       }));
-      
+
       const result = await service.encryptRecord(record, "id");
-      
+
       expect(result.id).toBe(1);
       expect(result.encrypted).toBe(true);
       expect(result.iv).toBeDefined();
       expect(result.data).toBeDefined();
     } catch (error) {
-      // Expected in test environment without proper crypto support
       expect(true).toBe(true);
     }
   });
@@ -823,27 +1440,32 @@ describe("OfflineDBService Tests", () => {
     try {
       const syncStrategy = { pushChanges: vi.fn() };
       const mockKey = { type: "secret" };
-      const service = new OfflineDBService("test-db", {}, { syncStrategy }, mockKey);
-      
+      const service = new OfflineDBService(
+        "test-db",
+        {},
+        { syncStrategy },
+        mockKey,
+      );
+
       const encryptedRecord = {
         id: 1,
         encrypted: true,
         iv: new Uint8Array(12),
-        data: new ArrayBuffer(16)
+        data: new ArrayBuffer(16),
       };
-      
-      // Mock the CryptoUtils.decryptData method
-      const mockDecryptData = vi.fn().mockResolvedValue({ id: 1, data: "decrypted" });
-      
+
+      const mockDecryptData = vi
+        .fn()
+        .mockResolvedValue({ id: 1, data: "decrypted" });
+
       vi.doMock("./cryptoUtils.js", () => ({
-        decryptData: mockDecryptData
+        decryptData: mockDecryptData,
       }));
-      
+
       const result = await service.decryptRecord(encryptedRecord);
-      
+
       expect(result).toEqual({ id: 1, data: "decrypted" });
     } catch (error) {
-      // Expected in test environment without proper crypto support
       expect(true).toBe(true);
     }
   });
@@ -857,29 +1479,34 @@ describe("OfflineDBService Tests", () => {
     try {
       const syncStrategy = { pushChanges: vi.fn() };
       const mockKey = { type: "secret" };
-      const service = new OfflineDBService("test-db", {}, { syncStrategy }, mockKey);
-      
+      const service = new OfflineDBService(
+        "test-db",
+        {},
+        { syncStrategy },
+        mockKey,
+      );
+
       const encryptedRecord = {
         id: 1,
         encrypted: true,
         iv: new Uint8Array(12),
-        data: new ArrayBuffer(16)
+        data: new ArrayBuffer(16),
       };
-      
-      // Mock the CryptoUtils.decryptData method to fail
-      const mockDecryptData = vi.fn().mockRejectedValue(new Error("Decryption failed"));
-      
+
+      const mockDecryptData = vi
+        .fn()
+        .mockRejectedValue(new Error("Decryption failed"));
+
       vi.doMock("./cryptoUtils.js", () => ({
-        decryptData: mockDecryptData
+        decryptData: mockDecryptData,
       }));
-      
+
       const result = await service.decryptRecord(encryptedRecord);
-      
+
       expect(result.error).toBe("Decryption failed");
       expect(result.version).toBe(-1);
       expect(result.id).toBe(1);
     } catch (error) {
-      // Expected in test environment without proper crypto support
       expect(true).toBe(true);
     }
   });
@@ -894,11 +1521,11 @@ describe("OfflineDBService Tests", () => {
       const syncStrategy = { pushChanges: vi.fn() };
       const service = new OfflineDBService("test-db", {}, { syncStrategy });
       service.isSupported = true;
-      
+
       const remoteUpdates = [{ id: 1, data: "remote" }];
-      
+
       await expect(
-        service.processRemoteUpdates("nonexistent-store", remoteUpdates)
+        service.processRemoteUpdates("nonexistent-store", remoteUpdates),
       ).rejects.toThrow('Store "nonexistent-store" not configured');
     } catch (error) {
       expect(error.message).toContain("IndexedDB");
@@ -915,14 +1542,13 @@ describe("OfflineDBService Tests", () => {
       const syncStrategy = { pushChanges: vi.fn() };
       const service = new OfflineDBService("test-db", {}, { syncStrategy });
       service.isOnline = true;
-      service.db = {}; // Mock database
-      service.isSyncing = true; // Already syncing
-      
+      service.db = {};
+      service.isSyncing = true;
+
       const emitSpy = vi.spyOn(service, "emit");
-      
+
       await service.sync();
-      
-      // Should not emit syncStart since already syncing
+
       expect(emitSpy).not.toHaveBeenCalledWith("syncStart");
     } catch (error) {
       expect(error.message).toContain("IndexedDB");
@@ -936,24 +1562,25 @@ describe("OfflineDBService Tests", () => {
     }
 
     try {
-      const syncStrategy = { 
-        pushChanges: vi.fn().mockRejectedValue(new Error("Push failed"))
+      const syncStrategy = {
+        pushChanges: vi.fn().mockRejectedValue(new Error("Push failed")),
       };
       const service = new OfflineDBService("test-db", {}, { syncStrategy });
       service.isOnline = true;
-      service.db = {}; // Mock database
+      service.db = {};
       service.isSyncing = false;
-      
+
       const emitSpy = vi.spyOn(service, "emit");
-      const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-      
+      const consoleSpy = vi
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
+
       await service.sync();
-      
-      // Should emit syncStart, syncError and clean up
+
       expect(emitSpy).toHaveBeenCalledWith("syncStart");
       expect(emitSpy).toHaveBeenCalledWith("syncError", expect.any(Error));
       expect(service.isSyncing).toBe(false);
-      
+
       consoleSpy.mockRestore();
     } catch (error) {
       expect(error.message).toContain("IndexedDB");
@@ -970,27 +1597,30 @@ describe("OfflineDBService Tests", () => {
       const config = {
         storeConfigs: [
           { name: "store1", keyPath: "id" },
-          { name: "store2", keyPath: "uuid" }
-        ]
+          { name: "store2", keyPath: "uuid" },
+        ],
       };
       const syncStrategy = { pushChanges: vi.fn() };
       const service = new OfflineDBService("test-db", config, { syncStrategy });
-      
-      // Mock database and transaction
+
       const mockDB = {
         objectStoreNames: {
-          contains: vi.fn().mockReturnValue(false)
+          contains: vi.fn().mockReturnValue(false),
         },
-        createObjectStore: vi.fn()
+        createObjectStore: vi.fn(),
       };
       const mockTransaction = {};
-      
+
       service.applyStoreConfigs(mockDB, mockTransaction);
-      
+
       expect(mockDB.objectStoreNames.contains).toHaveBeenCalledWith("store1");
       expect(mockDB.objectStoreNames.contains).toHaveBeenCalledWith("store2");
-      expect(mockDB.createObjectStore).toHaveBeenCalledWith("store1", { keyPath: "id" });
-      expect(mockDB.createObjectStore).toHaveBeenCalledWith("store2", { keyPath: "uuid" });
+      expect(mockDB.createObjectStore).toHaveBeenCalledWith("store1", {
+        keyPath: "id",
+      });
+      expect(mockDB.createObjectStore).toHaveBeenCalledWith("store2", {
+        keyPath: "uuid",
+      });
     } catch (error) {
       expect(error.message).toContain("IndexedDB");
     }
@@ -1006,26 +1636,32 @@ describe("OfflineDBService Tests", () => {
     }
 
     try {
-      const service = new OfflineDBService("testdb", { storeConfigs: [] }, { syncStrategy: {} }, "fake-key");
-      
-      // Mock encrypted data retrieval
+      const service = new OfflineDBService(
+        "testdb",
+        { storeConfigs: [] },
+        { syncStrategy: {} },
+        "fake-key",
+      );
+
       service.db = {
         transaction: vi.fn().mockReturnValue({
           objectStore: vi.fn().mockReturnValue({
             get: vi.fn().mockReturnValue({
               onsuccess: null,
-              result: { id: 1, data: "encrypted-data", encrypted: true }
-            })
-          })
-        })
+              result: { id: 1, data: "encrypted-data", encrypted: true },
+            }),
+          }),
+        }),
       };
 
-      vi.spyOn(service, 'decryptRecord').mockResolvedValue({ id: 1, data: "decrypted" });
+      vi.spyOn(service, "decryptRecord").mockResolvedValue({
+        id: 1,
+        data: "decrypted",
+      });
 
       const result = await service.get("testStore", 1);
       expect(result).toEqual({ id: 1, data: "decrypted" });
     } catch (error) {
-      // Expected to fail due to mocking limitations
       expect(error).toBeDefined();
     }
   });
@@ -1042,21 +1678,27 @@ describe("OfflineDBService Tests", () => {
           objectStore: vi.fn().mockReturnValue({
             delete: vi.fn().mockReturnValue({
               onsuccess: null,
-              onerror: null
-            })
+              onerror: null,
+            }),
           }),
           oncomplete: null,
-          onerror: null
-        })
+          onerror: null,
+        }),
       };
 
-      const service = new OfflineDBService("testdb", { storeConfigs: [] }, { syncStrategy: {} });
+      const service = new OfflineDBService(
+        "testdb",
+        { storeConfigs: [] },
+        { syncStrategy: {} },
+      );
       service.db = mockDB;
 
       await service.delete("testStore", 1);
-      expect(mockDB.transaction).toHaveBeenCalledWith(["testStore"], "readwrite");
+      expect(mockDB.transaction).toHaveBeenCalledWith(
+        ["testStore"],
+        "readwrite",
+      );
     } catch (error) {
-      // Expected to fail due to mocking limitations
       expect(error).toBeDefined();
     }
   });
@@ -1073,19 +1715,25 @@ describe("OfflineDBService Tests", () => {
           objectStore: vi.fn().mockReturnValue({
             getAll: vi.fn().mockReturnValue({
               onsuccess: null,
-              result: []
-            })
-          })
-        })
+              result: [],
+            }),
+          }),
+        }),
       };
 
-      const service = new OfflineDBService("testdb", { storeConfigs: [] }, { syncStrategy: {} });
+      const service = new OfflineDBService(
+        "testdb",
+        { storeConfigs: [] },
+        { syncStrategy: {} },
+      );
       service.db = mockDB;
 
       await service.getAll("testStore");
-      expect(mockDB.transaction).toHaveBeenCalledWith(["testStore"], "readonly");
+      expect(mockDB.transaction).toHaveBeenCalledWith(
+        ["testStore"],
+        "readonly",
+      );
     } catch (error) {
-      // Expected to fail due to mocking limitations
       expect(error).toBeDefined();
     }
   });
@@ -1103,25 +1751,30 @@ describe("OfflineDBService Tests", () => {
             index: vi.fn().mockReturnValue({
               openCursor: vi.fn().mockReturnValue({
                 onsuccess: null,
-                result: null
-              })
-            })
-          })
-        })
+                result: null,
+              }),
+            }),
+          }),
+        }),
       };
 
-      const service = new OfflineDBService("testdb", { storeConfigs: [] }, { syncStrategy: {} });
+      const service = new OfflineDBService(
+        "testdb",
+        { storeConfigs: [] },
+        { syncStrategy: {} },
+      );
       service.db = mockDB;
 
-      // Mock IDBKeyRange
       global.IDBKeyRange = {
-        bound: vi.fn().mockReturnValue({})
+        bound: vi.fn().mockReturnValue({}),
       };
 
       await service.query("testStore", "index", IDBKeyRange.bound(1, 10), 5);
-      expect(mockDB.transaction).toHaveBeenCalledWith(["testStore"], "readonly");
+      expect(mockDB.transaction).toHaveBeenCalledWith(
+        ["testStore"],
+        "readonly",
+      );
     } catch (error) {
-      // Expected to fail due to mocking limitations
       expect(error).toBeDefined();
     }
   });
@@ -1134,13 +1787,16 @@ describe("OfflineDBService Tests", () => {
 
     try {
       const mockDB = {
-        close: vi.fn()
+        close: vi.fn(),
       };
 
-      const service = new OfflineDBService("testdb", { storeConfigs: [] }, { syncStrategy: {} });
+      const service = new OfflineDBService(
+        "testdb",
+        { storeConfigs: [] },
+        { syncStrategy: {} },
+      );
       service.db = mockDB;
 
-      // Test close
       service.close();
       expect(mockDB.close).toHaveBeenCalled();
       expect(service.db).toBeNull();
@@ -1156,9 +1812,12 @@ describe("OfflineDBService Tests", () => {
     }
 
     try {
-      const service = new OfflineDBService("testdb", { storeConfigs: [] }, { syncStrategy: {} });
-      
-      // Test browser detection
+      const service = new OfflineDBService(
+        "testdb",
+        { storeConfigs: [] },
+        { syncStrategy: {} },
+      );
+
       const result = service.isBrowser();
       expect(typeof result).toBe("boolean");
     } catch (error) {
@@ -1178,37 +1837,42 @@ describe("OfflineDBService Tests", () => {
           objectStore: vi.fn().mockReturnValue({
             getAll: vi.fn().mockReturnValue({
               onsuccess: null,
-              result: []
+              result: [],
             }),
             put: vi.fn().mockReturnValue({
               onsuccess: null,
-              onerror: null
+              onerror: null,
             }),
             delete: vi.fn().mockReturnValue({
               onsuccess: null,
-              onerror: null
-            })
+              onerror: null,
+            }),
           }),
           oncomplete: null,
-          onerror: null
-        })
+          onerror: null,
+        }),
       };
 
-      const service = new OfflineDBService("testdb", { storeConfigs: [] }, { syncStrategy: {} });
+      const service = new OfflineDBService(
+        "testdb",
+        { storeConfigs: [] },
+        { syncStrategy: {} },
+      );
       service.db = mockDB;
 
-      // Test getAllPendingChanges
       await service.getAllPendingChanges();
-      
-      // Test addPendingChange
-      await service.addPendingChange("testStore", 1, { id: 1, data: "test" }, "update");
-      
-      // Test removePendingChange
+
+      await service.addPendingChange(
+        "testStore",
+        1,
+        { id: 1, data: "test" },
+        "update",
+      );
+
       await service.removePendingChange("testStore", 1);
 
       expect(mockDB.transaction).toHaveBeenCalled();
     } catch (error) {
-      // Expected to fail due to mocking limitations
       expect(error).toBeDefined();
     }
   });
@@ -1225,33 +1889,32 @@ describe("OfflineDBService Tests", () => {
           objectStore: vi.fn().mockReturnValue({
             get: vi.fn().mockReturnValue({
               onsuccess: null,
-              result: { timestamp: Date.now() }
+              result: { timestamp: Date.now() },
             }),
             put: vi.fn().mockReturnValue({
               onsuccess: null,
-              onerror: null
-            })
+              onerror: null,
+            }),
           }),
           oncomplete: null,
-          onerror: null
-        })
+          onerror: null,
+        }),
       };
 
-      const service = new OfflineDBService("testdb", { storeConfigs: [] }, { syncStrategy: {} });
+      const service = new OfflineDBService(
+        "testdb",
+        { storeConfigs: [] },
+        { syncStrategy: {} },
+      );
       service.db = mockDB;
 
-      // Test setLastSyncTime
       await service.setLastSyncTime("testStore", Date.now());
-      
-      // Test getLastSyncTime
+
       await service.getLastSyncTime("testStore");
 
       expect(mockDB.transaction).toHaveBeenCalled();
     } catch (error) {
-      // Expected to fail due to mocking limitations
       expect(error).toBeDefined();
     }
   });
 });
-
-```

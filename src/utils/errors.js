@@ -54,9 +54,10 @@ export function logError(component, error, context = {}) {
 export function withErrorHandling(fn, component, options = {}) {
   const { onError, rethrow = true } = options;
 
-  return async function wrappedFunction(/** @type {any[]} */ ...args) {
+  return /** @this {any} */ async function wrappedFunction(
+    /** @type {any[]} */ ...args
+  ) {
     try {
-      // @ts-ignore - Dynamic this context is intentional for error handling wrapper
       return await fn.apply(this, args);
     } catch (error) {
       const enhancedError = createError(

@@ -26,7 +26,6 @@ export async function* pool(tasks, limit) {
   };
 
   try {
-    // Start initial tasks up to the limit
     for (let i = 0; i < limit; i++) {
       const nextTask = iterator.next();
       if (nextTask.done) break;
@@ -34,7 +33,6 @@ export async function* pool(tasks, limit) {
     }
 
     while (executing.size > 0) {
-      // Wait for the first promise to complete
       const result = await Promise.race(
         Array.from(executing).map((p) =>
           p
@@ -61,7 +59,6 @@ export async function* pool(tasks, limit) {
 
       yield result.value;
 
-      // Start new task if available and we're under the limit
       if (executing.size < limit) {
         const nextTask = iterator.next();
         if (!nextTask.done) {
@@ -70,7 +67,6 @@ export async function* pool(tasks, limit) {
       }
     }
   } catch (error) {
-    // Clean up any remaining promises when error occurs
     await Promise.allSettled(executing);
     throw error;
   }

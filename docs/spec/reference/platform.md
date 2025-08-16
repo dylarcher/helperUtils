@@ -2,8 +2,6 @@
 
 <!-- markdownlint-disable MD033 -->
 
-[<sup>Docs</sup>](../../../.github/README.md) <sup>»</sup> [<sup>Specs</sup>](../index.md) <sup>›</sup> [<sup>Reference</sup>](../reference/index.md)<sup>: _Platfrom_</sup>
-
 This module contains utilities for platform detection and environment adaptation within the GenX library, enabling applications to adapt behavior based on the runtime environment.
 
 ## Directory Structure

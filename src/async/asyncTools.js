@@ -168,8 +168,6 @@ export async function* debounceAsync(iterable, ms) {
       break;
     }
     lastValue = result.value;
-    // If next value comes before timeout, keep updating lastValue
-    // Only yield when timeout occurs or iterator is done
   }
 }
 

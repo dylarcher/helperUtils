@@ -1,18 +1,17 @@
-import { describe, test, expect } from "vitest";
+import { describe, expect, test } from "vitest";
 import {
-  validateObject,
-  validateString,
+  validateArray,
   validateFunction,
-  validateNumber,
-  validateRequired,
   validateInstanceOf,
-  validatePositiveNumber,
   validateNonEmptyString,
-  validateArray
+  validateNumber,
+  validateObject,
+  validatePositiveNumber,
+  validateRequired,
+  validateString,
 } from "./validation.js";
 
 describe("Validation Utilities", () => {
-  
   describe("validateObject", () => {
     test("accepts valid objects", () => {
       const obj = { key: "value" };
@@ -34,7 +33,9 @@ describe("Validation Utilities", () => {
     });
 
     test("uses custom parameter name in error", () => {
-      expect(() => validateObject(null, "config")).toThrow("config must be an object");
+      expect(() => validateObject(null, "config")).toThrow(
+        "config must be an object",
+      );
     });
   });
 
@@ -54,7 +55,9 @@ describe("Validation Utilities", () => {
     });
 
     test("uses custom parameter name in error", () => {
-      expect(() => validateString(123, "name")).toThrow("name must be a string");
+      expect(() => validateString(123, "name")).toThrow(
+        "name must be a string",
+      );
     });
   });
 
@@ -63,7 +66,7 @@ describe("Validation Utilities", () => {
       const fn = () => {};
       const arrowFn = () => "test";
       const namedFn = function namedFunction() {};
-      
+
       expect(validateFunction(fn)).toBe(fn);
       expect(validateFunction(arrowFn)).toBe(arrowFn);
       expect(validateFunction(namedFn)).toBe(namedFn);
@@ -78,7 +81,9 @@ describe("Validation Utilities", () => {
     });
 
     test("uses custom parameter name in error", () => {
-      expect(() => validateFunction("string", "callback")).toThrow("callback must be a function");
+      expect(() => validateFunction("string", "callback")).toThrow(
+        "callback must be a function",
+      );
     });
   });
 
@@ -104,31 +109,49 @@ describe("Validation Utilities", () => {
 
     test("validates integer option", () => {
       expect(validateNumber(123, "num", { integer: true })).toBe(123);
-      expect(() => validateNumber(3.14, "num", { integer: true })).toThrow(TypeError);
-      expect(() => validateNumber(3.14, "num", { integer: true })).toThrow("must be an integer");
+      expect(() => validateNumber(3.14, "num", { integer: true })).toThrow(
+        TypeError,
+      );
+      expect(() => validateNumber(3.14, "num", { integer: true })).toThrow(
+        "must be an integer",
+      );
     });
 
     test("validates min option", () => {
       expect(validateNumber(10, "num", { min: 5 })).toBe(10);
       expect(() => validateNumber(3, "num", { min: 5 })).toThrow(RangeError);
-      expect(() => validateNumber(3, "num", { min: 5 })).toThrow("must be at least 5");
+      expect(() => validateNumber(3, "num", { min: 5 })).toThrow(
+        "must be at least 5",
+      );
     });
 
     test("validates max option", () => {
       expect(validateNumber(8, "num", { max: 10 })).toBe(8);
       expect(() => validateNumber(15, "num", { max: 10 })).toThrow(RangeError);
-      expect(() => validateNumber(15, "num", { max: 10 })).toThrow("must be at most 10");
+      expect(() => validateNumber(15, "num", { max: 10 })).toThrow(
+        "must be at most 10",
+      );
     });
 
     test("validates combined options", () => {
-      expect(validateNumber(7, "num", { min: 5, max: 10, integer: true })).toBe(7);
-      expect(() => validateNumber(3.5, "num", { min: 5, max: 10, integer: true })).toThrow(TypeError);
-      expect(() => validateNumber(3, "num", { min: 5, max: 10, integer: true })).toThrow(RangeError);
-      expect(() => validateNumber(15, "num", { min: 5, max: 10, integer: true })).toThrow(RangeError);
+      expect(validateNumber(7, "num", { min: 5, max: 10, integer: true })).toBe(
+        7,
+      );
+      expect(() =>
+        validateNumber(3.5, "num", { min: 5, max: 10, integer: true }),
+      ).toThrow(TypeError);
+      expect(() =>
+        validateNumber(3, "num", { min: 5, max: 10, integer: true }),
+      ).toThrow(RangeError);
+      expect(() =>
+        validateNumber(15, "num", { min: 5, max: 10, integer: true }),
+      ).toThrow(RangeError);
     });
 
     test("uses custom parameter name in error", () => {
-      expect(() => validateNumber("invalid", "count")).toThrow("count must be a valid number");
+      expect(() => validateNumber("invalid", "count")).toThrow(
+        "count must be a valid number",
+      );
     });
   });
 
@@ -152,7 +175,9 @@ describe("Validation Utilities", () => {
     });
 
     test("uses custom parameter name in error", () => {
-      expect(() => validateRequired(null, "config")).toThrow("config is required");
+      expect(() => validateRequired(null, "config")).toThrow(
+        "config is required",
+      );
     });
   });
 
@@ -163,27 +188,33 @@ describe("Validation Utilities", () => {
     test("accepts valid instances", () => {
       const instance = new TestClass();
       expect(validateInstanceOf(instance, TestClass)).toBe(instance);
-      
+
       const date = new Date();
       expect(validateInstanceOf(date, Date)).toBe(date);
-      
+
       const array = [];
       expect(validateInstanceOf(array, Array)).toBe(array);
     });
 
     test("rejects invalid instances", () => {
       const instance = new TestClass();
-      expect(() => validateInstanceOf(instance, AnotherClass)).toThrow(TypeError);
+      expect(() => validateInstanceOf(instance, AnotherClass)).toThrow(
+        TypeError,
+      );
       expect(() => validateInstanceOf("string", TestClass)).toThrow(TypeError);
       expect(() => validateInstanceOf({}, TestClass)).toThrow(TypeError);
     });
 
     test("includes class name in error message", () => {
-      expect(() => validateInstanceOf("string", TestClass)).toThrow("must be an instance of TestClass");
+      expect(() => validateInstanceOf("string", TestClass)).toThrow(
+        "must be an instance of TestClass",
+      );
     });
 
     test("uses custom parameter name in error", () => {
-      expect(() => validateInstanceOf("string", TestClass, "instance")).toThrow("instance must be an instance of TestClass");
+      expect(() => validateInstanceOf("string", TestClass, "instance")).toThrow(
+        "instance must be an instance of TestClass",
+      );
     });
   });
 
@@ -210,7 +241,9 @@ describe("Validation Utilities", () => {
     });
 
     test("uses custom parameter name in error", () => {
-      expect(() => validatePositiveNumber(-1, "count")).toThrow("count must be greater than 0");
+      expect(() => validatePositiveNumber(-1, "count")).toThrow(
+        "count must be greater than 0",
+      );
     });
   });
 
@@ -237,7 +270,9 @@ describe("Validation Utilities", () => {
     });
 
     test("uses custom parameter name in error", () => {
-      expect(() => validateNonEmptyString("", "name")).toThrow("name cannot be empty");
+      expect(() => validateNonEmptyString("", "name")).toThrow(
+        "name cannot be empty",
+      );
     });
   });
 
@@ -256,77 +291,108 @@ describe("Validation Utilities", () => {
     });
 
     test("validates minLength option", () => {
-      expect(validateArray([1, 2, 3], "arr", { minLength: 2 })).toEqual([1, 2, 3]);
-      expect(() => validateArray([1], "arr", { minLength: 2 })).toThrow(RangeError);
-      expect(() => validateArray([1], "arr", { minLength: 2 })).toThrow("must have at least 2 elements");
+      expect(validateArray([1, 2, 3], "arr", { minLength: 2 })).toEqual([
+        1, 2, 3,
+      ]);
+      expect(() => validateArray([1], "arr", { minLength: 2 })).toThrow(
+        RangeError,
+      );
+      expect(() => validateArray([1], "arr", { minLength: 2 })).toThrow(
+        "must have at least 2 elements",
+      );
     });
 
     test("validates maxLength option", () => {
       expect(validateArray([1, 2], "arr", { maxLength: 3 })).toEqual([1, 2]);
-      expect(() => validateArray([1, 2, 3, 4], "arr", { maxLength: 3 })).toThrow(RangeError);
-      expect(() => validateArray([1, 2, 3, 4], "arr", { maxLength: 3 })).toThrow("must have at most 3 elements");
+      expect(() =>
+        validateArray([1, 2, 3, 4], "arr", { maxLength: 3 }),
+      ).toThrow(RangeError);
+      expect(() =>
+        validateArray([1, 2, 3, 4], "arr", { maxLength: 3 }),
+      ).toThrow("must have at most 3 elements");
     });
 
     test("validates elements with elementValidator", () => {
       const stringValidator = (value, name) => validateString(value, name);
-      
-      expect(validateArray(["a", "b", "c"], "arr", { elementValidator: stringValidator }))
-        .toEqual(["a", "b", "c"]);
-      
-      expect(() => validateArray(["a", 123, "c"], "arr", { elementValidator: stringValidator }))
-        .toThrow(TypeError);
-      expect(() => validateArray(["a", 123, "c"], "arr", { elementValidator: stringValidator }))
-        .toThrow("arr[1]:");
+
+      expect(
+        validateArray(["a", "b", "c"], "arr", {
+          elementValidator: stringValidator,
+        }),
+      ).toEqual(["a", "b", "c"]);
+
+      expect(() =>
+        validateArray(["a", 123, "c"], "arr", {
+          elementValidator: stringValidator,
+        }),
+      ).toThrow(TypeError);
+      expect(() =>
+        validateArray(["a", 123, "c"], "arr", {
+          elementValidator: stringValidator,
+        }),
+      ).toThrow("arr[1]:");
     });
 
     test("validates combined options", () => {
       const numberValidator = (value, name) => validateNumber(value, name);
-      
-      expect(validateArray([1, 2, 3], "arr", {
-        minLength: 2,
-        maxLength: 5,
-        elementValidator: numberValidator
-      })).toEqual([1, 2, 3]);
 
-      expect(() => validateArray([1], "arr", {
-        minLength: 2,
-        maxLength: 5,
-        elementValidator: numberValidator
-      })).toThrow("must have at least 2 elements");
+      expect(
+        validateArray([1, 2, 3], "arr", {
+          minLength: 2,
+          maxLength: 5,
+          elementValidator: numberValidator,
+        }),
+      ).toEqual([1, 2, 3]);
 
-      expect(() => validateArray([1, 2, 3, 4, 5, 6], "arr", {
-        minLength: 2,
-        maxLength: 5,
-        elementValidator: numberValidator
-      })).toThrow("must have at most 5 elements");
+      expect(() =>
+        validateArray([1], "arr", {
+          minLength: 2,
+          maxLength: 5,
+          elementValidator: numberValidator,
+        }),
+      ).toThrow("must have at least 2 elements");
 
-      expect(() => validateArray([1, "invalid", 3], "arr", {
-        minLength: 2,
-        maxLength: 5,
-        elementValidator: numberValidator
-      })).toThrow("arr[1]:");
+      expect(() =>
+        validateArray([1, 2, 3, 4, 5, 6], "arr", {
+          minLength: 2,
+          maxLength: 5,
+          elementValidator: numberValidator,
+        }),
+      ).toThrow("must have at most 5 elements");
+
+      expect(() =>
+        validateArray([1, "invalid", 3], "arr", {
+          minLength: 2,
+          maxLength: 5,
+          elementValidator: numberValidator,
+        }),
+      ).toThrow("arr[1]:");
     });
 
     test("handles elementValidator errors properly", () => {
-      const throwingValidator = () => { 
-        throw new Error("Custom validation error"); 
+      const throwingValidator = () => {
+        throw new Error("Custom validation error");
       };
-      
-      expect(() => validateArray([1, 2], "arr", { elementValidator: throwingValidator }))
-        .toThrow("arr[0]: Custom validation error");
+
+      expect(() =>
+        validateArray([1, 2], "arr", { elementValidator: throwingValidator }),
+      ).toThrow("arr[0]: Custom validation error");
     });
 
     test("handles non-Error exceptions in elementValidator", () => {
-      const throwingValidator = () => { 
-        throw "String error"; 
+      const throwingValidator = () => {
+        throw "String error";
       };
-      
-      expect(() => validateArray([1], "arr", { elementValidator: throwingValidator }))
-        .toThrow("arr[0]: String error");
+
+      expect(() =>
+        validateArray([1], "arr", { elementValidator: throwingValidator }),
+      ).toThrow("arr[0]: String error");
     });
 
     test("uses custom parameter name in error", () => {
-      expect(() => validateArray("invalid", "items")).toThrow("items must be an array");
+      expect(() => validateArray("invalid", "items")).toThrow(
+        "items must be an array",
+      );
     });
   });
 });

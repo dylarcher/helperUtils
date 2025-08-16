@@ -1,10 +1,3 @@
-/**
- * (V6 Feature) Defines synchronization strategies for OfflineDBService.
- */
-
-/**
- * Base class/interface for synchronization strategies.
- */
 export class SyncStrategy {
   constructor() {
     /** @type {any} */
@@ -38,20 +31,11 @@ export class SyncStrategy {
     throw new Error("Method 'pullUpdates()' must be implemented.");
   }
 
-  /**
-   * Connect to the remote service
-   */
   connect() {}
 
-  /**
-   * Disconnect from the remote service
-   */
   disconnect() {}
 }
 
-/**
- * Polling strategy using the Fetch API (Standard HTTP).
- */
 export class PollingSyncStrategy extends SyncStrategy {
   /**
    * @param {object} options
@@ -115,9 +99,6 @@ export class PollingSyncStrategy extends SyncStrategy {
   }
 }
 
-/**
- * WebSocket strategy for real-time synchronization.
- */
 export class WebSocketSyncStrategy extends SyncStrategy {
   /**
    * @param {object} options
@@ -142,9 +123,6 @@ export class WebSocketSyncStrategy extends SyncStrategy {
     this.connect();
   }
 
-  /**
-   * Connect to the WebSocket server
-   */
   connect() {
     if (
       this.ws &&
@@ -221,13 +199,8 @@ export class WebSocketSyncStrategy extends SyncStrategy {
     console.info(
       "[WebSocketSync] Pull requested. Relying on server push or implementing request/response pattern.",
     );
-    // WebSocket typically doesn't pull, it receives pushes
-    // This is a no-op for WebSocket strategy
   }
 
-  /**
-   * Disconnect from the WebSocket server
-   */
   disconnect() {
     if (this.ws) {
       this.ws.close();

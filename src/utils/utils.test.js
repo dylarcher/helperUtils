@@ -293,7 +293,7 @@ describe("Utils", () => {
       await expect(
         retryWithBackoff(operation, { maxRetries: 2, baseDelay: 10 }),
       ).rejects.toThrow("Always fails");
-      expect(operation).toHaveBeenCalledTimes(3); // Initial + 2 retries
+      expect(operation).toHaveBeenCalledTimes(3);
     });
 
     test("retryWithBackoff respects shouldRetry function", async () => {
@@ -305,7 +305,7 @@ describe("Utils", () => {
       await expect(
         retryWithBackoff(operation, { shouldRetry, baseDelay: 10 }),
       ).rejects.toThrow("Network error");
-      expect(operation).toHaveBeenCalledTimes(1); // No retries
+      expect(operation).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -314,7 +314,7 @@ describe("Utils", () => {
       const start = Date.now();
       await delay(50);
       const end = Date.now();
-      expect(end - start).toBeGreaterThanOrEqual(45); // Allow some tolerance
+      expect(end - start).toBeGreaterThanOrEqual(45);
     });
 
     test("nextTick yields control", async () => {
@@ -407,42 +407,32 @@ describe("Utils", () => {
       const fn = vi.fn().mockResolvedValue("result");
       const debouncedFn = debounceAsync(fn, 50);
 
-      // Call multiple times quickly and handle cancellation
       let promise1, promise2, promise3;
       try {
-        promise1 = debouncedFn("arg1").catch(() => {}); // Ignore cancellation
-        promise2 = debouncedFn("arg2").catch(() => {}); // Ignore cancellation
-        promise3 = debouncedFn("arg3"); // This one should succeed
-      } catch (error) {
-        // Handle any synchronous errors
-      }
+        promise1 = debouncedFn("arg1").catch(() => {});
+        promise2 = debouncedFn("arg2").catch(() => {});
+        promise3 = debouncedFn("arg3");
+      } catch (error) {}
 
-      // Only the last call should execute
       await delay(100);
       expect(fn).toHaveBeenCalledTimes(1);
       expect(fn).toHaveBeenCalledWith("arg3");
 
-      // Wait for final result
       try {
         await promise3;
-      } catch (error) {
-        // Handle any errors from the final call
-      }
+      } catch (error) {}
     });
 
     test("throttleAsync throttles function calls", async () => {
       const fn = vi.fn().mockResolvedValue("result");
       const throttledFn = throttleAsync(fn, 50);
 
-      // First call should execute immediately
       await throttledFn("arg1");
       expect(fn).toHaveBeenCalledTimes(1);
 
-      // Second call should be throttled
       throttledFn("arg2");
       expect(fn).toHaveBeenCalledTimes(1);
 
-      // Wait for throttle to expire
       await delay(60);
       expect(fn).toHaveBeenCalledTimes(2);
     });
@@ -515,11 +505,9 @@ describe("Utils", () => {
       emitter.emit("test", "data");
       expect(listener).toHaveBeenCalledWith("data");
 
-      // Emitter.on() doesn't return unsubscribe function, use off() instead
       emitter.off("test", listener);
       emitter.emit("test", "data2");
 
-      // Should still only have been called once
       expect(listener).toHaveBeenCalledTimes(1);
     });
 
@@ -538,7 +526,6 @@ describe("Utils", () => {
       const emitter = new Emitter();
       const listener = vi.fn();
 
-      // Should not throw when removing non-existent listener
       emitter.off("nonexistent", listener);
       expect(emitter.listeners.has("nonexistent")).toBe(false);
     });
@@ -556,10 +543,8 @@ describe("Utils", () => {
       emitter.on("test", errorCallback);
       emitter.on("test", normalCallback);
 
-      // Should not prevent other callbacks from executing
       emitter.emit("test", "data");
 
-      // Wait for async error handling
       await new Promise((resolve) => setTimeout(resolve, 10));
 
       expect(normalCallback).toHaveBeenCalledWith("data");
@@ -574,7 +559,6 @@ describe("Utils", () => {
     test("Emitter emit with no listeners", () => {
       const emitter = new Emitter();
 
-      // Should not throw when emitting to non-existent event
       expect(() => emitter.emit("nonexistent", "data")).not.toThrow();
     });
 
@@ -665,10 +649,8 @@ describe("Utils", () => {
       const target = {};
       const listener = vi.fn();
 
-      // Should not throw when removing non-existent listener
       eventBus.off(target, "nonexistent", listener);
 
-      // Add and remove to create target listeners, then try removing non-existent event
       eventBus.on(target, "test", listener);
       eventBus.off(target, "nonexistent", listener);
 
@@ -689,10 +671,8 @@ describe("Utils", () => {
       eventBus.on(target, "test", errorCallback);
       eventBus.on(target, "test", normalCallback);
 
-      // Should not prevent other callbacks from executing
       eventBus.emit(target, "test", "data");
 
-      // Wait for async error handling
       await new Promise((resolve) => setTimeout(resolve, 10));
 
       expect(normalCallback).toHaveBeenCalledWith("data");
@@ -709,7 +689,6 @@ describe("Utils", () => {
       const eventBus = new EventBus();
       const target = {};
 
-      // Should not throw when emitting to target with no listeners
       expect(() => eventBus.emit(target, "test", "data")).not.toThrow();
     });
   });
@@ -814,7 +793,7 @@ describe("Utils", () => {
 
     test("NetworkError with headers", () => {
       const headers = { "Content-Type": "application/json" };
-      // NetworkError constructor only accepts (message, status, url), not headers
+
       const error = new NetworkError(
         "Request failed",
         500,
@@ -845,7 +824,7 @@ describe("Utils", () => {
       const monitor = new PerformanceMonitor();
 
       const timer = monitor.time("test-op");
-      // Simulate work
+
       for (let i = 0; i < 1000; i++) {
         Math.sqrt(i);
       }

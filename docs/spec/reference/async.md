@@ -2,8 +2,6 @@
 
 <!-- markdownlint-disable MD033 -->
 
-[<sup>Docs</sup>](../../../.github/README.md) <sup>»</sup> [<sup>Specs</sup>](../index.md) <sup>›</sup> [<sup>Reference</sup>](../reference/index.md)<sup>: _Async_</sup>
-
 This module contains utilities and tools for handling asynchronous operations, concurrency control, and Communicating Sequential Processes (CSP) patterns within the GenX library.
 
 ## Directory Structure

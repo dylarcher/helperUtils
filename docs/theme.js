@@ -13,7 +13,6 @@ export function initializeTheme() {
     themeToggle.checked = isDark;
   }
 
-  // Initialize theme on page load
   const storedTheme = localStorage.getItem("theme");
   const systemPrefersDark = window.matchMedia(
     "(prefers-color-scheme: dark)",
@@ -22,7 +21,6 @@ export function initializeTheme() {
     storedTheme === "dark" || (storedTheme === null && systemPrefersDark);
   applyTheme(isDarkModeOnLoad);
 
-  // Attach event listener
   themeToggle.addEventListener("change", (e) => {
     const isDarkMode = e.target.checked;
     localStorage.setItem("theme", isDarkMode ? "dark" : "light");

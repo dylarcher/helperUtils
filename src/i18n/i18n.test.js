@@ -83,16 +83,12 @@ describe("Internationalization (i18n)", () => {
       loader,
     });
 
-    // Load Spanish translations first
     await i18n.loadLanguage("es");
 
-    // Load English as well so we can switch between them
     await i18n.loadLanguage("en");
 
-    // Set up the spy after we've switched to English
     const clearSpy = vi.spyOn(i18n.cache, "clear");
 
-    // Now switch back to Spanish - this should trigger cache clear
     i18n.setLanguage("es");
 
     expect(i18n.currentLanguage).toBe("es");

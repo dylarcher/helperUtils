@@ -23,7 +23,6 @@ describe("Resilience Tests", () => {
       const breaker = new CircuitBreaker({ failureThreshold: 2 });
       const operation = vi.fn().mockRejectedValue(new Error("failure"));
 
-      // Fail twice to reach threshold
       await expect(breaker.execute(operation)).rejects.toThrow("failure");
       await expect(breaker.execute(operation)).rejects.toThrow("failure");
 
@@ -34,11 +33,9 @@ describe("Resilience Tests", () => {
       const breaker = new CircuitBreaker({ failureThreshold: 1 });
       const operation = vi.fn().mockRejectedValue(new Error("failure"));
 
-      // Fail once to open circuit
       await expect(breaker.execute(operation)).rejects.toThrow("failure");
       expect(breaker.state).toBe("OPEN");
 
-      // Next call should fail fast
       await expect(breaker.execute(operation)).rejects.toThrow(
         "Circuit breaker is OPEN",
       );
@@ -47,18 +44,15 @@ describe("Resilience Tests", () => {
     test("transitions to HALF_OPEN after reset timeout", async () => {
       const breaker = new CircuitBreaker({
         failureThreshold: 1,
-        resetTimeout: 1, // Very short timeout for testing
+        resetTimeout: 1,
       });
       const operation = vi.fn().mockRejectedValue(new Error("failure"));
 
-      // Open the circuit
       await expect(breaker.execute(operation)).rejects.toThrow("failure");
       expect(breaker.state).toBe("OPEN");
 
-      // Wait for reset timeout
       await new Promise((resolve) => setTimeout(resolve, 2));
 
-      // Mock successful operation for half-open state
       operation.mockResolvedValueOnce("success");
       const result = await breaker.execute(operation);
 
@@ -74,14 +68,11 @@ describe("Resilience Tests", () => {
       });
       const operation = vi.fn();
 
-      // Open the circuit
       operation.mockRejectedValueOnce(new Error("failure"));
       await expect(breaker.execute(operation)).rejects.toThrow("failure");
 
-      // Wait and transition to half-open
       await new Promise((resolve) => setTimeout(resolve, 2));
 
-      // Success threshold operations
       operation.mockResolvedValue("success");
       await breaker.execute(operation);
       await breaker.execute(operation);

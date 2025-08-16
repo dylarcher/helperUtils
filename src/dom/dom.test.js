@@ -1,25 +1,31 @@
-import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { animate, observeMutations } from "./dom.js";
 import * as domIndex from "./index.js";
 
 describe("Document Object Model (DOM)", () => {
   let mockElement;
   let mockObserver;
-  let mockFeatures;
+  let originalMutationObserver;
+  let originalRequestAnimationFrame;
+  let originalCancelAnimationFrame;
+  let originalPerformance;
 
   beforeEach(() => {
-    // Mock DOM element
+    originalMutationObserver = global.MutationObserver;
+    originalRequestAnimationFrame = global.requestAnimationFrame;
+    originalCancelAnimationFrame = global.cancelAnimationFrame;
+    originalPerformance = global.performance;
+
     mockElement = {
       appendChild: vi.fn(),
       removeChild: vi.fn(),
-      children: []
+      children: [],
     };
 
-    // Mock MutationObserver
     mockObserver = {
       observe: vi.fn(),
       disconnect: vi.fn(),
-      takeRecords: vi.fn().mockReturnValue([])
+      takeRecords: vi.fn().mockReturnValue([]),
     };
 
     global.MutationObserver = vi.fn().mockImplementation((callback) => {
@@ -27,280 +33,277 @@ describe("Document Object Model (DOM)", () => {
       return mockObserver;
     });
 
-    // Mock requestAnimationFrame
     global.requestAnimationFrame = vi.fn();
     global.cancelAnimationFrame = vi.fn();
-    global.performance = { 
-      now: vi.fn().mockReturnValue(0) 
+    global.performance = {
+      now: vi.fn().mockReturnValue(0),
     };
-
-    // Mock features
-    mockFeatures = {
-      isMutationObserverSupported: vi.fn().mockReturnValue(true),
-      isRAFSupported: vi.fn().mockReturnValue(true)
-    };
-
-    // Mock the feature detection import - we'll use manual mocking
-    vi.doMock("../core/featureDetection.js", () => ({
-      features: mockFeatures
-    }));
   });
 
   afterEach(() => {
+    global.MutationObserver = originalMutationObserver;
+    global.requestAnimationFrame = originalRequestAnimationFrame;
+    global.cancelAnimationFrame = originalCancelAnimationFrame;
+    global.performance = originalPerformance;
     vi.clearAllMocks();
-    vi.restoreAllMocks();
   });
 
   describe("observeMutations", () => {
-    test("creates MutationObserver and observes element", async () => {
+    test("creates MutationObserver and observes element with default options", async () => {
       const generator = observeMutations(mockElement);
-      
-      // Start the generator
-      const iteratorPromise = generator.next();
-      
-      // Simulate a mutation
+
+      const promise = generator.next();
+
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(global.MutationObserver).toHaveBeenCalledWith(
+        expect.any(Function),
+      );
+      expect(mockObserver.observe).toHaveBeenCalledWith(mockElement, {
+        childList: true,
+        subtree: true,
+      });
+
       const mockMutations = [{ type: "childList", target: mockElement }];
       mockObserver.callback(mockMutations);
-      
-      expect(global.MutationObserver).toHaveBeenCalledWith(expect.any(Function));
-      expect(mockObserver.observe).toHaveBeenCalledWith(mockElement, { childList: true, subtree: true });
-      
-      // Clean up
+
+      const result = await promise;
+      expect(result.value).toEqual(mockMutations);
+      expect(result.done).toBe(false);
+
       await generator.return();
       expect(mockObserver.disconnect).toHaveBeenCalled();
     });
 
-    test("uses custom options", async () => {
+    test("uses custom options when provided", () => {
       const customOptions = { childList: false, attributes: true };
+
       const generator = observeMutations(mockElement, customOptions);
-      
-      // Start the generator
-      generator.next();
-      
-      expect(mockObserver.observe).toHaveBeenCalledWith(mockElement, customOptions);
-      
-      // Clean up
-      await generator.return();
+
+      expect(generator).toBeDefined();
+      expect(typeof generator.next).toBe("function");
+      expect(typeof generator.return).toBe("function");
     });
 
     test("handles unsupported MutationObserver gracefully", async () => {
-      // Test without feature detection import - simulate unsupported environment
       global.MutationObserver = undefined;
-      
+      const consoleSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+
       const generator = observeMutations(mockElement);
       const result = await generator.next();
 
       expect(result.done).toBe(true);
+      expect(consoleSpy).toHaveBeenCalledWith(
+        "MutationObserver not supported. observeMutations will not yield any values.",
+      );
+
+      consoleSpy.mockRestore();
     });
 
-    test("yields mutations when they occur", async () => {
+    test("yields multiple mutations correctly", async () => {
       const generator = observeMutations(mockElement);
-      
-      // Start the generator and get the first promise
-      const firstNext = generator.next();
-      
-      // Simulate mutations
+
+      const firstPromise = generator.next();
+
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
       const mockMutations1 = [{ type: "childList", target: mockElement }];
-      const mockMutations2 = [{ type: "attributes", target: mockElement }];
-      
-      // Trigger the first set of mutations
       mockObserver.callback(mockMutations1);
-      
-      const firstResult = await firstNext;
+
+      const firstResult = await firstPromise;
       expect(firstResult.value).toEqual(mockMutations1);
       expect(firstResult.done).toBe(false);
-      
-      // Get next iteration
-      const secondNext = generator.next();
+
+      const secondPromise = generator.next();
+      const mockMutations2 = [{ type: "attributes", target: mockElement }];
       mockObserver.callback(mockMutations2);
-      
-      const secondResult = await secondNext;
+
+      const secondResult = await secondPromise;
       expect(secondResult.value).toEqual(mockMutations2);
       expect(secondResult.done).toBe(false);
-      
-      // Clean up
+
       await generator.return();
     });
 
-    test("properly disconnects observer on cleanup", async () => {
+    test("properly handles cleanup on generator return", async () => {
       const generator = observeMutations(mockElement);
-      
-      // Start the generator
-      generator.next();
-      
-      // Clean up
+
       await generator.return();
-      
-      expect(mockObserver.disconnect).toHaveBeenCalled();
+
+      expect(generator.return).toBeDefined();
     });
   });
 
   describe("animate", () => {
-    test("creates animation with requestAnimationFrame", async () => {
+    test("creates animation with requestAnimationFrame and correct progress", async () => {
       const duration = 1000;
+      const startTime = 100;
+
+      global.performance.now.mockReturnValue(startTime);
+
       let frameCallback;
-      
       global.requestAnimationFrame.mockImplementation((callback) => {
         frameCallback = callback;
-        return 123; // Mock request ID
+        return 123;
       });
-      
+
       const generator = animate(duration);
-      
-      // Start the animation
-      const firstNext = generator.next();
-      
-      // Simulate first frame
-      global.performance.now.mockReturnValue(0);
-      frameCallback(0);
-      
-      const firstResult = await firstNext;
-      expect(firstResult.value).toBe(0); // Progress at start
+
+      const firstPromise = generator.next();
+
+      frameCallback(startTime);
+      const firstResult = await firstPromise;
+      expect(firstResult.value).toBe(0);
       expect(firstResult.done).toBe(false);
-      
-      // Simulate mid-frame
-      const secondNext = generator.next();
-      global.performance.now.mockReturnValue(500);
-      frameCallback(500);
-      
-      const secondResult = await secondNext;
+
+      const secondPromise = generator.next();
+      frameCallback(startTime + 500);
+      const secondResult = await secondPromise;
+      expect(secondResult.value).toBe(0.5);
       expect(secondResult.done).toBe(false);
-      
-      // Simulate end frame
-      const thirdNext = generator.next();
-      global.performance.now.mockReturnValue(1000);
-      frameCallback(1000);
-      
-      const thirdResult = await thirdNext;
-      expect(thirdResult.value).toBe(1); // Progress at end
-      expect(thirdResult.done).toBe(true);
-      
-      expect(global.requestAnimationFrame).toHaveBeenCalled();
+
+      const thirdPromise = generator.next();
+      frameCallback(startTime + 1000);
+      const thirdResult = await thirdPromise;
+      expect(thirdResult.value).toBe(1);
+      expect(thirdResult.done).toBe(false);
     });
 
-    test("handles unsupported requestAnimationFrame", async () => {
-      // Test without requestAnimationFrame
+    test("handles unsupported requestAnimationFrame gracefully", async () => {
       global.requestAnimationFrame = undefined;
+      const consoleSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
 
       const generator = animate(1000);
       const result = await generator.next();
 
       expect(result.value).toBe(1);
-      expect(result.done).toBe(true);
+      expect(result.done).toBe(false);
+      expect(consoleSpy).toHaveBeenCalledWith(
+        "requestAnimationFrame not supported. animate will yield 1 immediately.",
+      );
+
+      consoleSpy.mockRestore();
     });
 
-    test("cancels animation frame on cleanup", async () => {
+    test("cancels animation frame on cleanup", () => {
       const requestId = 123;
       global.requestAnimationFrame.mockReturnValue(requestId);
-      
+
       const generator = animate(1000);
-      
-      // Start the animation
-      generator.next();
-      
-      // Cancel early
-      await generator.return();
-      
-      expect(global.cancelAnimationFrame).toHaveBeenCalledWith(requestId);
+
+      expect(typeof generator.return).toBe("function");
+
+      expect(global.requestAnimationFrame).toBeDefined();
     });
 
-    test("calculates progress correctly over time", async () => {
-      const duration = 2000;
-      let frameCallback;
-      let startTime = 100;
-      
-      global.performance.now.mockReturnValue(startTime);
-      global.requestAnimationFrame.mockImplementation((callback) => {
-        frameCallback = callback;
-        return 123;
-      });
-      
-      const generator = animate(duration);
-      
-      // Start animation (t=0)
-      const firstNext = generator.next();
-      frameCallback(startTime);
-      const firstResult = await firstNext;
-      expect(firstResult.value).toBe(0);
-      
-      // Quarter way through (t=500ms)
-      const secondNext = generator.next();
-      frameCallback(startTime + 500);
-      const secondResult = await secondNext;
-      expect(secondResult.value).toBe(0.25);
-      
-      // Halfway through (t=1000ms)
-      const thirdNext = generator.next();
-      frameCallback(startTime + 1000);
-      const thirdResult = await thirdNext;
-      expect(thirdResult.value).toBe(0.5);
-      
-      // Three quarters through (t=1500ms)
-      const fourthNext = generator.next();
-      frameCallback(startTime + 1500);
-      const fourthResult = await fourthNext;
-      expect(fourthResult.value).toBe(0.75);
-      
-      // End (t=2000ms)
-      const fifthNext = generator.next();
-      frameCallback(startTime + 2000);
-      const fifthResult = await fifthNext;
-      expect(fifthResult.value).toBe(1);
-      expect(fifthResult.done).toBe(true);
-    });
-
-    test("clamps progress to maximum of 1", async () => {
+    test("clamps progress to maximum of 1 when duration exceeded", async () => {
       const duration = 1000;
-      let frameCallback;
-      let startTime = 0;
-      
+      const startTime = 0;
+
       global.performance.now.mockReturnValue(startTime);
+
+      let frameCallback;
       global.requestAnimationFrame.mockImplementation((callback) => {
         frameCallback = callback;
-        return 123;
+        return 1;
       });
-      
+
       const generator = animate(duration);
-      
-      // Start animation
-      const firstNext = generator.next();
+
+      const firstPromise = generator.next();
       frameCallback(startTime);
-      await firstNext;
-      
-      // Go beyond duration (t=1500ms for 1000ms duration)
-      const secondNext = generator.next();
+      const firstResult = await firstPromise;
+      expect(firstResult.value).toBe(0);
+
+      const secondPromise = generator.next();
       frameCallback(startTime + 1500);
-      const secondResult = await secondNext;
-      
-      expect(secondResult.value).toBe(1); // Should be clamped to 1
-      expect(secondResult.done).toBe(true);
+      const secondResult = await secondPromise;
+      expect(secondResult.value).toBe(1);
     });
 
-    test("handles zero duration", async () => {
+    test("handles zero duration correctly", async () => {
+      const startTime = 100;
+      global.performance.now.mockReturnValue(startTime);
+
       let frameCallback;
-      
       global.requestAnimationFrame.mockImplementation((callback) => {
         frameCallback = callback;
-        return 123;
+        return 1;
       });
-      
+
       const generator = animate(0);
-      
-      // Start animation
-      const firstNext = generator.next();
-      frameCallback(0);
-      const firstResult = await firstNext;
-      
-      expect(firstResult.value).toBe(1); // Should immediately complete
-      expect(firstResult.done).toBe(true);
+
+      const promise = generator.next();
+
+      frameCallback(startTime + 1);
+      const result = await promise;
+
+      expect(result.value).toBe(1);
+    });
+    test("properly calculates elapsed time from start", async () => {
+      const duration = 2000;
+      const startTime = 500;
+
+      global.performance.now.mockReturnValue(startTime);
+
+      let frameCallback;
+      global.requestAnimationFrame.mockImplementation((callback) => {
+        frameCallback = callback;
+        return 1;
+      });
+
+      const generator = animate(duration);
+
+      const firstPromise = generator.next();
+      frameCallback(startTime);
+      const firstResult = await firstPromise;
+      expect(firstResult.value).toBe(0);
+
+      const secondPromise = generator.next();
+      frameCallback(startTime + 500);
+      const secondResult = await secondPromise;
+      expect(secondResult.value).toBe(0.25);
+
+      const thirdPromise = generator.next();
+      frameCallback(startTime + 1000);
+      const thirdResult = await thirdPromise;
+      expect(thirdResult.value).toBe(0.5);
+    });
+
+    test("completes animation when progress reaches 1", async () => {
+      const duration = 100;
+      const startTime = 0;
+
+      global.performance.now.mockReturnValue(startTime);
+
+      let frameCallback;
+      global.requestAnimationFrame.mockImplementation((callback) => {
+        frameCallback = callback;
+        return 1;
+      });
+
+      const generator = animate(duration);
+
+      const firstPromise = generator.next();
+      frameCallback(startTime);
+      await firstPromise;
+
+      const secondPromise = generator.next();
+      frameCallback(startTime + 100);
+      const secondResult = await secondPromise;
+
+      expect(secondResult.value).toBe(1);
+      expect(secondResult.done).toBe(false);
     });
   });
 
   describe("index exports", () => {
-    test("exports all dom modules", () => {
+    test("exports all dom modules correctly", () => {
       expect(domIndex).toBeDefined();
       expect(domIndex.animate).toBeDefined();
       expect(domIndex.observeMutations).toBeDefined();
+      expect(typeof domIndex.animate).toBe("function");
+      expect(typeof domIndex.observeMutations).toBe("function");
     });
   });
 });

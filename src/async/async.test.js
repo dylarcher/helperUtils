@@ -27,7 +27,6 @@ async function* createAsyncIterable(arr) {
 /** @type {number[]} */
 let results = [];
 
-// Async Tools Tests
 test("mapAsyncGenerator maps values of an async iterable", async () => {
   const source = createAsyncIterable([1, 2, 3]);
   const mapped = mapAsyncGenerator(source, (x) => x * 2);
@@ -72,7 +71,7 @@ test("takeAsync takes a specific number of items", async () => {
 
 test("takeAsync handles count larger than iterable", async () => {
   const source = createAsyncIterable([1, 2]);
-  const taken = takeAsync(source, 5); // More than available
+  const taken = takeAsync(source, 5);
   const result = [];
   for await (const value of taken) {
     result.push(value);
@@ -92,7 +91,7 @@ test("flatMapAsync maps and flattens an async iterable", async () => {
 
 test("flatMapAsync handles non-iterable results", async () => {
   const source = createAsyncIterable([1, 2]);
-  const mapped = flatMapAsync(source, (x) => x * 2); // Returns non-iterable
+  const mapped = flatMapAsync(source, (x) => x * 2);
   const result = [];
   for await (const value of mapped) {
     result.push(value);
@@ -114,7 +113,7 @@ test("flatMapAsync handles null and undefined results", async () => {
 
 test("flatMapAsync handles regular iterables", async () => {
   const source = createAsyncIterable([1, 2]);
-  const mapped = flatMapAsync(source, (x) => [x, x * 2]); // Returns regular array
+  const mapped = flatMapAsync(source, (x) => [x, x * 2]);
   const result = [];
   for await (const value of mapped) {
     result.push(value);
@@ -143,9 +142,8 @@ test("debounceAsync throws error for non-iterable input", async () => {
   try {
     const debounced = debounceAsync(42, 100);
     for await (const value of debounced) {
-      // Should not reach here
     }
-    expect(true).toBe(false); // Should not reach this line
+    expect(true).toBe(false);
   } catch (error) {
     expect(error.message).toBe("Provided value is not iterable");
   }
@@ -155,9 +153,8 @@ test("debounceAsync throws error for null input", async () => {
   try {
     const debounced = debounceAsync(null, 100);
     for await (const value of debounced) {
-      // Should not reach here
     }
-    expect(true).toBe(false); // Should not reach this line
+    expect(true).toBe(false);
   } catch (error) {
     expect(error.message).toBe("Provided value is not iterable");
   }
@@ -223,7 +220,6 @@ test("parallelLimit handles task errors", async () => {
   expect(results[1]).toBeInstanceOf(Promise);
   expect(results[2]).toBe(3);
 
-  // Verify the rejected promise
   await expect(results[1]).rejects.toThrow("task error");
 });
 
@@ -304,7 +300,7 @@ test("pool throws RangeError for invalid concurrency limit", async () => {
   try {
     const generator = pool(tasks, 0);
     await generator.next();
-    expect(false).toBe(true); // Should not reach here
+    expect(false).toBe(true);
   } catch (error) {
     expect(error).toBeInstanceOf(RangeError);
   }
@@ -312,7 +308,7 @@ test("pool throws RangeError for invalid concurrency limit", async () => {
   try {
     const generator = pool(tasks, -1);
     await generator.next();
-    expect(false).toBe(true); // Should not reach here
+    expect(false).toBe(true);
   } catch (error) {
     expect(error).toBeInstanceOf(RangeError);
   }
@@ -349,7 +345,6 @@ test("AsyncQueue enqueueValue throws error when closed", () => {
 test("AsyncQueue async iterator handles pending resolvers and closed state", async () => {
   const queue = new AsyncQueue();
 
-  // Start iterating before any values are added
   const iteratorPromise = (async () => {
     const results = [];
     for await (const value of queue) {
@@ -358,7 +353,6 @@ test("AsyncQueue async iterator handles pending resolvers and closed state", asy
     return results;
   })();
 
-  // Add some values after a delay
   setTimeout(() => {
     queue.enqueueValue(1);
     queue.enqueueValue(2);
@@ -372,7 +366,6 @@ test("AsyncQueue async iterator handles pending resolvers and closed state", asy
 test("AsyncQueue close resolves pending resolvers when buffer is empty", async () => {
   const queue = new AsyncQueue();
 
-  // Start multiple async iterations
   const iteratorPromises = [
     (async () => {
       const result = [];
@@ -390,7 +383,6 @@ test("AsyncQueue close resolves pending resolvers when buffer is empty", async (
     })(),
   ];
 
-  // Close without adding any values
   setTimeout(() => queue.close(), 10);
 
   const results = await Promise.all(iteratorPromises);
@@ -404,7 +396,7 @@ test("pool with single task executes successfully", async () => {
     results.push(result);
   }
   expect(results).toEqual([42]);
-}); // CSP Tests
+});
 test("createChannel allows putting and taking values", async () => {
   const channel = createChannel();
   results = [];
@@ -432,9 +424,7 @@ test("select chooses the first ready channel", async () => {
     await delay(50);
     try {
       ch1.put("one");
-    } catch (error) {
-      // Channel may be closed, ignore
-    }
+    } catch (error) {}
   });
   const promise2 = go(() => ch2.put("two"));
 
@@ -447,7 +437,6 @@ test("select chooses the first ready channel", async () => {
   ch1.close();
   ch2.close();
 
-  // Wait for background promises to complete
   await Promise.allSettled([promise1, promise2]);
 });
 
@@ -509,7 +498,6 @@ test("select handles channel errors gracefully", async () => {
   const ch1 = createChannel();
   const ch2 = createChannel();
 
-  // Close one channel to cause an error
   ch1.close();
   ch2.put("success");
 
@@ -526,7 +514,6 @@ test("createBufferedChannel handles waiting when buffer has space", async () => 
   let firstPutFinished = false;
   let secondPutFinished = false;
 
-  // Fill buffer to capacity
   channel.put(1).then(() => {
     firstPutFinished = true;
   });
@@ -538,7 +525,6 @@ test("createBufferedChannel handles waiting when buffer has space", async () => 
   expect(firstPutFinished).toBe(true);
   expect(secondPutFinished).toBe(true);
 
-  // This should block because buffer is full
   let thirdPutFinished = false;
   channel.put(3).then(() => {
     thirdPutFinished = true;
@@ -547,7 +533,6 @@ test("createBufferedChannel handles waiting when buffer has space", async () => 
   await delay(50);
   expect(thirdPutFinished).toBe(false);
 
-  // Drain one value to trigger waiting put
   let firstValue;
   for await (const value of channel) {
     firstValue = value;
@@ -555,7 +540,7 @@ test("createBufferedChannel handles waiting when buffer has space", async () => 
   }
 
   expect(firstValue).toBe(1);
-  await delay(100); // Wait for the delayed resolution
+  await delay(100);
   expect(thirdPutFinished).toBe(true);
 
   channel.close();
@@ -565,17 +550,14 @@ test("createBufferedChannel triggers waiting puts when space becomes available",
   const channel = createBufferedChannel(1);
   let puts = [];
 
-  // Fill to capacity
   channel.put("first").then(() => puts.push("first"));
 
-  // These should wait
   channel.put("second").then(() => puts.push("second"));
   channel.put("third").then(() => puts.push("third"));
 
   await delay(10);
   expect(puts).toEqual(["first"]);
 
-  // Consume values which should trigger waiting puts
   const values = [];
   for await (const value of channel) {
     values.push(value);
@@ -591,7 +573,6 @@ test("select handles iterator errors in done condition", async () => {
   const ch1 = createChannel();
   const ch2 = createChannel();
 
-  // Create a mock channel that simulates iterator.next() returning done: true
   const mockChannel = {
     iterate: function () {
       return {
@@ -610,7 +591,6 @@ test("select handles iterator errors in done condition", async () => {
   expect(result).toBe("from ch2: success");
 });
 test("fetchPaginatedData fetches paginated data", async () => {
-  // Mock global fetch
   const originalFetch = global.fetch;
   let callCount = 0;
 
@@ -663,7 +643,6 @@ test("fetchPaginatedData handles HTTP errors", async () => {
 
     await expect(async () => {
       for await (const data of generator) {
-        // Should not reach here
       }
     }).rejects.toThrow("HTTP error! status: 404");
   } finally {

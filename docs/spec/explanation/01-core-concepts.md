@@ -2,8 +2,6 @@
 
 <!-- markdownlint-disable MD033 -->
 
-[<sup>Docs</sup>](../../../.github/README.md) <sup>»</sup> [<sup>Specs</sup>](../../index.md) <sup>›</sup> [<sup>Explanation</sup>](../../)<sup>: _Core Concepts_</sup>
-
 GenX is built upon modern JavaScript features and design patterns. Understanding these core concepts is key to using the library effectively.
 
 ## Generators and Iterators

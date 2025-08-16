@@ -15,10 +15,9 @@ import "./utils/index.spec.js";
 
 /**
  * GenX Test Suite
- * Aggregates and runs all tests from src/**/*.spec.js files.
+ * Aggregates and runs all tests from src/**\/*.spec.js files.
  * @module GenXTestSuite
-  */
-
+ */
 
 // Import all spec files
 
@@ -27,6 +26,6 @@ import "./utils/index.spec.js";
  */
 describe("GenX", () => {
   it("should run all module tests", () => {
-    expect(globalThis.window).toBeDefined()
+    expect(globalThis.window).toBeDefined();
   });
 });

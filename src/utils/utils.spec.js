@@ -25,35 +25,30 @@ test.describe("Validation Util in Browser", () => {
 
 test.describe("E2E tests for perfMonitor.js related functionality", () => {
   test("placeholder test", async ({ page }) => {
-    // Example: await page.goto('/');
     expect(true).toBe(true);
   });
 });
 
 test.describe("E2E tests for index.js related functionality", () => {
   test("placeholder test", async ({ page }) => {
-    // Example: await page.goto('/');
     expect(true).toBe(true);
   });
 });
 
 test.describe("E2E tests for events.js related functionality", () => {
   test("placeholder test", async ({ page }) => {
-    // Example: await page.goto('/');
     expect(true).toBe(true);
   });
 });
 
 test.describe("E2E tests for errors.js related functionality", () => {
   test("placeholder test", async ({ page }) => {
-    // Example: await page.goto('/');
     expect(true).toBe(true);
   });
 });
 
 test.describe("E2E tests for async.js related functionality", () => {
   test("placeholder test", async ({ page }) => {
-    // Example: await page.goto('/');
     expect(true).toBe(true);
   });
 });

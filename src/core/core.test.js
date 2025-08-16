@@ -23,7 +23,7 @@ describe("Core Functionality", () => {
 
       cache.set("key1", "value1");
       cache.set("key2", "value2");
-      cache.set("key3", "value3"); // Should evict key1
+      cache.set("key3", "value3");
 
       expect(cache.get("key1")).toBeUndefined();
       expect(cache.get("key2")).toBe("value2");
@@ -35,8 +35,8 @@ describe("Core Functionality", () => {
 
       cache.set("key1", "value1");
       cache.set("key2", "value2");
-      cache.get("key1"); // Make key1 most recently used
-      cache.set("key3", "value3"); // Should evict key2, not key1
+      cache.get("key1");
+      cache.set("key3", "value3");
 
       expect(cache.get("key1")).toBe("value1");
       expect(cache.get("key2")).toBeUndefined();
@@ -45,12 +45,12 @@ describe("Core Functionality", () => {
 
     test("respects TTL when configured", () => {
       vi.useFakeTimers();
-      const cache = new LRUCache(10, 1000); // 1 second TTL
+      const cache = new LRUCache(10, 1000);
 
       cache.set("key1", "value1");
       expect(cache.get("key1")).toBe("value1");
 
-      vi.advanceTimersByTime(1500); // Advance past TTL
+      vi.advanceTimersByTime(1500);
       expect(cache.get("key1")).toBeUndefined();
 
       vi.useRealTimers();
@@ -59,7 +59,9 @@ describe("Core Functionality", () => {
     test("constructor validates maxSize parameter", () => {
       expect(() => new LRUCache(0)).toThrow("maxSize must be greater than 0");
       expect(() => new LRUCache(-1)).toThrow("maxSize must be greater than 0");
-      expect(() => new LRUCache(-100)).toThrow("maxSize must be greater than 0");
+      expect(() => new LRUCache(-100)).toThrow(
+        "maxSize must be greater than 0",
+      );
     });
 
     test("constructor accepts valid parameters", () => {
@@ -74,9 +76,9 @@ describe("Core Functionality", () => {
 
     test("has method works correctly", () => {
       const cache = new LRUCache(3);
-      
+
       expect(cache.has("nonexistent")).toBe(false);
-      
+
       cache.set("key1", "value1");
       expect(cache.has("key1")).toBe(true);
       expect(cache.has("nonexistent")).toBe(false);
@@ -85,28 +87,28 @@ describe("Core Functionality", () => {
     test("has method respects TTL", () => {
       vi.useFakeTimers();
       const cache = new LRUCache(10, 1000);
-      
+
       cache.set("key1", "value1");
       expect(cache.has("key1")).toBe(true);
-      
+
       vi.advanceTimersByTime(1500);
       expect(cache.has("key1")).toBe(false);
-      
+
       vi.useRealTimers();
     });
 
     test("clear method removes all entries", () => {
       const cache = new LRUCache(5);
-      
+
       cache.set("key1", "value1");
       cache.set("key2", "value2");
       cache.set("key3", "value3");
-      
+
       expect(cache.get("key1")).toBe("value1");
       expect(cache.get("key2")).toBe("value2");
-      
+
       cache.clear();
-      
+
       expect(cache.get("key1")).toBeUndefined();
       expect(cache.get("key2")).toBeUndefined();
       expect(cache.get("key3")).toBeUndefined();
@@ -114,12 +116,12 @@ describe("Core Functionality", () => {
 
     test("updating existing key moves it to front", () => {
       const cache = new LRUCache(2);
-      
+
       cache.set("key1", "value1");
       cache.set("key2", "value2");
-      cache.set("key1", "newValue1"); // Update existing key
-      cache.set("key3", "value3"); // This should evict key2, not key1
-      
+      cache.set("key1", "newValue1");
+      cache.set("key3", "value3");
+
       expect(cache.get("key1")).toBe("newValue1");
       expect(cache.get("key2")).toBeUndefined();
       expect(cache.get("key3")).toBe("value3");
@@ -130,17 +132,14 @@ describe("Core Functionality", () => {
       const expensiveFunction = vi.fn((x, y) => x + y);
       const memoized = cache.memoize(expensiveFunction);
 
-      // First call should execute the function
       const result1 = memoized(2, 3);
       expect(result1).toBe(5);
       expect(expensiveFunction).toHaveBeenCalledTimes(1);
 
-      // Second call with same arguments should return cached result
       const result2 = memoized(2, 3);
       expect(result2).toBe(5);
-      expect(expensiveFunction).toHaveBeenCalledTimes(1); // Still 1
+      expect(expensiveFunction).toHaveBeenCalledTimes(1);
 
-      // Different arguments should execute the function again
       const result3 = memoized(4, 5);
       expect(result3).toBe(9);
       expect(expensiveFunction).toHaveBeenCalledTimes(2);
@@ -158,28 +157,26 @@ describe("Core Functionality", () => {
 
       const result2 = memoized({ x: 1, y: 2 });
       expect(result2).toBe(3);
-      expect(fn).toHaveBeenCalledTimes(1); // Cached
+      expect(fn).toHaveBeenCalledTimes(1);
     });
 
     test("memoize handles async functions correctly", async () => {
       const cache = new LRUCache(5);
       const asyncFn = vi.fn(async (x) => {
-        await new Promise(resolve => setTimeout(resolve, 10));
+        await new Promise((resolve) => setTimeout(resolve, 10));
         return x * 2;
       });
       const memoized = cache.memoize(asyncFn);
 
-      // First call
       const promise1 = memoized(5);
       expect(promise1).toBeInstanceOf(Promise);
       const result1 = await promise1;
       expect(result1).toBe(10);
       expect(asyncFn).toHaveBeenCalledTimes(1);
 
-      // Second call should return cached result
       const result2 = await memoized(5);
       expect(result2).toBe(10);
-      expect(asyncFn).toHaveBeenCalledTimes(1); // Still 1
+      expect(asyncFn).toHaveBeenCalledTimes(1);
     });
 
     test("memoize handles async function errors", async () => {
@@ -190,21 +187,20 @@ describe("Core Functionality", () => {
       const memoized = cache.memoize(asyncFn);
 
       await expect(memoized()).rejects.toThrow("Async error");
-      
-      // Error should not be cached, so second call should execute function again
+
       await expect(memoized()).rejects.toThrow("Async error");
       expect(asyncFn).toHaveBeenCalledTimes(2);
     });
 
     test("cache handles edge cases with undefined/null values", () => {
-      const cache = new LRUCache(5); // Increase size to avoid eviction
-      
+      const cache = new LRUCache(5);
+
       cache.set("null", null);
       cache.set("undefined", undefined);
       cache.set("zero", 0);
       cache.set("false", false);
       cache.set("empty", "");
-      
+
       expect(cache.get("null")).toBe(null);
       expect(cache.get("undefined")).toBeUndefined();
       expect(cache.get("zero")).toBe(0);
@@ -215,41 +211,35 @@ describe("Core Functionality", () => {
     test("TTL cleanup on get operations", () => {
       vi.useFakeTimers();
       const cache = new LRUCache(5, 1000);
-      
+
       cache.set("key1", "value1");
       cache.set("key2", "value2");
-      
-      // Advance time partially
+
       vi.advanceTimersByTime(500);
-      cache.set("key3", "value3"); // Fresh entry
-      
-      // Advance time to expire first two entries
+      cache.set("key3", "value3");
+
       vi.advanceTimersByTime(600);
-      
-      expect(cache.get("key1")).toBeUndefined(); // Expired
-      expect(cache.get("key2")).toBeUndefined(); // Expired
-      expect(cache.get("key3")).toBe("value3"); // Still valid
-      
+
+      expect(cache.get("key1")).toBeUndefined();
+      expect(cache.get("key2")).toBeUndefined();
+      expect(cache.get("key3")).toBe("value3");
+
       vi.useRealTimers();
     });
 
     test("efficient LRU operations with many items", () => {
       const cache = new LRUCache(100);
-      
-      // Fill cache to capacity
+
       for (let i = 0; i < 100; i++) {
         cache.set(`key${i}`, `value${i}`);
       }
-      
-      // Verify all items are present
+
       for (let i = 0; i < 100; i++) {
         expect(cache.get(`key${i}`)).toBe(`value${i}`);
       }
-      
-      // Add one more item to trigger eviction
+
       cache.set("overflow", "overflowValue");
-      
-      // First item should be evicted (key0)
+
       expect(cache.get("key0")).toBeUndefined();
       expect(cache.get("overflow")).toBe("overflowValue");
     });

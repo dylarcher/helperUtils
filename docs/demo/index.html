@@ -179,7 +179,7 @@ import { createReactiveState } from 'genx-lib';
 const { state, subscribe } = createReactiveState({ count: 0 });
 
 subscribe((newState) => {
-    // counter-output is a &lt;span&gt; in the DOM
+
     document.getElementById('counter-output').textContent = newState.count;
 });
 
@@ -375,7 +375,9 @@ await db.set('secrets', secret);
 
 // The service automatically decrypts the record upon retrieval.
 const retrieved = await db.get('secrets', 'secret_1');
-console.info(retrieved.message); // "This is a secret"</code></pre>
+console.info(retrieved.message);
+</code>
+</pre>
               </div>
             </div>
           </div>
@@ -406,7 +408,7 @@ console.info(retrieved.message); // "This is a secret"</code></pre>
                 <pre><code>// Migrations are passed in the config object
 const migrations = {
   2: (db, transaction) => {
-    // Version 2 adds an index to the 'users' store.
+
     const store = transaction.objectStore('users');
     store.createIndex('by_name', 'name', { unique: false });
   }
@@ -425,31 +427,5 @@ db.on('ready', () => console.info('DB ready at version 2!'));
     </div>
 
     <script type="module" src="main.js"></script>
-    <script>
-      // This script can be extended to dynamically fetch and list more test reports
-      // For example, if you have multiple test report files like test/report1.html, test/report2.html
-      // You would need a server-side endpoint or a build step to generate a list of these files.
-      // For now, we're linking to a presumed main test report.
-      //
-      // Example of how you might dynamically add more links (conceptual):
-      /*
-      document.addEventListener('DOMContentLoaded', () => {
-        const testResultsList = document.getElementById('test-results-list');
-        const testReports = [
-          // { name: 'Specific Test Report 1', url: '../test/report1.html' },
-          // { name: 'Specific Test Report 2', url: '../test/report2.html' }
-        ];
-
-        testReports.forEach(report => {
-          const listItem = document.createElement('li');
-          const link = document.createElement('a');
-          link.href = report.url;
-          link.textContent = report.name;
-          listItem.appendChild(link);
-          testResultsList.appendChild(listItem);
-        });
-      });
-      */
-    </script>
   </body>
 </html>

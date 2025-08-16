@@ -1,9 +1,6 @@
 import { describe, expect, test } from "vitest";
 import * as GenX from "./index.js";
 
-/**
- * Tests for the main GenX library entry point
- */
 describe("GenX Library Index", () => {
   test("exports all core modules", () => {
     expect(GenX.core).toBeDefined();
@@ -84,18 +81,26 @@ describe("GenX Library Index", () => {
   });
 
   test("library structure is consistent", () => {
-    // Test that the main export is an object with expected properties
     expect(typeof GenX).toBe("object");
     expect(GenX).not.toBeNull();
-    
-    // Verify all expected module exports exist
+
     const expectedModules = [
-      "async", "core", "data", "dom", "forms", 
-      "i18n", "platform", "reactive", "resilience", 
-      "services", "state", "sync", "utils"
+      "async",
+      "core",
+      "data",
+      "dom",
+      "forms",
+      "i18n",
+      "platform",
+      "reactive",
+      "resilience",
+      "services",
+      "state",
+      "sync",
+      "utils",
     ];
-    
-    expectedModules.forEach(moduleName => {
+
+    expectedModules.forEach((moduleName) => {
       expect(GenX[moduleName]).toBeDefined();
       expect(typeof GenX[moduleName]).toBe("object");
     });
@@ -104,17 +109,25 @@ describe("GenX Library Index", () => {
   test("no unexpected exports", () => {
     const exportKeys = Object.keys(GenX);
     const expectedModules = [
-      "async", "core", "data", "dom", "forms", 
-      "i18n", "platform", "reactive", "resilience", 
-      "services", "state", "sync", "utils"
+      "async",
+      "core",
+      "data",
+      "dom",
+      "forms",
+      "i18n",
+      "platform",
+      "reactive",
+      "resilience",
+      "services",
+      "state",
+      "sync",
+      "utils",
     ];
-    
-    // Should only export the expected modules
+
     expect(exportKeys.sort()).toEqual(expectedModules.sort());
   });
 
   test("modules contain expected functionality", () => {
-    // Test a few key exports from each module to ensure they're properly loaded
     expect(GenX.core.LRUCache).toBeDefined();
     expect(GenX.async.debounceAsync).toBeDefined();
     expect(GenX.data.tokenize).toBeDefined();

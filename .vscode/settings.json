@@ -218,15 +218,8 @@
   "github.copilot.renameSuggestions.triggerAutomatically": true,
   "github.copilot.selectedCompletionModel": "github.copilot.chat.models.ollama",
   "jsonColorToken.colorTokenCasing": "Lowercase",
-  "jsonColorToken.cssLanguages": [
-    "css"
-  ],
-  "jsonColorToken.languages": [
-    "json",
-    "jsonl",
-    "jsonc",
-    "json5"
-  ],
+  "jsonColorToken.cssLanguages": ["css"],
+  "jsonColorToken.languages": ["json", "jsonl", "jsonc", "json5"],
   "jsonColorToken.maxNumberOfColorTokens": 1024,
   "sortJSON.contextMenu": {
     "sortJSON": true,

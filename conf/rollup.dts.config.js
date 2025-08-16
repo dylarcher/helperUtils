@@ -11,62 +11,53 @@ import dts from "rollup-plugin-dts";
  * @returns {string|null} Chunk name or null for default chunking
  */
 const createManualChunks = (id) => {
-  // Helper function to check if corresponding JS chunk exists
   const chunkExists = (chunkName) => {
     return existsSync(resolve("lib/internals", `${chunkName}.js`));
   };
 
-  // Core modules that are frequently used together
   if (id.includes("/core/") && chunkExists("core")) {
     return "core";
   }
 
-  // Async-related modules
   if (id.includes("/async/") && chunkExists("async")) {
     return "async";
   }
 
-  // Services and data handling
   if (id.includes("/services/") && chunkExists("services")) {
     return "services";
   }
 
-  // UI-related modules
-  if ((id.includes("/dom/") || id.includes("/forms/") || id.includes("/i18n/")) && chunkExists("ui")) {
+  if (
+    (id.includes("/dom/") || id.includes("/forms/") || id.includes("/i18n/")) &&
+    chunkExists("ui")
+  ) {
     return "ui";
   }
 
-  // Utils module
   if (id.includes("/utils/") && chunkExists("utils")) {
     return "utils";
   }
 
-  // Data module
   if (id.includes("/data/") && chunkExists("data")) {
     return "data";
   }
 
-  // Platform module
   if (id.includes("/platform/") && chunkExists("platform")) {
     return "platform";
   }
 
-  // Reactive module
   if (id.includes("/reactive/") && chunkExists("reactive")) {
     return "reactive";
   }
 
-  // Resilience module
   if (id.includes("/resilience/") && chunkExists("resilience")) {
     return "resilience";
   }
 
-  // State module
   if (id.includes("/state/") && chunkExists("state")) {
     return "state";
   }
 
-  // Sync module
   if (id.includes("/sync/") && chunkExists("sync")) {
     return "sync";
   }
@@ -79,7 +70,6 @@ const createManualChunks = (id) => {
  * @type {import('rollup').RollupOptions[]}
  */
 export default [
-  // Main bundle definition
   defineConfig({
     input: "src/index.js",
     output: {
@@ -123,7 +113,7 @@ export default [
     ],
     external: () => false,
   }),
-  // Chunked definitions to match internals structure
+
   defineConfig({
     input: "src/index.js",
     output: {

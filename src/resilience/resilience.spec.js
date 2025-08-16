@@ -17,12 +17,10 @@ test.describe("CircuitBreaker in Browser", () => {
       window.operation = operation;
     });
 
-    // First call fails and opens the circuit
     await expect(
       page.evaluate(() => window.breaker.execute(window.operation)),
     ).rejects.toThrow();
 
-    // Second call should be rejected immediately because the circuit is open
     await expect(
       page.evaluate(() => window.breaker.execute(window.operation)),
     ).rejects.toThrow("Circuit breaker is OPEN. Failing fast.");

@@ -2,8 +2,6 @@
 
 <!-- markdownlint-disable MD033 -->
 
-[<sup>Docs</sup>](../../../.github/README.md) <sup>»</sup> [<sup>Specs</sup>](../index.md) <sup>›</sup> [How to guides](../how-to-guides/index.md)<sup>: _Lazy Iteration_</sup>
-
 This guide demonstrates how to efficiently process large datasets using GenX's lazy iterator tools. This approach minimizes memory consumption and optimizes performance by computing values only when needed.
 
 ## Understanding Lazy Evaluation
@@ -26,7 +24,6 @@ import { map, filter, take } from "genx/core";
 function* generateLargeDataset() {
   let i = 0;
   while (true) {
-    // This could be an infinite stream
     yield { id: i, value: Math.random() * 100 };
     i++;
   }

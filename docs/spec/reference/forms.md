@@ -2,8 +2,6 @@
 
 <!-- markdownlint-disable MD033 -->
 
-[<sup>Docs</sup>](../../../.github/README.md) <sup>»</sup> [<sup>Specs</sup>](../index.md) <sup>›</sup> [<sup>Reference</sup>](../reference/index.md)<sup>: _Forms_</sup>
-
 This module contains utilities for form handling, validation, and user input management within the GenX library, providing comprehensive tools for building robust form experiences.
 
 ## Directory Structure

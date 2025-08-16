@@ -144,7 +144,6 @@
   },
   "scripts": {
     "build": "npm run build:lib && npm run build:dts",
-    "build:api": "npx typedoc --out docs/api src && npm run demo:docs",
     "build:dts": "npx rollup --config conf/rollup.dts.config.js",
     "build:lib": "npx rollup --config conf/rollup.config.js",
     "build:types": "npx rollup --config conf/rollup.types.config.js",

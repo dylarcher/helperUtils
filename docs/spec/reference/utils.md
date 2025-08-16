@@ -2,8 +2,6 @@
 
 <!-- markdownlint-disable MD033 -->
 
-[<sup>Docs</sup>](../../../.github/README.md) <sup>»</sup> [<sup>Specs</sup>](../index.md) <sup>›</sup> [<sup>Reference</sup>](../reference/index.md)<sup>: _Utils_</sup>
-
 This module contains general-purpose utility functions and helper methods within the GenX library, providing commonly needed functionality across different modules.
 
 ## Directory Structure

@@ -35,7 +35,6 @@ describe("Data Processing", () => {
 
       const tokens = Array.from(tokenize("abc", rules));
 
-      // Should create ERROR tokens for each unrecognized character
       expect(tokens).toHaveLength(3);
       expect(tokens[0]).toEqual({ type: "ERROR", value: "a", position: 0 });
       expect(tokens[1]).toEqual({ type: "ERROR", value: "b", position: 1 });
@@ -43,9 +42,7 @@ describe("Data Processing", () => {
     });
 
     test("validates sticky flag requirement", () => {
-      const rules = new Map([
-        ["NUMBER", /\d+/], // Missing sticky flag
-      ]);
+      const rules = new Map([["NUMBER", /\d+/]]);
 
       expect(() => Array.from(tokenize("123", rules))).toThrow(
         "must have the 'y' (sticky) flag",
@@ -149,7 +146,7 @@ describe("Data Processing", () => {
       const parent1Token = { type: "PARENT1", value: "parent1" };
       const parent2Token = { type: "PARENT2", value: "parent2" };
       const childToken = { type: "CHILD", value: "child" };
-      
+
       const parent1 = new MappedTokenNode(parent1Token);
       const parent2 = new MappedTokenNode(parent2Token);
       const child = new MappedTokenNode(childToken);
@@ -167,7 +164,7 @@ describe("Data Processing", () => {
     test("MappedTokenNode setParent to null", () => {
       const parentToken = { type: "PARENT", value: "parent" };
       const childToken = { type: "CHILD", value: "child" };
-      
+
       const parent = new MappedTokenNode(parentToken);
       const child = new MappedTokenNode(childToken, parent);
 
@@ -207,17 +204,17 @@ describe("Data Processing", () => {
 
     test("MappedTokenNode addExternalAssociation", () => {
       const node = new MappedTokenNode({ type: "TEST", value: "test" });
-      
+
       node.addExternalAssociation("metadata", { key: "value1" });
       node.addExternalAssociation("metadata", { key: "value2" });
       node.addExternalAssociation("other", { different: "data" });
 
       expect(node.externalAssociations.get("metadata")).toEqual([
         { key: "value1" },
-        { key: "value2" }
+        { key: "value2" },
       ]);
       expect(node.externalAssociations.get("other")).toEqual([
-        { different: "data" }
+        { different: "data" },
       ]);
     });
 
@@ -226,7 +223,7 @@ describe("Data Processing", () => {
       const tokens = [
         { type: "A", value: "a" },
         { type: "B", value: "b" },
-        { type: "C", value: "c" }
+        { type: "C", value: "c" },
       ];
 
       const associationFunction = vi.fn((node, context) => {
@@ -240,9 +237,15 @@ describe("Data Processing", () => {
 
       expect(result).toHaveLength(3);
       expect(associationFunction).toHaveBeenCalledTimes(3);
-      expect(result[0].externalAssociations.get("test")).toEqual(["processed-a"]);
-      expect(result[1].externalAssociations.get("test")).toEqual(["processed-b"]);
-      expect(result[2].externalAssociations.get("test")).toEqual(["processed-c"]);
+      expect(result[0].externalAssociations.get("test")).toEqual([
+        "processed-a",
+      ]);
+      expect(result[1].externalAssociations.get("test")).toEqual([
+        "processed-b",
+      ]);
+      expect(result[2].externalAssociations.get("test")).toEqual([
+        "processed-c",
+      ]);
     });
 
     test("TokenMapper map method handles multiple association functions", async () => {
@@ -270,25 +273,28 @@ describe("Data Processing", () => {
 
     test("TokenMapper streamingMap method with yield interval", async () => {
       const mapper = new TokenMapper();
-      const tokens = Array.from({ length: 5 }, (_, i) => ({ 
-        type: "TOKEN", 
-        value: `token${i}` 
+      const tokens = Array.from({ length: 5 }, (_, i) => ({
+        type: "TOKEN",
+        value: `token${i}`,
       }));
 
       const associationFunction = vi.fn();
-      
-      // Mock nextTick for yield testing
+
       const AsyncUtils = await import("../utils/async.js");
       const nextTickSpy = vi.spyOn(AsyncUtils, "nextTick").mockResolvedValue();
 
       const result = [];
-      for await (const node of mapper.streamingMap(tokens, [associationFunction], { yieldInterval: 2 })) {
+      for await (const node of mapper.streamingMap(
+        tokens,
+        [associationFunction],
+        { yieldInterval: 2 },
+      )) {
         result.push(node);
       }
 
       expect(result).toHaveLength(5);
       expect(associationFunction).toHaveBeenCalledTimes(5);
-      // Should yield control after processing 2 items (at positions 2 and 4)
+
       expect(nextTickSpy).toHaveBeenCalledTimes(2);
 
       nextTickSpy.mockRestore();
@@ -301,7 +307,9 @@ describe("Data Processing", () => {
       const associationFunction = vi.fn();
 
       const result = [];
-      for await (const node of mapper.streamingMap(tokens, [associationFunction])) {
+      for await (const node of mapper.streamingMap(tokens, [
+        associationFunction,
+      ])) {
         result.push(node);
       }
 
@@ -311,8 +319,11 @@ describe("Data Processing", () => {
 
     test("TokenMapper createHierarchyBuilder creates proper hierarchy", async () => {
       const mapper = new TokenMapper();
-      const hierarchyBuilder = TokenMapper.createHierarchyBuilder("START", "END");
-      
+      const hierarchyBuilder = TokenMapper.createHierarchyBuilder(
+        "START",
+        "END",
+      );
+
       const tokens = [
         { type: "START", value: "start1" },
         { type: "CONTENT", value: "content1" },
@@ -320,7 +331,7 @@ describe("Data Processing", () => {
         { type: "CONTENT", value: "content2" },
         { type: "END", value: "end2" },
         { type: "CONTENT", value: "content3" },
-        { type: "END", value: "end1" }
+        { type: "END", value: "end1" },
       ];
 
       const result = [];
@@ -328,7 +339,6 @@ describe("Data Processing", () => {
         result.push(node);
       }
 
-      // Check hierarchy structure
       const start1 = result[0];
       const content1 = result[1];
       const start2 = result[2];
@@ -341,15 +351,15 @@ describe("Data Processing", () => {
       expect(content1.parent).toBe(start1);
       expect(start2.parent).toBe(start1);
       expect(content2.parent).toBe(start2);
-      expect(end2.parent).toBe(start1); // After popping start2
+      expect(end2.parent).toBe(start1);
       expect(content3.parent).toBe(start1);
-      expect(end1.parent).toBeNull(); // After popping start1
+      expect(end1.parent).toBeNull();
     });
 
     test("TokenMapper createHierarchyBuilder handles nested blocks", async () => {
       const mapper = new TokenMapper();
       const hierarchyBuilder = TokenMapper.createHierarchyBuilder("{", "}");
-      
+
       const tokens = [
         { type: "{", value: "{" },
         { type: "TOKEN", value: "outer" },
@@ -357,7 +367,7 @@ describe("Data Processing", () => {
         { type: "TOKEN", value: "inner" },
         { type: "}", value: "}" },
         { type: "TOKEN", value: "outer2" },
-        { type: "}", value: "}" }
+        { type: "}", value: "}" },
       ];
 
       const result = [];
@@ -377,23 +387,26 @@ describe("Data Processing", () => {
       expect(outerToken.parent).toBe(outerStart);
       expect(innerStart.parent).toBe(outerStart);
       expect(innerToken.parent).toBe(innerStart);
-      expect(innerEnd.parent).toBe(outerStart); // After popping innerStart
+      expect(innerEnd.parent).toBe(outerStart);
       expect(outerToken2.parent).toBe(outerStart);
-      expect(outerEnd.parent).toBeNull(); // After popping outerStart
+      expect(outerEnd.parent).toBeNull();
     });
 
     test("TokenMapper createExternalLinker links metadata", async () => {
       const mapper = new TokenMapper();
       const metadataMap = new Map([
         ["key1", { metadata: "value1" }],
-        ["key2", { metadata: "value2" }]
+        ["key2", { metadata: "value2" }],
       ]);
-      const externalLinker = TokenMapper.createExternalLinker("metadata", metadataMap);
-      
+      const externalLinker = TokenMapper.createExternalLinker(
+        "metadata",
+        metadataMap,
+      );
+
       const tokens = [
         { type: "TOKEN", value: "key1" },
         { type: "TOKEN", value: "key2" },
-        { type: "TOKEN", value: "key3" } // No metadata for this one
+        { type: "TOKEN", value: "key3" },
       ];
 
       const result = [];
@@ -401,8 +414,12 @@ describe("Data Processing", () => {
         result.push(node);
       }
 
-      expect(result[0].externalAssociations.get("metadata")).toEqual([{ metadata: "value1" }]);
-      expect(result[1].externalAssociations.get("metadata")).toEqual([{ metadata: "value2" }]);
+      expect(result[0].externalAssociations.get("metadata")).toEqual([
+        { metadata: "value1" },
+      ]);
+      expect(result[1].externalAssociations.get("metadata")).toEqual([
+        { metadata: "value2" },
+      ]);
       expect(result[2].externalAssociations.has("metadata")).toBe(false);
     });
 
@@ -410,14 +427,18 @@ describe("Data Processing", () => {
       const mapper = new TokenMapper();
       const metadataMap = new Map([
         ["id1", { info: "data1" }],
-        ["id2", { info: "data2" }]
+        ["id2", { info: "data2" }],
       ]);
-      const externalLinker = TokenMapper.createExternalLinker("info", metadataMap, "id");
-      
+      const externalLinker = TokenMapper.createExternalLinker(
+        "info",
+        metadataMap,
+        "id",
+      );
+
       const tokens = [
         { type: "TOKEN", value: "token1", id: "id1" },
         { type: "TOKEN", value: "token2", id: "id2" },
-        { type: "TOKEN", value: "token3", id: "id3" }
+        { type: "TOKEN", value: "token3", id: "id3" },
       ];
 
       const result = [];
@@ -425,14 +446,18 @@ describe("Data Processing", () => {
         result.push(node);
       }
 
-      expect(result[0].externalAssociations.get("info")).toEqual([{ info: "data1" }]);
-      expect(result[1].externalAssociations.get("info")).toEqual([{ info: "data2" }]);
+      expect(result[0].externalAssociations.get("info")).toEqual([
+        { info: "data1" },
+      ]);
+      expect(result[1].externalAssociations.get("info")).toEqual([
+        { info: "data2" },
+      ]);
       expect(result[2].externalAssociations.has("info")).toBe(false);
     });
 
     test("TokenMapper handles async token streams", async () => {
       const mapper = new TokenMapper();
-      
+
       async function* asyncTokenStream() {
         yield { type: "A", value: "a" };
         yield { type: "B", value: "b" };
@@ -441,8 +466,10 @@ describe("Data Processing", () => {
 
       const associationFunction = vi.fn();
       const result = [];
-      
-      for await (const node of mapper.map(asyncTokenStream(), [associationFunction])) {
+
+      for await (const node of mapper.map(asyncTokenStream(), [
+        associationFunction,
+      ])) {
         result.push(node);
       }
 
@@ -455,41 +482,51 @@ describe("Data Processing", () => {
 
     test("complex scenario with multiple association functions", async () => {
       const mapper = new TokenMapper();
-      const hierarchyBuilder = TokenMapper.createHierarchyBuilder("START", "END");
-      
+      const hierarchyBuilder = TokenMapper.createHierarchyBuilder(
+        "START",
+        "END",
+      );
+
       const metadataMap = new Map([
         ["important", { priority: "high" }],
-        ["normal", { priority: "medium" }]
+        ["normal", { priority: "medium" }],
       ]);
-      const externalLinker = TokenMapper.createExternalLinker("priority", metadataMap);
+      const externalLinker = TokenMapper.createExternalLinker(
+        "priority",
+        metadataMap,
+      );
 
       const tokens = [
         { type: "START", value: "important" },
         { type: "CONTENT", value: "normal" },
         { type: "CONTENT", value: "other" },
-        { type: "END", value: "end" }
+        { type: "END", value: "end" },
       ];
 
       const result = [];
-      for await (const node of mapper.map(tokens, [hierarchyBuilder, externalLinker])) {
+      for await (const node of mapper.map(tokens, [
+        hierarchyBuilder,
+        externalLinker,
+      ])) {
         result.push(node);
       }
 
-      // Check both hierarchy and external associations
       const start = result[0];
       const content1 = result[1];
       const content2 = result[2];
       const end = result[3];
 
-      // Hierarchy
       expect(start.parent).toBeNull();
       expect(content1.parent).toBe(start);
       expect(content2.parent).toBe(start);
       expect(end.parent).toBeNull();
 
-      // External associations
-      expect(start.externalAssociations.get("priority")).toEqual([{ priority: "high" }]);
-      expect(content1.externalAssociations.get("priority")).toEqual([{ priority: "medium" }]);
+      expect(start.externalAssociations.get("priority")).toEqual([
+        { priority: "high" },
+      ]);
+      expect(content1.externalAssociations.get("priority")).toEqual([
+        { priority: "medium" },
+      ]);
       expect(content2.externalAssociations.has("priority")).toBe(false);
     });
   });

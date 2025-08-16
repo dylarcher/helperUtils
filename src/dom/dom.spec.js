@@ -10,7 +10,7 @@ test.describe("DOM utils in Browser", () => {
         (async () => {
           for await (const mutations of window.observeMutations(target)) {
             resolve(mutations.length > 0);
-            break; // Only need the first mutation
+            break;
           }
         })();
       });

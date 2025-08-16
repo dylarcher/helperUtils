@@ -2,8 +2,6 @@
 
 <!-- markdownlint-disable MD033 -->
 
-[<sup>Docs</sup>](../../../.github/README.md) <sup>»</sup> [<sup>Specs</sup>](../index.md) <sup>›</sup> [<sup>Reference</sup>](../reference/index.md)<sup>: _Data_</sup>
-
 This module contains utilities for data tokenization, transformation, and mapping operations within the GenX library, providing sophisticated tools for parsing and manipulating structured data.
 
 ## Directory Structure

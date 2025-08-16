@@ -1,4 +1,4 @@
-import { describe, expect, test, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import * as syncIndex from "./index.js";
 import {
   higherVersionWins,
@@ -6,32 +6,39 @@ import {
   simpleMergeRemoteWins,
   timestampLWW,
 } from "./resolvers.js";
-import { SyncStrategy, PollingSyncStrategy, WebSocketSyncStrategy } from "./strategies.js";
+import {
+  PollingSyncStrategy,
+  SyncStrategy,
+  WebSocketSyncStrategy,
+} from "./strategies.js";
 
 describe("Sync Tests", () => {
   describe("Base SyncStrategy", () => {
     test("init method sets dbService", () => {
       const strategy = new SyncStrategy();
       const mockDbService = { mock: "dbService" };
-      
+
       strategy.init(mockDbService);
       expect(strategy.dbService).toBe(mockDbService);
     });
 
     test("base methods throw not implemented errors", async () => {
       const strategy = new SyncStrategy();
-      
-      await expect(strategy.pushChanges([])).rejects.toThrow("Method 'pushChanges()' must be implemented");
-      await expect(strategy.pullUpdates("store", 0)).rejects.toThrow("Method 'pullUpdates()' must be implemented");
+
+      await expect(strategy.pushChanges([])).rejects.toThrow(
+        "Method 'pushChanges()' must be implemented",
+      );
+      await expect(strategy.pullUpdates("store", 0)).rejects.toThrow(
+        "Method 'pullUpdates()' must be implemented",
+      );
     });
 
     test("connect and disconnect methods exist", () => {
       const strategy = new SyncStrategy();
-      
+
       expect(typeof strategy.connect).toBe("function");
       expect(typeof strategy.disconnect).toBe("function");
-      
-      // These should not throw by default
+
       strategy.connect();
       strategy.disconnect();
     });
@@ -50,7 +57,7 @@ describe("Sync Tests", () => {
 
     test("creates instance with default headers", () => {
       const strategy = new PollingSyncStrategy({
-        apiUrl: "https://api.example.com"
+        apiUrl: "https://api.example.com",
       });
 
       expect(strategy.headers).toEqual({});
@@ -59,12 +66,12 @@ describe("Sync Tests", () => {
     test("pushChanges makes correct API call", async () => {
       const strategy = new PollingSyncStrategy({
         apiUrl: "https://api.example.com",
-        headers: { Authorization: "Bearer token" }
+        headers: { Authorization: "Bearer token" },
       });
 
       const mockFetch = vi.fn().mockResolvedValue({
         ok: true,
-        status: 200
+        status: 200,
       });
       global.fetch = mockFetch;
 
@@ -77,57 +84,57 @@ describe("Sync Tests", () => {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: "Bearer token"
+            Authorization: "Bearer token",
           },
-          body: JSON.stringify({ changes: batch })
-        }
+          body: JSON.stringify({ changes: batch }),
+        },
       );
     });
 
     test("pushChanges handles non-ok response", async () => {
       const strategy = new PollingSyncStrategy({
-        apiUrl: "https://api.example.com"
+        apiUrl: "https://api.example.com",
       });
 
       const mockFetch = vi.fn().mockResolvedValue({
         ok: false,
         status: 500,
-        text: vi.fn().mockResolvedValue("Internal Server Error")
+        text: vi.fn().mockResolvedValue("Internal Server Error"),
       });
       global.fetch = mockFetch;
 
       await expect(strategy.pushChanges([])).rejects.toThrow(
-        "Failed to push changes. Status: 500. Error: Internal Server Error"
+        "Failed to push changes. Status: 500. Error: Internal Server Error",
       );
     });
 
     test("pushChanges handles response text error", async () => {
       const strategy = new PollingSyncStrategy({
-        apiUrl: "https://api.example.com"
+        apiUrl: "https://api.example.com",
       });
 
       const mockFetch = vi.fn().mockResolvedValue({
         ok: false,
         status: 500,
-        text: vi.fn().mockRejectedValue(new Error("Text parsing failed"))
+        text: vi.fn().mockRejectedValue(new Error("Text parsing failed")),
       });
       global.fetch = mockFetch;
 
       await expect(strategy.pushChanges([])).rejects.toThrow(
-        "Failed to push changes. Status: 500. Error: Unknown error"
+        "Failed to push changes. Status: 500. Error: Unknown error",
       );
     });
 
     test("pullUpdates makes correct API call", async () => {
       const strategy = new PollingSyncStrategy({
         apiUrl: "https://api.example.com",
-        headers: { Authorization: "Bearer token" }
+        headers: { Authorization: "Bearer token" },
       });
 
       const mockUpdates = [{ id: 1, data: "updated" }];
       const mockFetch = vi.fn().mockResolvedValue({
         ok: true,
-        json: vi.fn().mockResolvedValue({ updates: mockUpdates })
+        json: vi.fn().mockResolvedValue({ updates: mockUpdates }),
       });
       global.fetch = mockFetch;
 
@@ -137,20 +144,20 @@ describe("Sync Tests", () => {
         "https://api.example.com/sync/pull/testStore?since=1234567890",
         {
           method: "GET",
-          headers: { Authorization: "Bearer token" }
-        }
+          headers: { Authorization: "Bearer token" },
+        },
       );
       expect(result).toEqual(mockUpdates);
     });
 
     test("pullUpdates handles missing updates in response", async () => {
       const strategy = new PollingSyncStrategy({
-        apiUrl: "https://api.example.com"
+        apiUrl: "https://api.example.com",
       });
 
       const mockFetch = vi.fn().mockResolvedValue({
         ok: true,
-        json: vi.fn().mockResolvedValue({}) // No updates field
+        json: vi.fn().mockResolvedValue({}),
       });
       global.fetch = mockFetch;
 
@@ -160,17 +167,17 @@ describe("Sync Tests", () => {
 
     test("pullUpdates handles non-ok response", async () => {
       const strategy = new PollingSyncStrategy({
-        apiUrl: "https://api.example.com"
+        apiUrl: "https://api.example.com",
       });
 
       const mockFetch = vi.fn().mockResolvedValue({
         ok: false,
-        status: 404
+        status: 404,
       });
       global.fetch = mockFetch;
 
       await expect(strategy.pullUpdates("testStore", 0)).rejects.toThrow(
-        "Failed to pull updates for testStore. Status: 404"
+        "Failed to pull updates for testStore. Status: 404",
       );
     });
 
@@ -179,7 +186,6 @@ describe("Sync Tests", () => {
         apiUrl: "https://api.example.com",
       });
 
-      // Mock the fetch to avoid actual network calls
       global.fetch = vi.fn().mockRejectedValue(new Error("Network error"));
 
       await expect(strategy.pushChanges([])).rejects.toThrow();
@@ -200,17 +206,16 @@ describe("Sync Tests", () => {
     let mockWebSocket;
 
     beforeEach(() => {
-      // Mock WebSocket
       mockWebSocket = {
-        readyState: 0, // CONNECTING
+        readyState: 0,
         send: vi.fn(),
         close: vi.fn(),
         onopen: null,
         onclose: null,
         onmessage: null,
-        onerror: null
+        onerror: null,
       };
-      
+
       global.WebSocket = vi.fn().mockImplementation(() => mockWebSocket);
       global.WebSocket.OPEN = 1;
       global.WebSocket.CONNECTING = 0;
@@ -237,10 +242,12 @@ describe("Sync Tests", () => {
 
     test("init calls connect", () => {
       const strategy = new WebSocketSyncStrategy({
-        wsUrl: "ws://localhost:8080"
+        wsUrl: "ws://localhost:8080",
       });
 
-      const connectSpy = vi.spyOn(strategy, "connect").mockImplementation(() => {});
+      const connectSpy = vi
+        .spyOn(strategy, "connect")
+        .mockImplementation(() => {});
       const mockDbService = { sync: vi.fn() };
 
       strategy.init(mockDbService);
@@ -251,7 +258,7 @@ describe("Sync Tests", () => {
 
     test("connect creates WebSocket and sets up handlers", () => {
       const strategy = new WebSocketSyncStrategy({
-        wsUrl: "ws://localhost:8080"
+        wsUrl: "ws://localhost:8080",
       });
 
       strategy.connect();
@@ -266,44 +273,37 @@ describe("Sync Tests", () => {
 
     test("connect does not create new WebSocket if already open", () => {
       const strategy = new WebSocketSyncStrategy({
-        wsUrl: "ws://localhost:8080"
+        wsUrl: "ws://localhost:8080",
       });
 
-      // First connection
       strategy.connect();
       const firstWs = strategy.ws;
-      
-      // Simulate WebSocket being open
+
       mockWebSocket.readyState = global.WebSocket.OPEN;
-      
-      // Second connection attempt
+
       strategy.connect();
-      
-      expect(strategy.ws).toBe(firstWs); // Should be the same instance
+
+      expect(strategy.ws).toBe(firstWs);
       expect(global.WebSocket).toHaveBeenCalledTimes(1);
     });
 
     test("connect does not create new WebSocket if connecting", () => {
       const strategy = new WebSocketSyncStrategy({
-        wsUrl: "ws://localhost:8080"
+        wsUrl: "ws://localhost:8080",
       });
 
-      // First connection
       strategy.connect();
       const firstWs = strategy.ws;
-      
-      // WebSocket is in CONNECTING state by default in our mock
-      
-      // Second connection attempt
+
       strategy.connect();
-      
+
       expect(strategy.ws).toBe(firstWs);
       expect(global.WebSocket).toHaveBeenCalledTimes(1);
     });
 
     test("onopen handler sets connected state and syncs", () => {
       const strategy = new WebSocketSyncStrategy({
-        wsUrl: "ws://localhost:8080"
+        wsUrl: "ws://localhost:8080",
       });
 
       const mockDbService = { sync: vi.fn() };
@@ -312,8 +312,7 @@ describe("Sync Tests", () => {
       const consoleSpy = vi.spyOn(console, "info").mockImplementation(() => {});
 
       strategy.connect();
-      
-      // Simulate WebSocket opening
+
       mockWebSocket.onopen();
 
       expect(strategy.isConnected).toBe(true);
@@ -325,15 +324,14 @@ describe("Sync Tests", () => {
 
     test("onclose handler sets disconnected state", () => {
       const strategy = new WebSocketSyncStrategy({
-        wsUrl: "ws://localhost:8080"
+        wsUrl: "ws://localhost:8080",
       });
 
       const consoleSpy = vi.spyOn(console, "info").mockImplementation(() => {});
 
       strategy.connect();
-      strategy.isConnected = true; // Simulate being connected
+      strategy.isConnected = true;
 
-      // Simulate WebSocket closing
       mockWebSocket.onclose();
 
       expect(strategy.isConnected).toBe(false);
@@ -344,29 +342,33 @@ describe("Sync Tests", () => {
 
     test("onerror handler logs error", () => {
       const strategy = new WebSocketSyncStrategy({
-        wsUrl: "ws://localhost:8080"
+        wsUrl: "ws://localhost:8080",
       });
 
-      const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+      const consoleSpy = vi
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
       const testError = new Error("WebSocket error");
 
       strategy.connect();
 
-      // Simulate WebSocket error
       mockWebSocket.onerror(testError);
 
-      expect(consoleSpy).toHaveBeenCalledWith("[WebSocketSync] Error:", testError);
+      expect(consoleSpy).toHaveBeenCalledWith(
+        "[WebSocketSync] Error:",
+        testError,
+      );
 
       consoleSpy.mockRestore();
     });
 
     test("handleMessage processes remote_update messages", () => {
       const strategy = new WebSocketSyncStrategy({
-        wsUrl: "ws://localhost:8080"
+        wsUrl: "ws://localhost:8080",
       });
 
       const mockDbService = {
-        processRemoteUpdates: vi.fn()
+        processRemoteUpdates: vi.fn(),
       };
       strategy.dbService = mockDbService;
 
@@ -374,29 +376,29 @@ describe("Sync Tests", () => {
         type: "remote_update",
         payload: {
           storeName: "testStore",
-          data: [{ id: 1, data: "updated" }]
-        }
+          data: [{ id: 1, data: "updated" }],
+        },
       };
 
       const event = {
-        data: JSON.stringify(messageData)
+        data: JSON.stringify(messageData),
       };
 
       strategy.handleMessage(event);
 
       expect(mockDbService.processRemoteUpdates).toHaveBeenCalledWith(
         "testStore",
-        [{ id: 1, data: "updated" }]
+        [{ id: 1, data: "updated" }],
       );
     });
 
     test("handleMessage processes remote_update with single data object", () => {
       const strategy = new WebSocketSyncStrategy({
-        wsUrl: "ws://localhost:8080"
+        wsUrl: "ws://localhost:8080",
       });
 
       const mockDbService = {
-        processRemoteUpdates: vi.fn()
+        processRemoteUpdates: vi.fn(),
       };
       strategy.dbService = mockDbService;
 
@@ -404,46 +406,44 @@ describe("Sync Tests", () => {
         type: "remote_update",
         payload: {
           storeName: "testStore",
-          data: { id: 1, data: "updated" } // Single object, not array
-        }
+          data: { id: 1, data: "updated" },
+        },
       };
 
       const event = {
-        data: JSON.stringify(messageData)
+        data: JSON.stringify(messageData),
       };
 
       strategy.handleMessage(event);
 
       expect(mockDbService.processRemoteUpdates).toHaveBeenCalledWith(
         "testStore",
-        [{ id: 1, data: "updated" }] // Should be wrapped in array
+        [{ id: 1, data: "updated" }],
       );
     });
 
     test("handleMessage ignores messages without required fields", () => {
       const strategy = new WebSocketSyncStrategy({
-        wsUrl: "ws://localhost:8080"
+        wsUrl: "ws://localhost:8080",
       });
 
       const mockDbService = {
-        processRemoteUpdates: vi.fn()
+        processRemoteUpdates: vi.fn(),
       };
       strategy.dbService = mockDbService;
 
-      // Message without storeName
       const event1 = {
         data: JSON.stringify({
           type: "remote_update",
-          payload: { data: [{ id: 1 }] }
-        })
+          payload: { data: [{ id: 1 }] },
+        }),
       };
 
-      // Message without data
       const event2 = {
         data: JSON.stringify({
           type: "remote_update",
-          payload: { storeName: "test" }
-        })
+          payload: { storeName: "test" },
+        }),
       };
 
       strategy.handleMessage(event1);
@@ -454,19 +454,21 @@ describe("Sync Tests", () => {
 
     test("handleMessage handles invalid JSON gracefully", () => {
       const strategy = new WebSocketSyncStrategy({
-        wsUrl: "ws://localhost:8080"
+        wsUrl: "ws://localhost:8080",
       });
 
-      const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+      const consoleSpy = vi
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
 
       const event = {
-        data: "invalid json"
+        data: "invalid json",
       };
 
       expect(() => strategy.handleMessage(event)).not.toThrow();
       expect(consoleSpy).toHaveBeenCalledWith(
         "Error parsing WebSocket message:",
-        expect.any(Error)
+        expect.any(Error),
       );
 
       consoleSpy.mockRestore();
@@ -474,7 +476,7 @@ describe("Sync Tests", () => {
 
     test("pushChanges sends message when connected", async () => {
       const strategy = new WebSocketSyncStrategy({
-        wsUrl: "ws://localhost:8080"
+        wsUrl: "ws://localhost:8080",
       });
 
       strategy.ws = mockWebSocket;
@@ -484,25 +486,25 @@ describe("Sync Tests", () => {
       await strategy.pushChanges(batch);
 
       expect(mockWebSocket.send).toHaveBeenCalledWith(
-        JSON.stringify({ type: "push", payload: batch })
+        JSON.stringify({ type: "push", payload: batch }),
       );
     });
 
     test("pushChanges throws error when not connected", async () => {
       const strategy = new WebSocketSyncStrategy({
-        wsUrl: "ws://localhost:8080"
+        wsUrl: "ws://localhost:8080",
       });
 
       strategy.isConnected = false;
 
       await expect(strategy.pushChanges([])).rejects.toThrow(
-        "WebSocket not connected. Changes remain queued."
+        "WebSocket not connected. Changes remain queued.",
       );
     });
 
     test("pullUpdates logs info message", async () => {
       const strategy = new WebSocketSyncStrategy({
-        wsUrl: "ws://localhost:8080"
+        wsUrl: "ws://localhost:8080",
       });
 
       const consoleSpy = vi.spyOn(console, "info").mockImplementation(() => {});
@@ -510,7 +512,7 @@ describe("Sync Tests", () => {
       await strategy.pullUpdates("testStore", 123456);
 
       expect(consoleSpy).toHaveBeenCalledWith(
-        "[WebSocketSync] Pull requested. Relying on server push or implementing request/response pattern."
+        "[WebSocketSync] Pull requested. Relying on server push or implementing request/response pattern.",
       );
 
       consoleSpy.mockRestore();
@@ -518,7 +520,7 @@ describe("Sync Tests", () => {
 
     test("disconnect closes WebSocket", () => {
       const strategy = new WebSocketSyncStrategy({
-        wsUrl: "ws://localhost:8080"
+        wsUrl: "ws://localhost:8080",
       });
 
       strategy.ws = mockWebSocket;
@@ -529,11 +531,11 @@ describe("Sync Tests", () => {
 
     test("disconnect handles null WebSocket", () => {
       const strategy = new WebSocketSyncStrategy({
-        wsUrl: "ws://localhost:8080"
+        wsUrl: "ws://localhost:8080",
       });
 
       strategy.ws = null;
-      
+
       expect(() => strategy.disconnect()).not.toThrow();
     });
   });
