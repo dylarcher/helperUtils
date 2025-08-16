@@ -1,3 +1,0 @@
-"undefined"!=typeof process&&null!=process.versions&&process.versions.node;export function*map(e,t){for(let o of e)yield t(o)}export function*filter(e,t){for(let o of e)t(o)&&(yield o)}export function*take(e,t){let o=0;for(let i of e){if(o>=t)return;yield i,o++}}export function*flatten(e){for(let t of e)yield*t}export function*flatMap(e,t){for(let o of e)yield*t(o)}export function*infiniteSequence(e,t){let o=e;for(;;)yield o,o=t(o)}export function*chunk(e,t){validatePositiveNumber(t,"size");let o=[];for(let i of e)o.push(i),o.length===t&&(yield o,o=[]);o.length>0&&(yield o)}Emitter;
-
-//# sourceMappingURL=core.js.map

@@ -1,3 +1,0 @@
-export function*stateMachine(t,n){let i=n;if(!t[i])throw Error(`Initial state "${n}" is not defined in transitions.`);for(;;){let n=yield i;if(!n||"string"!=typeof n.type){null!=n&&console.warn("Received invalid action format. Expected { type: string }.");continue}let e=t[i]?.[n.type];e&&t[e]?i=e:console.warn(`Invalid transition: State '${i}' cannot transition via action '${n.type}'`)}}
-
-//# sourceMappingURL=state.js.map

@@ -1,3 +1,0 @@
-export async function*observeMutations(e,t={childList:!0,subtree:!0}){let n;if(!features.isMutationObserverSupported())return void console.warn("MutationObserver not supported. observeMutations will not yield any values.");let i=new AsyncQueue;try{for await(let r of((n=new MutationObserver(e=>{i.enqueueValue(e)})).observe(e,t),i))yield r}finally{n&&n.disconnect(),i.close()}}export async function*animate(e){if(!features.isRAFSupported()){console.warn("requestAnimationFrame not supported. animate will yield 1 immediately."),yield 1;return}let t=performance.now(),n=null;try{for(;;){let i=await new Promise(e=>{n=requestAnimationFrame(e)})-t,r=Math.min(i/e,1);if(yield r,r>=1)return}}finally{n&&cancelAnimationFrame(n)}}
-
-//# sourceMappingURL=dom.js.map
