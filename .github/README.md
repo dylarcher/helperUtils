@@ -17,7 +17,7 @@ It provides a suite of tools that leverage lazy evaluation to handle complex tas
 
 For comprehensive documentation, including getting started guides, tutorials, API references, and explanations of core concepts, please visit our official documentation portal:
 
-**[GenX Library Docs](../docs/specs/reference/index.md)**
+**[GenX Library Docs](../docs/spec/reference/index.md)**
 
 ---
 
