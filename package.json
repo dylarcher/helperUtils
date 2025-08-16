@@ -1,27 +1,33 @@
 {
   "author": "Dylan Archer <dylarcher@gmail.com> (@dylarcher)",
-  "browser": "dist/GenX.js",
+  "browser": "dts/GenX.mjs",
   "browserslist": [
     "defaults and fully supports es6-module",
     "maintained node versions"
   ],
   "description": "A comprehensive, hardened, and optimized JavaScript utility library utilizing modern generator patterns, enhanced with reactive extensions, resilience patterns, and advanced data synchronization.",
   "devDependencies": {
-    "@swc/cli": "0.7.8",
-    "@swc/core": "1.13.3",
+    "@playwright/test": "1.54.2",
+    "@rollup/plugin-node-resolve": "16.0.1",
+    "@rollup/plugin-swc": "0.4.0",
+    "@rollup/plugin-terser": "0.4.4",
+    "@rollup/plugin-typescript": "12.1.4",
     "@types/jsdom": "21.1.7",
-    "@types/node": "24.2.1",
+    "@types/node": "24.3.0",
+    "@vitest/ui": "3.2.4",
     "archiver": "7.0.1",
-    "c8": "~10.1.3",
-    "cross-env": "10.0.0",
     "fake-indexeddb": "6.1.0",
     "jsdom": "26.1.0",
-    "live-server": "1.2.0",
-    "monocart-coverage-reports": "2.12.6",
-    "playwright": "^1.40.1",
+    "live-server": "1.2.2",
+    "playwright": "1.40.1",
+    "prettier": "3.6.2",
+    "rimraf": "6.0.1",
+    "rollup": "4.46.2",
+    "rollup-plugin-delete": "3.0.1",
     "tar": "7.4.3",
     "typescript": "5.9.2",
-    "undici": "7.13.0"
+    "undici": "7.13.0",
+    "vitest": "3.2.4"
   },
   "displayName": "GenX",
   "engines": {
@@ -30,15 +36,14 @@
   },
   "exports": {
     ".": {
-      "browser": "./dist/GenX.js",
-      "import": "./dist/GenX.mjs",
-      "require": "./dist/GenX.cjs",
-      "types": "./dist/GenX.d.ts"
+      "import": "./dts/GenX.mjs",
+      "require": "./dts/GenX.cjs",
+      "types": "./dts/GenX.d.ts"
     },
-    "./GenX/*": "./dist/GenX/*"
+    "./GenX/*": "./dts/GenX/*"
   },
   "files": [
-    "dist"
+    "dts"
   ],
   "keywords": [
     "javascript",
@@ -60,8 +65,8 @@
     "nodejs"
   ],
   "license": "MIT",
-  "main": "dist/GenX.cjs",
-  "module": "dist/GenX.mjs",
+  "main": "dts/GenX.cjs",
+  "module": "dts/GenX.mjs",
   "name": "gen-x",
   "overrides": {
     "anymatch": "^3.1.3",
@@ -74,31 +79,19 @@
     "ms": "^2.1.3"
   },
   "scripts": {
-    "build": "npm run build:compat && npm run build:types",
-    "build:cleanse": "node scripts/cleanDistributionDirectory.js",
-    "build:compat": "node scripts/generateCompatibilityFiles.js",
-    "build:library": "node scripts/optimizeLibrarySourceFiles.js",
-    "build:maps": "node scripts/generateSourceMapFiles.js",
-    "build:types": "node scripts/generateTypeAnnotations.js",
-    "compress:lib": "node scripts/generateCompressedPackages.js",
-    "postbuild": "npm run build:library && npm run build:maps",
-    "postinstall": "npx playwright install && echo 'E2E Setup!'",
-    "posttest": "npm run compress:lib && echo 'GenX Build Done!'",
-    "prebuild": "npm run build:cleanse && npm run test:results",
-    "pretest": "npm run test:types && npm run test:print",
-    "serve": "npx live-server src --port=3000 --open=src/index.html --watch=src",
-    "serve:demo": "npx live-server docs/examples --port=8082 --open=docs/examples/index.html --watch=docs/examples",
-    "serve:dist": "npx live-server dist --port=8080 --open=dist/index.html --watch=dist",
-    "serve:docs": "npx live-server docs --port=8081 --open=docs/index.html --watch=docs",
-    "test": "node scripts/unitTestSuitesThresholds.js",
-    "test:build": "node --test scripts/*.test.js",
-    "test:e2e": "node scripts/automatedE2EUserFlows.js",
-    "test:log": "node scripts/cleanDistributionDirectory.spec.js && node scripts/generateTypeAnnotations.spec.js",
-    "test:print": "echo 'Print expected assertions to console…'",
-    "test:results": "node scripts/generateCoverageReport.js --detailed",
-    "test:types": "npx tsc --project tsconfig.test.json --noEmit"
+    "build:dts": "npx tsc --project tsconfig.dts.json",
+    "build": "npx rollup --config rollup.config.mjs && npm run build:dts",
+    "prebuild": "npx rimraf dts && npm run format && ",
+    "start": "npx live-server src --port=3000 --open=src/index.html --watch=src",
+    "dev": "npx live-server docs/examples --port=8082 --open=docs/examples/index.html --watch=docs/examples",
+    "serve": "npx live-server dts --port=8080 --open=dts/index.html --watch=dts",
+    "docs": "npx live-server docs --port=8081 --open=docs/index.html --watch=docs",
+    "test": "npx vitest --ui",
+    "pretest": "npx vitest",
+    "posttest": "npx playwright test",
+    "format": "npx prettier --${1:-write} ."
   },
   "type": "module",
-  "types": "dist/GenX.d.ts",
+  "types": "dts/GenX.d.ts",
   "version": "1.0.0"
 }

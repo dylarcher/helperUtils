@@ -22,5 +22,5 @@ jobs:
       - name: Install Deps
         run: npm ci
 
-      - name: Build Dist
+      - name: Build dts
         run: npm run build

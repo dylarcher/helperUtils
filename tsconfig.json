@@ -1,53 +1,38 @@
 {
   "compilerOptions": {
-    "allowArbitraryExtensions": true,
-    "allowJs": true,
-    "allowSyntheticDefaultImports": true,
-    "allowUmdGlobalAccess": true,
-    "checkJs": true,
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
-    "lib": [
-      "DOM",
-      "DOM.AsyncIterable",
-      "DOM.Iterable",
-      "ESNext",
-    ],
+    "target": "ES2020",
     "module": "ESNext",
-    "moduleResolution": "node",
+    "lib": [
+      "ES2020",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "allowJs": true,
+    "checkJs": true,
+    "strict": true,
     "noEmit": true,
-    "removeComments": true,
+    "esModuleInterop": true,
+    "moduleResolution": "node",
     "resolveJsonModule": true,
     "skipLibCheck": true,
-    "sourceMap": true,
-    "strict": true,
-    "target": "ES5",
+    "forceConsistentCasingInFileNames": true,
     "baseUrl": ".",
-    "rootDirs": [ "docs", "src" ],
+    "paths": {
+      "@/*": [
+        "src/*"
+      ]
+    },
     "typeRoots": [
-      "node_modules/@types"
-    ],
-    "useDefineForClassFields": true
-  },
-  "exclude": [
-    "dist",
-    "scripts",
-    "node_modules",
-    "docs/**/*.e2e.js",
-    "docs/**/*.spec.js",
-    "docs/**/*.test.js",
-    "src/**/*.e2e.js",
-    "src/**/*.spec.js",
-    "src/**/*.test.js"
-  ],
-  "include": [
-    "docs/**/*",
-    "src/**/*"
-  ],
-  "typeAcquisition": {
-    "enable": true,
-    "include": [
-      "@types/node"
+      "node_modules/@types",
+      "src/types"
     ]
-  }
+  },
+  "include": [
+    "src/**/*",
+    "tests/**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    "dts"
+  ]
 }

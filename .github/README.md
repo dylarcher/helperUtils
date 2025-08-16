@@ -82,7 +82,7 @@ GenX provides a rich set of modules organized into logical categories:
 | **Concurrency & Async** | `pool()`, `AsyncQueue`, `Channel`, `delay()`, `withTimeout()` | Advanced concurrency control with limits, async queues, CSP channels, and timeout management. |
 | **Iterator Tools** | `map()`, `filter()`, `take()`, `chunk()`, `windowed()` | A full suite of lazy, chainable functions for iterable data manipulation. |
 | **State & Events** | `createReactiveState()`, `createStateMachine()`, `Observable` | Build predictable state machines, reactive objects, and observable patterns for UI development. |
-| **Resilience** | `CircuitBreaker`, `withRetry()`, `bulkhead()` | Implement resilience patterns to handle failures gracefully in distributed systems. |
+| **Resilience** | `CircuitBreaker`, `withRetry()`, `bulkhead()` | Implement resilience patterns to handle failures gracefully in dtsributed systems. |
 | **Data Structures** | `LRUCache`, `TokenMapper`, `Tokenizer` | High-performance caching, token processing, and data transformation utilities. |
 | **DOM & Forms** | `animate()`, `observeMutations()`, `FormManager` | Turn DOM events, animations, and forms into consumable, asynchronous streams. |
 | **Services** | `GeneratorWorkerService`, `OfflineDBService`, `SecurityKeyManager` | High-level services for complex tasks including sandboxed computation, offline-first data management, and client-side encryption. |
@@ -100,7 +100,7 @@ GenX includes a comprehensive set of npm scripts for development, testing, and b
 npm run serve              # Serve source files on port 3000
 npm run serve:docs         # Serve documentation on port 8081
 npm run serve:demo         # Serve examples on port 8082
-npm run serve:dist         # Serve built files on port 8080
+npm run serve:dts         # Serve built files on port 8080
 ```
 
 #### Build Scripts
@@ -111,7 +111,7 @@ npm run build:types        # Generate TypeScript definitions
 npm run build:compat       # Generate compatibility files
 npm run build:library      # Optimize library source files
 npm run build:maps         # Generate source maps
-npm run build:cleanse      # Clean distribution directory
+npm run build:cleanse      # Clean dtsribution directory
 ```
 
 #### Test Scripts
@@ -334,7 +334,7 @@ Explore detailed documentation for each module:
 - **[Services](./src/services/README.md)** - Cryptographic utilities and background services
 - **[State Management](./src/state/README.md)** - Centralized state handling and reactive updates
 - **[Synchronization](./src/sync/README.md)** - Conflict resolution and coordination patterns
-- **[Type Definitions](https://github.com/dylarcher/GenX/tree/main/dist)** - TypeScript definitions and interfaces
+- **[Type Definitions](https://github.com/dylarcher/GenX/tree/main/dts)** - TypeScript definitions and interfaces
 - **[Utility Functions](./src/utils/README.md)** - Performance monitoring and helper utilities
 
 **Configuration:**

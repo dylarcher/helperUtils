@@ -44,7 +44,7 @@ const MessageType = {
  */
 
 /**
- * Manages a pool of Web Workers (or Node.js worker threads), distributing generator-based tasks.
+ * Manages a pool of Web Workers (or Node.js worker threads), dtsributing generator-based tasks.
  * Implements secure task registration and CSP awareness.
  */
 export class GeneratorWorkerService extends Emitter {
@@ -68,7 +68,7 @@ export class GeneratorWorkerService extends Emitter {
     /** @type {any} */
     this.trustedTypesPolicy = null;
 
-    
+
     this.isSupported = features.isWorkerSupported() || Platform.isNode;
 
     if (!this.isSupported) {
@@ -92,8 +92,8 @@ export class GeneratorWorkerService extends Emitter {
          * @returns {string} The trusted URL
          */
           createScriptURL: (url) => {
-            
-            
+
+
             if (url === this.baseWorkerScriptUrl) {
               return url;
             }
@@ -113,10 +113,10 @@ export class GeneratorWorkerService extends Emitter {
     let worker;
 
     if (Platform.isNode) {
-      
+
       worker = await createNodeWorker(this.baseWorkerScriptUrl);
     } else {
-      
+
       let scriptUrl = this.baseWorkerScriptUrl;
 
       if (this.trustedTypesPolicy) {
@@ -124,7 +124,7 @@ export class GeneratorWorkerService extends Emitter {
       }
 
       try {
-        
+
         worker = new Worker(scriptUrl, {
           type: 'module',
           credentials: 'same-origin',
@@ -138,7 +138,7 @@ export class GeneratorWorkerService extends Emitter {
     if (worker) {
         worker.onmessage = (event) => this.handleWorkerMessage(worker, event.data);
         worker.onerror = (error) => this.handleWorkerError(worker, error);
-      /** @type {any} */ (worker).isReady = false; 
+      /** @type {any} */ (worker).isReady = false;
       return worker;
     }
     return null;
@@ -164,7 +164,7 @@ export class GeneratorWorkerService extends Emitter {
   handleWorkerMessage(worker, message) {
     const { type, payload, jobId } = message;
 
-    
+
     const handlers = {
       [MessageType.WORKER_READY]: () => {
         worker.isReady = true;
@@ -209,7 +209,7 @@ export class GeneratorWorkerService extends Emitter {
    */
   cleanupJob(jobId, worker) {
     this.activeJobs.delete(jobId);
-    
+
     if (worker && worker.isReady && !worker.isTerminating) {
       this.idleWorkers.enqueueValue(worker);
     }
@@ -233,7 +233,7 @@ export class GeneratorWorkerService extends Emitter {
    * @returns {Promise<void>}
    */
   async replaceWorker(worker) {
-    
+
     worker.isTerminating = true;
     if (worker.terminate) worker.terminate();
     const index = this.workers.indexOf(worker);
@@ -241,21 +241,21 @@ export class GeneratorWorkerService extends Emitter {
       this.workers.splice(index, 1);
     }
 
-    
+
     for (const [jobId, job] of this.activeJobs.entries()) {
       if (job.worker === worker) {
         this.activeJobs.delete(jobId);
-        job.priority += 5; 
+        job.priority += 5;
         this.jobQueue.unshift(job);
         this.emit('jobRequeued', { jobId });
       }
     }
 
-    
+
     const newWorker = await this.createWorker();
     if (newWorker) {
       this.workers.push(newWorker);
-      
+
       this.registeredTasks.forEach(taskName => this.sendRegistration(newWorker, taskName));
     }
     this.processQueue();
@@ -274,7 +274,7 @@ export class GeneratorWorkerService extends Emitter {
 
     this.registeredTasks.add(taskName);
 
-    
+
     for (const worker of this.workers) {
       this.sendRegistration(worker, taskName);
     }
@@ -290,7 +290,7 @@ export class GeneratorWorkerService extends Emitter {
       type: MessageType.REGISTER_TASK,
       payload: { taskName },
     };
-    
+
     if (worker.postMessage) {
       worker.postMessage(message);
     }
@@ -308,7 +308,7 @@ export class GeneratorWorkerService extends Emitter {
       return Promise.reject(new Error("Workers are not supported."));
     }
 
-    
+
     if (!this.registeredTasks.has(taskName)) {
       return Promise.reject(new Error(`Task "${taskName}" is not registered. Use registerTask() first.`));
     }
@@ -342,32 +342,32 @@ export class GeneratorWorkerService extends Emitter {
   async processQueue() {
     if (this.jobQueue.length === 0) return;
 
-    
+
     this.jobQueue.sort((a, b) => b.priority - a.priority);
 
-    
+
     try {
       const iterator = this.idleWorkers[Symbol.asyncIterator]();
       const { value: worker, done } = await iterator.next();
 
       if (done || !worker) return;
 
-      
+
       if (this.jobQueue.length > 0) {
         const job = this.jobQueue.shift();
 
-        
+
         if (!job) {
           this.idleWorkers.enqueueValue(worker);
           this.processQueue();
           return;
         }
 
-        
+
         if (job.signal && job.signal.aborted) {
           job.reject(new DOMException('Job aborted while queued', 'AbortError'));
-          this.idleWorkers.enqueueValue(worker); 
-          this.processQueue(); 
+          this.idleWorkers.enqueueValue(worker);
+          this.processQueue();
           return;
         }
 
@@ -383,11 +383,11 @@ export class GeneratorWorkerService extends Emitter {
           },
         };
 
-        
+
         worker.postMessage(message);
         this.emit('jobStarted', { jobId: job.jobId });
       } else {
-        
+
         this.idleWorkers.enqueueValue(worker);
       }
     } catch (error) {
@@ -403,12 +403,12 @@ export class GeneratorWorkerService extends Emitter {
   abortJob(jobId, reason = 'manual') {
     const job = this.activeJobs.get(jobId);
     if (job) {
-      
+
       job.worker.postMessage({ type: MessageType.ABORT_JOB, jobId });
       this.emit('jobAborted', { jobId, reason, status: 'running' });
 
     } else {
-      
+
       const index = this.jobQueue.findIndex(j => j.jobId === jobId);
       if (index > -1) {
         const [removedJob] = this.jobQueue.splice(index, 1);
@@ -443,9 +443,9 @@ export class AdaptiveWorkerPool extends GeneratorWorkerService {
 
     this.maxWorkers = options.maxWorkers || initialSize * 2;
     this.minWorkers = options.minWorkers || Math.max(1, Math.floor(initialSize / 2));
-    this.scaleUpThreshold = options.scaleThreshold || 0.8; 
-    this.scaleDownThreshold = options.scaleDownThreshold || 0.3; 
-    this.scaleIntervalMs = options.scaleInterval || 5000; 
+    this.scaleUpThreshold = options.scaleThreshold || 0.8;
+    this.scaleDownThreshold = options.scaleDownThreshold || 0.3;
+    this.scaleIntervalMs = options.scaleInterval || 5000;
 
     if (this.isSupported) {
       this.autoScaleInterval = setInterval(() => this.autoScale(), this.scaleIntervalMs);
@@ -472,7 +472,7 @@ export class AdaptiveWorkerPool extends GeneratorWorkerService {
     const worker = await this.createWorker();
     if (worker) {
       this.workers.push(worker);
-      
+
       this.registeredTasks.forEach(taskName => this.sendRegistration(worker, taskName));
       this.emit('workerAdded', { worker });
     }
@@ -481,23 +481,23 @@ export class AdaptiveWorkerPool extends GeneratorWorkerService {
   async removeIdleWorker() {
     if (this.workers.length <= this.minWorkers) return;
 
-    
+
     try {
       const iterator = this.idleWorkers[Symbol.asyncIterator]();
       const timeout = new Promise(resolve => setTimeout(() => resolve({ timeout: true }), 100));
       const result = await Promise.race([iterator.next(), timeout]);
 
       if (result.timeout || result.done) {
-        
+
         return;
       }
 
       const worker = result.value;
 
-      
+
       worker.isTerminating = true;
-      if (worker.terminate) worker.terminate(); 
-      if (/** @type {any} */ (worker).unref) /** @type {any} */ (worker).unref(); 
+      if (worker.terminate) worker.terminate();
+      if (/** @type {any} */ (worker).unref) /** @type {any} */ (worker).unref();
 
       const index = this.workers.indexOf(worker);
       if (index > -1) {
@@ -512,7 +512,7 @@ export class AdaptiveWorkerPool extends GeneratorWorkerService {
 
   shutdown() {
     clearInterval(this.autoScaleInterval);
-    
+
     this.isSupported = false;
     this.idleWorkers.close();
     this.workers.forEach(worker => {
@@ -539,7 +539,7 @@ export const WorkerScript = `
 
 
 
-const TaskRegistry = {}; 
+const TaskRegistry = {};
 
 const MessageType = {
   REGISTER_TASK: 'REGISTER_TASK',
@@ -558,9 +558,9 @@ const ActiveJobs = new Map();
 const environment = {
     postMessage: (msg) => {
         if (typeof self !== 'undefined' && typeof self.postMessage === 'function') {
-            self.postMessage(msg); 
+            self.postMessage(msg);
         } else {
-            
+
             try {
                 const { parentPort } = require('worker_threads');
                 if (parentPort) parentPort.postMessage(msg);
@@ -569,9 +569,9 @@ const environment = {
     },
     onMessage: (handler) => {
         if (typeof self !== 'undefined' && typeof self.onmessage !== 'undefined') {
-            self.onmessage = (event) => handler(event.data); 
+            self.onmessage = (event) => handler(event.data);
         } else {
-             
+
              try {
                 const { parentPort } = require('worker_threads');
                 if (parentPort) parentPort.on('message', handler);
@@ -586,10 +586,10 @@ environment.onMessage((message) => {
 
   const handlers = {
       [MessageType.REGISTER_TASK]: () => {
-        
+
         if (!TaskRegistry[payload.taskName]) {
-            
-            
+
+
         }
       },
       [MessageType.START_JOB]: () => startJob(jobId, payload.taskName, payload.context, payload.chunkSize),
@@ -636,9 +636,9 @@ async function startJob(jobId, taskName, context, chunkSize) {
     let result = { done: false };
     let iterations = 0;
 
-    
+
     while (!result.done) {
-        
+
         if (jobState.aborted) {
             throw new Error('Job aborted by request.');
         }
@@ -646,7 +646,7 @@ async function startJob(jobId, taskName, context, chunkSize) {
         result = generator.next();
 
         if (!result.done) {
-            
+
             environment.postMessage({
                 type: MessageType.JOB_PROGRESS,
                 jobId,
@@ -656,13 +656,13 @@ async function startJob(jobId, taskName, context, chunkSize) {
 
         iterations++;
 
-        
+
         if (iterations % chunkSize === 0) {
             await new Promise(resolve => setTimeout(resolve, 0));
         }
     }
 
-    
+
     environment.postMessage({
       type: MessageType.JOB_RESULT,
       jobId,
@@ -670,7 +670,7 @@ async function startJob(jobId, taskName, context, chunkSize) {
     });
 
   } catch (error) {
-    
+
     environment.postMessage({
       type: MessageType.JOB_ERROR,
       jobId,

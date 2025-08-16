@@ -5,15 +5,17 @@ jspm_packages/
 web_modules/
 
 #? Build output
+/dts/
+/packages/
 .next/
 .nuxt/
-.vuepress/dist
+.vuepress/dts
 .svelte-kit/
 .docusaurus
 .temp/
 .cache/
 .parcel-cache/
-.vitepress/dist/
+.vitepress/dts/
 .vitepress/cache/
 .fusebox/
 .serverless/
@@ -46,6 +48,7 @@ pids/
 #? TypeScript
 *.tsbuildinfo
 
+#? Caches
 #? Caches
 .npm/
 .eslintcache

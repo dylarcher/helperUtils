@@ -250,10 +250,10 @@
       }
     },
     {
-      "label": "Serve: Distribution",
+      "label": "Serve: dtsribution",
       "type": "shell",
       "command": "npm",
-      "args": ["run", "serve:dist"],
+      "args": [ "run", "serve:dts" ],
       "group": "build",
       "isBackground": true,
       "problemMatcher": [],
