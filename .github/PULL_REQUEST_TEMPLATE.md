@@ -52,4 +52,4 @@
 
 > Filling this template in helps us review your PR more effectively&hellip;
 
-*Thank you for contributing!*
+_Thank you for contributing!_

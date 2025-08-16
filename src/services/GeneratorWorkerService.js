@@ -1,18 +1,16 @@
-
-import { AsyncQueue } from '../async/concurrency.js';
-import { features, Platform } from '../core/featureDetection.js';
-import { createNodeWorker } from '../platform/nodeAdapter.js';
-import { Emitter } from '../utils/events.js';
-
+import { AsyncQueue } from "../async/concurrency.js";
+import { features, Platform } from "../core/featureDetection.js";
+import { createNodeWorker } from "../platform/nodeAdapter.js";
+import { Emitter } from "../utils/events.js";
 
 const MessageType = {
-  REGISTER_TASK: 'REGISTER_TASK',
-  START_JOB: 'START_JOB',
-  JOB_RESULT: 'JOB_RESULT',
-  JOB_PROGRESS: 'JOB_PROGRESS',
-  JOB_ERROR: 'JOB_ERROR',
-  ABORT_JOB: 'ABORT_JOB',
-  WORKER_READY: 'WORKER_READY',
+  REGISTER_TASK: "REGISTER_TASK",
+  START_JOB: "START_JOB",
+  JOB_RESULT: "JOB_RESULT",
+  JOB_PROGRESS: "JOB_PROGRESS",
+  JOB_ERROR: "JOB_ERROR",
+  ABORT_JOB: "ABORT_JOB",
+  WORKER_READY: "WORKER_READY",
 };
 
 /**
@@ -55,8 +53,11 @@ export class GeneratorWorkerService extends Emitter {
   constructor(workerScriptUrl, options = {}) {
     super();
     this.baseWorkerScriptUrl = workerScriptUrl;
-    this.poolSize = options.poolSize || (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) || 4;
-    this.cspPolicyName = options.cspPolicyName || 'genx-worker-service';
+    this.poolSize =
+      options.poolSize ||
+      (typeof navigator !== "undefined" && navigator.hardwareConcurrency) ||
+      4;
+    this.cspPolicyName = options.cspPolicyName || "genx-worker-service";
 
     /** @type {Worker[]} */
     this.workers = [];
@@ -67,7 +68,6 @@ export class GeneratorWorkerService extends Emitter {
     this.registeredTasks = new Set();
     /** @type {any} */
     this.trustedTypesPolicy = null;
-
 
     this.isSupported = features.isWorkerSupported() || Platform.isNode;
 
@@ -84,21 +84,26 @@ export class GeneratorWorkerService extends Emitter {
    * (V6 Security) Initializes Content Security Policy (CSP) Trusted Types integration.
    */
   initCSP() {
-    if (features.isTrustedTypesSupported() && /** @type {any} */ (window).trustedTypes) {
+    if (
+      features.isTrustedTypesSupported() &&
+      /** @type {any} */ (window).trustedTypes
+    ) {
       try {
-        this.trustedTypesPolicy = /** @type {any} */ (window).trustedTypes.createPolicy(this.cspPolicyName, {
-        /**
-         * @param {string} url - URL to validate
-         * @returns {string} The trusted URL
-         */
+        this.trustedTypesPolicy = /** @type {any} */ (
+          window
+        ).trustedTypes.createPolicy(this.cspPolicyName, {
+          /**
+           * @param {string} url - URL to validate
+           * @returns {string} The trusted URL
+           */
           createScriptURL: (url) => {
-
-
             if (url === this.baseWorkerScriptUrl) {
               return url;
             }
-            throw new Error(`Untrusted URL attempted for worker script: ${url}`);
-          }
+            throw new Error(
+              `Untrusted URL attempted for worker script: ${url}`,
+            );
+          },
         });
       } catch (error) {
         console.warn("Failed to create Trusted Types policy:", error);
@@ -113,10 +118,8 @@ export class GeneratorWorkerService extends Emitter {
     let worker;
 
     if (Platform.isNode) {
-
       worker = await createNodeWorker(this.baseWorkerScriptUrl);
     } else {
-
       let scriptUrl = this.baseWorkerScriptUrl;
 
       if (this.trustedTypesPolicy) {
@@ -124,10 +127,9 @@ export class GeneratorWorkerService extends Emitter {
       }
 
       try {
-
         worker = new Worker(scriptUrl, {
-          type: 'module',
-          credentials: 'same-origin',
+          type: "module",
+          credentials: "same-origin",
         });
       } catch (error) {
         console.error("Failed to create browser worker:", error);
@@ -136,8 +138,9 @@ export class GeneratorWorkerService extends Emitter {
     }
 
     if (worker) {
-        worker.onmessage = (event) => this.handleWorkerMessage(worker, event.data);
-        worker.onerror = (error) => this.handleWorkerError(worker, error);
+      worker.onmessage = (event) =>
+        this.handleWorkerMessage(worker, event.data);
+      worker.onerror = (error) => this.handleWorkerError(worker, error);
       /** @type {any} */ (worker).isReady = false;
       return worker;
     }
@@ -153,7 +156,7 @@ export class GeneratorWorkerService extends Emitter {
     }
 
     const createdWorkers = await Promise.all(workerPromises);
-    this.workers = createdWorkers.filter(w => w !== null);
+    this.workers = createdWorkers.filter((w) => w !== null);
   }
 
   /**
@@ -164,27 +167,26 @@ export class GeneratorWorkerService extends Emitter {
   handleWorkerMessage(worker, message) {
     const { type, payload, jobId } = message;
 
-
     const handlers = {
       [MessageType.WORKER_READY]: () => {
         worker.isReady = true;
         this.idleWorkers.enqueueValue(worker);
         this.processQueue();
-        this.emit('workerReady', { worker });
+        this.emit("workerReady", { worker });
       },
       [MessageType.JOB_RESULT]: () => {
         const job = this.activeJobs.get(jobId);
         if (job) {
           job.resolve(payload);
           this.cleanupJob(jobId, worker);
-          this.emit('jobComplete', { jobId, result: payload });
+          this.emit("jobComplete", { jobId, result: payload });
         }
       },
       [MessageType.JOB_PROGRESS]: () => {
         const job = this.activeJobs.get(jobId);
         if (job) {
-            job.onProgress?.(payload);
-          this.emit('jobProgress', { jobId, progress: payload });
+          job.onProgress?.(payload);
+          this.emit("jobProgress", { jobId, progress: payload });
         }
       },
       [MessageType.JOB_ERROR]: () => {
@@ -192,7 +194,7 @@ export class GeneratorWorkerService extends Emitter {
         if (job) {
           job.reject(new Error(payload.error));
           this.cleanupJob(jobId, worker);
-          this.emit('jobError', { jobId, error: payload.error });
+          this.emit("jobError", { jobId, error: payload.error });
         }
       },
     };
@@ -223,7 +225,7 @@ export class GeneratorWorkerService extends Emitter {
    */
   handleWorkerError(worker, error) {
     console.error("Worker encountered a critical error:", error);
-    this.emit('workerError', { worker, error });
+    this.emit("workerError", { worker, error });
     this.replaceWorker(worker);
   }
 
@@ -233,7 +235,6 @@ export class GeneratorWorkerService extends Emitter {
    * @returns {Promise<void>}
    */
   async replaceWorker(worker) {
-
     worker.isTerminating = true;
     if (worker.terminate) worker.terminate();
     const index = this.workers.indexOf(worker);
@@ -241,22 +242,22 @@ export class GeneratorWorkerService extends Emitter {
       this.workers.splice(index, 1);
     }
 
-
     for (const [jobId, job] of this.activeJobs.entries()) {
       if (job.worker === worker) {
         this.activeJobs.delete(jobId);
         job.priority += 5;
         this.jobQueue.unshift(job);
-        this.emit('jobRequeued', { jobId });
+        this.emit("jobRequeued", { jobId });
       }
     }
-
 
     const newWorker = await this.createWorker();
     if (newWorker) {
       this.workers.push(newWorker);
 
-      this.registeredTasks.forEach(taskName => this.sendRegistration(newWorker, taskName));
+      this.registeredTasks.forEach((taskName) =>
+        this.sendRegistration(newWorker, taskName),
+      );
     }
     this.processQueue();
   }
@@ -273,7 +274,6 @@ export class GeneratorWorkerService extends Emitter {
     }
 
     this.registeredTasks.add(taskName);
-
 
     for (const worker of this.workers) {
       this.sendRegistration(worker, taskName);
@@ -308,9 +308,12 @@ export class GeneratorWorkerService extends Emitter {
       return Promise.reject(new Error("Workers are not supported."));
     }
 
-
     if (!this.registeredTasks.has(taskName)) {
-      return Promise.reject(new Error(`Task "${taskName}" is not registered. Use registerTask() first.`));
+      return Promise.reject(
+        new Error(
+          `Task "${taskName}" is not registered. Use registerTask() first.`,
+        ),
+      );
     }
 
     const jobId = `job_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
@@ -330,11 +333,13 @@ export class GeneratorWorkerService extends Emitter {
       };
 
       this.jobQueue.push(job);
-      this.emit('jobSubmitted', { jobId, taskName, priority });
+      this.emit("jobSubmitted", { jobId, taskName, priority });
       this.processQueue();
 
       if (signal) {
-        signal.addEventListener('abort', () => this.abortJob(jobId, 'signal'), { once: true });
+        signal.addEventListener("abort", () => this.abortJob(jobId, "signal"), {
+          once: true,
+        });
       }
     });
   }
@@ -342,9 +347,7 @@ export class GeneratorWorkerService extends Emitter {
   async processQueue() {
     if (this.jobQueue.length === 0) return;
 
-
     this.jobQueue.sort((a, b) => b.priority - a.priority);
-
 
     try {
       const iterator = this.idleWorkers[Symbol.asyncIterator]();
@@ -352,10 +355,8 @@ export class GeneratorWorkerService extends Emitter {
 
       if (done || !worker) return;
 
-
       if (this.jobQueue.length > 0) {
         const job = this.jobQueue.shift();
-
 
         if (!job) {
           this.idleWorkers.enqueueValue(worker);
@@ -363,9 +364,10 @@ export class GeneratorWorkerService extends Emitter {
           return;
         }
 
-
         if (job.signal && job.signal.aborted) {
-          job.reject(new DOMException('Job aborted while queued', 'AbortError'));
+          job.reject(
+            new DOMException("Job aborted while queued", "AbortError"),
+          );
           this.idleWorkers.enqueueValue(worker);
           this.processQueue();
           return;
@@ -383,11 +385,9 @@ export class GeneratorWorkerService extends Emitter {
           },
         };
 
-
         worker.postMessage(message);
-        this.emit('jobStarted', { jobId: job.jobId });
+        this.emit("jobStarted", { jobId: job.jobId });
       } else {
-
         this.idleWorkers.enqueueValue(worker);
       }
     } catch (error) {
@@ -400,20 +400,19 @@ export class GeneratorWorkerService extends Emitter {
    * @param {string} jobId - The job ID to abort
    * @param {string} [reason='manual'] - Reason for aborting
    */
-  abortJob(jobId, reason = 'manual') {
+  abortJob(jobId, reason = "manual") {
     const job = this.activeJobs.get(jobId);
     if (job) {
-
       job.worker.postMessage({ type: MessageType.ABORT_JOB, jobId });
-      this.emit('jobAborted', { jobId, reason, status: 'running' });
-
+      this.emit("jobAborted", { jobId, reason, status: "running" });
     } else {
-
-      const index = this.jobQueue.findIndex(j => j.jobId === jobId);
+      const index = this.jobQueue.findIndex((j) => j.jobId === jobId);
       if (index > -1) {
         const [removedJob] = this.jobQueue.splice(index, 1);
-        removedJob.reject(new DOMException(`Job aborted: ${reason}`, 'AbortError'));
-        this.emit('jobAborted', { jobId, reason, status: 'queued' });
+        removedJob.reject(
+          new DOMException(`Job aborted: ${reason}`, "AbortError"),
+        );
+        this.emit("jobAborted", { jobId, reason, status: "queued" });
       }
     }
   }
@@ -438,17 +437,24 @@ export class AdaptiveWorkerPool extends GeneratorWorkerService {
    * @param {AdaptiveWorkerOptions} [options={}] - Configuration options
    */
   constructor(workerScriptUrl, options = {}) {
-    const initialSize = options.initialSize || (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) || 4;
+    const initialSize =
+      options.initialSize ||
+      (typeof navigator !== "undefined" && navigator.hardwareConcurrency) ||
+      4;
     super(workerScriptUrl, { ...options, poolSize: initialSize });
 
     this.maxWorkers = options.maxWorkers || initialSize * 2;
-    this.minWorkers = options.minWorkers || Math.max(1, Math.floor(initialSize / 2));
+    this.minWorkers =
+      options.minWorkers || Math.max(1, Math.floor(initialSize / 2));
     this.scaleUpThreshold = options.scaleThreshold || 0.8;
     this.scaleDownThreshold = options.scaleDownThreshold || 0.3;
     this.scaleIntervalMs = options.scaleInterval || 5000;
 
     if (this.isSupported) {
-      this.autoScaleInterval = setInterval(() => this.autoScale(), this.scaleIntervalMs);
+      this.autoScaleInterval = setInterval(
+        () => this.autoScale(),
+        this.scaleIntervalMs,
+      );
     }
   }
 
@@ -457,13 +463,22 @@ export class AdaptiveWorkerPool extends GeneratorWorkerService {
 
     const utilization = this.activeJobs.size / this.workers.length;
 
-    if (utilization > this.scaleUpThreshold && this.workers.length < this.maxWorkers) {
+    if (
+      utilization > this.scaleUpThreshold &&
+      this.workers.length < this.maxWorkers
+    ) {
       this.addWorker();
-    } else if (utilization < this.scaleDownThreshold && this.workers.length > this.minWorkers) {
+    } else if (
+      utilization < this.scaleDownThreshold &&
+      this.workers.length > this.minWorkers
+    ) {
       this.removeIdleWorker();
     }
 
-    this.emit('autoScaleMetrics', { utilization, workers: this.workers.length });
+    this.emit("autoScaleMetrics", {
+      utilization,
+      workers: this.workers.length,
+    });
   }
 
   async addWorker() {
@@ -473,38 +488,39 @@ export class AdaptiveWorkerPool extends GeneratorWorkerService {
     if (worker) {
       this.workers.push(worker);
 
-      this.registeredTasks.forEach(taskName => this.sendRegistration(worker, taskName));
-      this.emit('workerAdded', { worker });
+      this.registeredTasks.forEach((taskName) =>
+        this.sendRegistration(worker, taskName),
+      );
+      this.emit("workerAdded", { worker });
     }
   }
 
   async removeIdleWorker() {
     if (this.workers.length <= this.minWorkers) return;
 
-
     try {
       const iterator = this.idleWorkers[Symbol.asyncIterator]();
-      const timeout = new Promise(resolve => setTimeout(() => resolve({ timeout: true }), 100));
+      const timeout = new Promise((resolve) =>
+        setTimeout(() => resolve({ timeout: true }), 100),
+      );
       const result = await Promise.race([iterator.next(), timeout]);
 
       if (result.timeout || result.done) {
-
         return;
       }
 
       const worker = result.value;
 
-
       worker.isTerminating = true;
       if (worker.terminate) worker.terminate();
-      if (/** @type {any} */ (worker).unref) /** @type {any} */ (worker).unref();
+      if (/** @type {any} */ (worker).unref)
+        /** @type {any} */ (worker).unref();
 
       const index = this.workers.indexOf(worker);
       if (index > -1) {
         this.workers.splice(index, 1);
       }
-      this.emit('workerRemoved', { worker });
-
+      this.emit("workerRemoved", { worker });
     } catch (error) {
       console.error("Error during worker removal:", error);
     }
@@ -515,17 +531,19 @@ export class AdaptiveWorkerPool extends GeneratorWorkerService {
 
     this.isSupported = false;
     this.idleWorkers.close();
-    this.workers.forEach(worker => {
+    this.workers.forEach((worker) => {
       if (worker.terminate) worker.terminate();
-      if (/** @type {any} */ (worker).unref) /** @type {any} */ (worker).unref();
+      if (/** @type {any} */ (worker).unref)
+        /** @type {any} */ (worker).unref();
     });
-    this.activeJobs.forEach(job => job.reject(new Error("Worker service shut down.")));
+    this.activeJobs.forEach((job) =>
+      job.reject(new Error("Worker service shut down.")),
+    );
     this.activeJobs.clear();
     this.jobQueue = [];
-    this.emit('shutdown');
+    this.emit("shutdown");
   }
 }
-
 
 /**
  * The corresponding worker script logic (Conceptual).

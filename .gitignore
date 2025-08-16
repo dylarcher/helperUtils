@@ -5,7 +5,6 @@ jspm_packages/
 web_modules/
 
 #? Build output
-/dts/
 /packages/
 .next/
 .nuxt/
@@ -15,7 +14,7 @@ web_modules/
 .temp/
 .cache/
 .parcel-cache/
-.vitepress/dts/
+.vitepress/lib/
 .vitepress/cache/
 .fusebox/
 .serverless/
@@ -26,7 +25,7 @@ web_modules/
 .tmp/
 
 #? Coverage
-tests/coverage/
+**/coverage/
 *.lcov
 .nyc_output/
 

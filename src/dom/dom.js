@@ -1,23 +1,28 @@
-
-import { AsyncQueue } from '../async/concurrency.js';
-import { features } from '../core/featureDetection.js';
+import { AsyncQueue } from "../async/concurrency.js";
+import { features } from "../core/featureDetection.js";
 
 /**
  * Creates an asynchronous generator that yields DOM mutations observed on a target element.
  * Wraps the MutationObserver API.
+ * @param {Element} targetElement - The DOM element to observe for mutations.
+ * @param {MutationObserverInit} [options] - Configuration options for the MutationObserver.
+ * @returns {AsyncGenerator<MutationRecord[], void, unknown>} An async generator yielding mutation records.
  */
-export async function* observeMutations(targetElement, options = { childList: true, subtree: true }) {
+export async function* observeMutations(
+  targetElement,
+  options = { childList: true, subtree: true },
+) {
   if (!features.isMutationObserverSupported()) {
-    console.warn("MutationObserver not supported. observeMutations will not yield any values.");
+    console.warn(
+      "MutationObserver not supported. observeMutations will not yield any values.",
+    );
     return;
   }
 
-  
   const queue = new AsyncQueue();
   let observer;
 
-  
-  const callback = (mutations) => {
+  const callback = (/** @type {MutationRecord[]} */ mutations) => {
     queue.enqueueValue(mutations);
   };
 
@@ -25,17 +30,14 @@ export async function* observeMutations(targetElement, options = { childList: tr
     observer = new MutationObserver(callback);
     observer.observe(targetElement, options);
 
-    
     for await (const mutations of queue) {
       yield mutations;
     }
-
   } finally {
-    
     if (observer) {
       observer.disconnect();
     }
-    
+
     queue.close();
   }
 }
@@ -48,7 +50,9 @@ export async function* observeMutations(targetElement, options = { childList: tr
  */
 export async function* animate(duration) {
   if (!features.isRAFSupported()) {
-    console.warn("requestAnimationFrame not supported. animate will yield 1 immediately.");
+    console.warn(
+      "requestAnimationFrame not supported. animate will yield 1 immediately.",
+    );
     yield 1;
     return;
   }
@@ -58,8 +62,7 @@ export async function* animate(duration) {
 
   try {
     while (true) {
-      
-      const timestamp = await new Promise(resolve => {
+      const timestamp = await new Promise((resolve) => {
         requestId = requestAnimationFrame(resolve);
       });
 
@@ -69,11 +72,10 @@ export async function* animate(duration) {
       yield progress;
 
       if (progress >= 1) {
-        return; 
+        return;
       }
     }
   } finally {
-    
     if (requestId) {
       cancelAnimationFrame(requestId);
     }

@@ -1,5 +1,3 @@
-
-
 /**
  * Validation utilities for common parameter checking patterns
  */
@@ -11,8 +9,8 @@
  * @returns {object} The validated object
  * @throws {TypeError} If the value is not a valid object
  */
-export function validateObject(value, paramName = 'parameter') {
-  if (typeof value !== 'object' || value === null) {
+export function validateObject(value, paramName = "parameter") {
+  if (typeof value !== "object" || value === null) {
     throw new TypeError(`${paramName} must be an object.`);
   }
   return value;
@@ -25,8 +23,8 @@ export function validateObject(value, paramName = 'parameter') {
  * @returns {string} The validated string
  * @throws {TypeError} If the value is not a string
  */
-export function validateString(value, paramName = 'parameter') {
-  if (typeof value !== 'string') {
+export function validateString(value, paramName = "parameter") {
+  if (typeof value !== "string") {
     throw new TypeError(`${paramName} must be a string.`);
   }
   return value;
@@ -39,8 +37,8 @@ export function validateString(value, paramName = 'parameter') {
  * @returns {Function} The validated function
  * @throws {TypeError} If the value is not a function
  */
-export function validateFunction(value, paramName = 'parameter') {
-  if (typeof value !== 'function') {
+export function validateFunction(value, paramName = "parameter") {
+  if (typeof value !== "function") {
     throw new TypeError(`${paramName} must be a function.`);
   }
   return value;
@@ -57,8 +55,8 @@ export function validateFunction(value, paramName = 'parameter') {
  * @returns {number} The validated number
  * @throws {TypeError|RangeError} If validation fails
  */
-export function validateNumber(value, paramName = 'parameter', options = {}) {
-  if (typeof value !== 'number' || isNaN(value)) {
+export function validateNumber(value, paramName = "parameter", options = {}) {
+  if (typeof value !== "number" || isNaN(value)) {
     throw new TypeError(`${paramName} must be a valid number.`);
   }
 
@@ -84,7 +82,7 @@ export function validateNumber(value, paramName = 'parameter', options = {}) {
  * @returns {any} The validated value
  * @throws {TypeError} If the value is null or undefined
  */
-export function validateRequired(value, paramName = 'parameter') {
+export function validateRequired(value, paramName = "parameter") {
   if (value === null || value === undefined) {
     throw new TypeError(`${paramName} is required.`);
   }
@@ -99,9 +97,15 @@ export function validateRequired(value, paramName = 'parameter') {
  * @returns {any} The validated value
  * @throws {TypeError} If the value is not an instance of the expected type
  */
-export function validateInstanceOf(value, expectedType, paramName = 'parameter') {
+export function validateInstanceOf(
+  value,
+  expectedType,
+  paramName = "parameter",
+) {
   if (!(value instanceof expectedType)) {
-    throw new TypeError(`${paramName} must be an instance of ${expectedType.name}.`);
+    throw new TypeError(
+      `${paramName} must be an instance of ${expectedType.name}.`,
+    );
   }
   return value;
 }
@@ -113,7 +117,7 @@ export function validateInstanceOf(value, expectedType, paramName = 'parameter')
  * @returns {number} The validated number
  * @throws {TypeError|RangeError} If validation fails
  */
-export function validatePositiveNumber(value, paramName = 'parameter') {
+export function validatePositiveNumber(value, paramName = "parameter") {
   const validatedValue = validateNumber(value, paramName);
   if (validatedValue <= 0) {
     throw new RangeError(`${paramName} must be greater than 0.`);
@@ -128,7 +132,7 @@ export function validatePositiveNumber(value, paramName = 'parameter') {
  * @returns {string} The validated string
  * @throws {TypeError|RangeError} If validation fails
  */
-export function validateNonEmptyString(value, paramName = 'parameter') {
+export function validateNonEmptyString(value, paramName = "parameter") {
   const validatedValue = validateString(value, paramName);
   if (validatedValue.trim().length === 0) {
     throw new RangeError(`${paramName} cannot be empty.`);
@@ -137,35 +141,43 @@ export function validateNonEmptyString(value, paramName = 'parameter') {
 }
 
 /**
- * Validates that a value is an array and optionally checks element types
+ * Validates that a value is an array and optionally validates its elements
  * @param {any} value - The value to validate
  * @param {string} paramName - Name of the parameter for error messages
  * @param {object} options - Validation options
- * @param {Function} [options.elementValidator] - Function to validate each element
  * @param {number} [options.minLength] - Minimum array length
  * @param {number} [options.maxLength] - Maximum array length
- * @returns {Array} The validated array
+ * @param {Function} [options.elementValidator] - Function to validate each element
+ * @returns {any[]} The validated array
  * @throws {TypeError|RangeError} If validation fails
  */
-export function validateArray(value, paramName = 'parameter', options = {}) {
+export function validateArray(value, paramName = "parameter", options = {}) {
   if (!Array.isArray(value)) {
     throw new TypeError(`${paramName} must be an array.`);
   }
 
   if (options.minLength !== undefined && value.length < options.minLength) {
-    throw new RangeError(`${paramName} must have at least ${options.minLength} elements.`);
+    throw new RangeError(
+      `${paramName} must have at least ${options.minLength} elements.`,
+    );
   }
 
   if (options.maxLength !== undefined && value.length > options.maxLength) {
-    throw new RangeError(`${paramName} must have at most ${options.maxLength} elements.`);
+    throw new RangeError(
+      `${paramName} must have at most ${options.maxLength} elements.`,
+    );
   }
 
   if (options.elementValidator) {
     value.forEach((element, index) => {
       try {
-        options.elementValidator(element, `${paramName}[${index}]`);
+        if (options.elementValidator) {
+          options.elementValidator(element, `${paramName}[${index}]`);
+        }
       } catch (error) {
-        throw new TypeError(`${paramName}[${index}]: ${error.message}`);
+        /** @type {Error} */
+        const err = error instanceof Error ? error : new Error(String(error));
+        throw new TypeError(`${paramName}[${index}]: ${err.message}`);
       }
     });
   }

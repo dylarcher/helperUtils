@@ -1,6 +1,5 @@
-
-import { createReactiveState } from '../state/state.js';
-import { Emitter } from '../utils/events.js';
+import { createReactiveState } from "../state/state.js";
+import { Emitter } from "../utils/events.js";
 
 /**
  * @typedef {Object} FormConfig
@@ -33,12 +32,11 @@ export class FormManager extends Emitter {
     this.config = config;
     this.initialValues = config.initialValues || {};
 
-    
     const { state, updates, subscribe } = createReactiveState({
       values: { ...this.initialValues },
       errors: {},
-      touched: {}, 
-      isDirty: false, 
+      touched: {},
+      isDirty: false,
       isValid: true,
       isSubmitting: false,
       submitCount: 0,
@@ -48,7 +46,6 @@ export class FormManager extends Emitter {
     this.updates = updates;
     this.subscribe = subscribe;
 
-    
     this.validate();
   }
 
@@ -58,12 +55,14 @@ export class FormManager extends Emitter {
    * @param {any} value - New field value
    */
   setField(name, value) {
-    
     if (/** @type {any} */ (this.state).values[name] !== value) {
-        /** @type {any} */ (this.state).values = { .../** @type {any} */ (this.state).values, [name]: value };
-        this.updateMetadata();
-        this.validate();
-        this.emit('change', { field: name, value });
+      /** @type {any} */ (this.state).values = {
+        .../** @type {any} */ (this.state).values,
+        [name]: value,
+      };
+      this.updateMetadata();
+      this.validate();
+      this.emit("change", { field: name, value });
     }
   }
 
@@ -72,10 +71,13 @@ export class FormManager extends Emitter {
    * @param {string} name - Field name
    */
   touchField(name) {
-    if (!/** @type {any} */ (this.state).touched[name]) {
-        /** @type {any} */ (this.state).touched = { .../** @type {any} */ (this.state).touched, [name]: true };
-        
-        this.validate();
+    if (!(/** @type {any} */ (this.state).touched[name])) {
+      /** @type {any} */ (this.state).touched = {
+        .../** @type {any} */ (this.state).touched,
+        [name]: true,
+      };
+
+      this.validate();
     }
   }
 
@@ -83,8 +85,9 @@ export class FormManager extends Emitter {
    * Updates internal metadata like isDirty.
    */
   updateMetadata() {
-    
-    const isDirty = JSON.stringify(/** @type {any} */(this.state).values) !== JSON.stringify(this.initialValues);
+    const isDirty =
+      JSON.stringify(/** @type {any} */ (this.state).values) !==
+      JSON.stringify(this.initialValues);
     /** @type {any} */ (this.state).isDirty = isDirty;
   }
 
@@ -96,16 +99,20 @@ export class FormManager extends Emitter {
     if (!this.config.validate) return true;
 
     try {
-      
-      const errors = await this.config.validate(/** @type {any} */(this.state).values);
+      const errors = await this.config.validate(
+        /** @type {any} */ (this.state).values,
+      );
       /** @type {any} */ (this.state).errors = errors || {};
-      const isValid = Object.keys(/** @type {any} */(this.state).errors).length === 0;
+      const isValid =
+        Object.keys(/** @type {any} */ (this.state).errors).length === 0;
       /** @type {any} */ (this.state).isValid = isValid;
       return isValid;
     } catch (error) {
       console.error("Form validation threw an error:", error);
-      
-      /** @type {any} */ (this.state).errors = { _form: 'Validation failed unexpectedly.' };
+
+      /** @type {any} */ (this.state).errors = {
+        _form: "Validation failed unexpectedly.",
+      };
       /** @type {any} */ (this.state).isValid = false;
       return false;
     }
@@ -119,35 +126,51 @@ export class FormManager extends Emitter {
     /** @type {any} */ (this.state).submitCount += 1;
     /** @type {any} */ (this.state).isSubmitting = true;
 
-    
-    const allTouched = Object.keys(/** @type {any} */(this.state).values).reduce((/** @type {Record<string, boolean>} */ acc, /** @type {string} */ key) => {
+    const allTouched = Object.keys(
+      /** @type {any} */ (this.state).values,
+    ).reduce(
+      (
+        /** @type {Record<string, boolean>} */ acc,
+        /** @type {string} */ key,
+      ) => {
         acc[key] = true;
         return acc;
-    }, /** @type {Record<string, boolean>} */({}));
+      },
+      /** @type {Record<string, boolean>} */ ({}),
+    );
     /** @type {any} */ (this.state).touched = allTouched;
 
     const isValid = await this.validate();
 
     if (!isValid) {
       /** @type {any} */ (this.state).isSubmitting = false;
-      this.emit('submitFailed', { errors: /** @type {any} */ (this.state).errors });
+      this.emit("submitFailed", {
+        errors: /** @type {any} */ (this.state).errors,
+      });
       return;
     }
 
     if (this.config.onSubmit) {
-        try {
-          const result = await this.config.onSubmit(/** @type {any} */(this.state).values);
-            /** @type {any} */ (this.state).isSubmitting = false;
-            this.emit('submitSuccess', { result });
-            
-        } catch (/** @type {any} */ error) {
-            /** @type {any} */ (this.state).isSubmitting = false;
-            
-            /** @type {any} */ (this.state).errors = { .../** @type {any} */ (this.state).errors, _form: error.message || 'Submission failed.' };
-          this.emit('submitFailed', { errors: /** @type {any} */ (this.state).errors, error });
-        }
-    } else {
+      try {
+        const result = await this.config.onSubmit(
+          /** @type {any} */ (this.state).values,
+        );
         /** @type {any} */ (this.state).isSubmitting = false;
+        this.emit("submitSuccess", { result });
+      } catch (/** @type {any} */ error) {
+        /** @type {any} */ (this.state).isSubmitting = false;
+
+        /** @type {any} */ (this.state).errors = {
+          .../** @type {any} */ (this.state).errors,
+          _form: error.message || "Submission failed.",
+        };
+        this.emit("submitFailed", {
+          errors: /** @type {any} */ (this.state).errors,
+          error,
+        });
+      }
+    } else {
+      /** @type {any} */ (this.state).isSubmitting = false;
     }
   }
 
@@ -161,7 +184,7 @@ export class FormManager extends Emitter {
     /** @type {any} */ (this.state).isDirty = false;
     /** @type {any} */ (this.state).isSubmitting = false;
     this.validate();
-    this.emit('reset');
+    this.emit("reset");
   }
 }
 
@@ -171,5 +194,5 @@ export class FormManager extends Emitter {
  * @returns {FormManager} A new FormManager instance
  */
 export function createForm(config) {
-    return new FormManager(config);
+  return new FormManager(config);
 }

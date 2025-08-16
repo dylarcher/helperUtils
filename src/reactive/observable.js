@@ -1,5 +1,3 @@
-
-
 /**
  * @template T
  * @typedef {Object} Observer
@@ -74,8 +72,6 @@ export class Observable {
       },
     };
 
-    
-    
     setTimeout(() => {
       if (!isUnsubscribed) {
         try {
@@ -85,7 +81,6 @@ export class Observable {
         }
       }
     }, 0);
-
 
     return {
       unsubscribe: () => {
@@ -105,7 +100,7 @@ export class Observable {
    * @returns {Observer<T>} Normalized observer object
    */
   normalizeObserver(observerOrNext, error, complete) {
-    if (typeof observerOrNext === 'object' && observerOrNext !== null) {
+    if (typeof observerOrNext === "object" && observerOrNext !== null) {
       return observerOrNext;
     }
     return {
@@ -121,7 +116,9 @@ export class Observable {
    * @returns {any} New observable with operators applied
    */
   pipe(...operators) {
-    return /** @type {any} */ (operators.reduce((source, operator) => operator(source), this));
+    return /** @type {any} */ (
+      operators.reduce((source, operator) => operator(source), this)
+    );
   }
 
   /**
@@ -152,8 +149,6 @@ export class Observable {
     return take(count)(this);
   }
 
-  
-
   /**
    * Creates an observable from an async iterator (e.g., GenX async generators) or sync iterator.
    * @template U
@@ -161,12 +156,11 @@ export class Observable {
    * @returns {Observable<U>} Observable that emits values from the iterator
    */
   static fromIterator(iterator) {
-    return new Observable(observer => {
+    return new Observable((observer) => {
       let isCancelled = false;
 
       (async () => {
         try {
-          
           for await (const value of iterator) {
             if (isCancelled) break;
             observer.next?.(value);
@@ -175,7 +169,6 @@ export class Observable {
           if (!isCancelled) {
             observer.complete?.();
           }
-
         } catch (error) {
           if (!isCancelled) {
             observer.error?.(error);
@@ -183,11 +176,13 @@ export class Observable {
         }
       })();
 
-      
       return () => {
         isCancelled = true;
-        
-        if (iterator && typeof /** @type {any} */ (iterator).return === 'function') {
+
+        if (
+          iterator &&
+          typeof (/** @type {any} */ (iterator).return) === "function"
+        ) {
           /** @type {any} */ (iterator).return();
         }
       };
@@ -202,7 +197,7 @@ export class Observable {
    * @returns {Observable<U>} Observable that emits DOM events
    */
   static fromEvent(target, eventName) {
-    return new Observable(observer => {
+    return new Observable((observer) => {
       /**
        * @param {any} event
        */
@@ -222,10 +217,9 @@ export class Observable {
    * @returns {Observable<U>} Observable that emits array values
    */
   static from(array) {
-    return new Observable(observer => {
+    return new Observable((observer) => {
       let isCancelled = false;
 
-      
       setTimeout(() => {
         if (isCancelled) return;
         try {
@@ -256,7 +250,7 @@ export class Observable {
    * @returns {Observable<U>} Observable that emits the value
    */
   static of(value) {
-    return new Observable(observer => {
+    return new Observable((observer) => {
       let isCancelled = false;
 
       setTimeout(() => {
@@ -278,12 +272,12 @@ export class Observable {
    * @returns {Observable<U>} Empty observable
    */
   static empty() {
-    return new Observable(observer => {
+    return new Observable((observer) => {
       setTimeout(() => {
         observer.complete?.();
       }, 0);
 
-      return () => { };
+      return () => {};
     });
   }
 
@@ -294,12 +288,10 @@ export class Observable {
    */
   static never() {
     return new Observable(() => {
-      return () => { };
+      return () => {};
     });
   }
 }
-
-
 
 /**
  * Operator: Maps values emitted by the source observable.
@@ -308,11 +300,11 @@ export class Observable {
  * @returns {(source: Observable<T>) => Observable<U>} Operator function
  */
 export const map = (transformFn) => (source) => {
-  return new Observable(observer => {
+  return new Observable((observer) => {
     const subscription = source.subscribe({
-    /**
-     * @param {any} value
-     */
+      /**
+       * @param {any} value
+       */
       next: (value) => {
         try {
           observer.next?.(transformFn(value));
@@ -338,11 +330,11 @@ export const map = (transformFn) => (source) => {
  * @returns {(source: Observable<T>) => Observable<T>} Operator function
  */
 export const filter = (predicateFn) => (source) => {
-  return new Observable(observer => {
+  return new Observable((observer) => {
     const subscription = source.subscribe({
-    /**
-     * @param {any} value
-     */
+      /**
+       * @param {any} value
+       */
       next: (value) => {
         try {
           if (predicateFn(value)) {
@@ -370,7 +362,7 @@ export const filter = (predicateFn) => (source) => {
  * @returns {(source: Observable<T>) => Observable<T>} Operator function
  */
 export const take = (count) => (source) => {
-  return new Observable(observer => {
+  return new Observable((observer) => {
     let taken = 0;
     let isCompleted = false;
 

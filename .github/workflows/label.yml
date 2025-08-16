@@ -5,15 +5,20 @@ on:
 
 jobs:
   label:
-
     runs-on: ubuntu-latest
 
     permissions:
       contents: read
+      issues: write
       pull-requests: write
+      metadata: read
 
     steps:
-    - uses: actions/labeler@v4
-      with:
-        repo-token: "${{ secrets.GITHUB_TOKEN }}"
-        configuration-path: .github/labeler.yml
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Label PR
+        uses: actions/labeler@v4
+        with:
+          repo-token: "${{ secrets.GITHUB_TOKEN }}"
+          configuration-path: .github/labeler.yml

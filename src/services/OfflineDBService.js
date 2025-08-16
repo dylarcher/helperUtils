@@ -1,13 +1,11 @@
+import { features, Platform } from "../core/featureDetection.js";
+import { higherVersionWins } from "../sync/resolvers.js";
+import { logError } from "../utils/errors.js";
+import { Emitter, tryAsync } from "../utils/events.js";
+import * as CryptoUtils from "./cryptoUtils.js";
 
-import { features, Platform } from '../core/featureDetection.js';
-import { higherVersionWins } from '../sync/resolvers.js'; 
-import { logError } from '../utils/errors.js';
-import { Emitter, tryAsync } from '../utils/events.js';
-import * as CryptoUtils from './cryptoUtils.js';
-
-
-const PENDING_STORE = '_pending_changes';
-const SYNC_STATUS_STORE = '_sync_status';
+const PENDING_STORE = "_pending_changes";
+const SYNC_STATUS_STORE = "_sync_status";
 
 /**
  * @typedef {Object} StoreConfig
@@ -54,16 +52,19 @@ export class OfflineDBService extends Emitter {
     this.migrations = config.migrations || {};
     this.db = null;
 
-    
     this.syncStrategy = dependencies.syncStrategy;
     this.conflictResolver = dependencies.conflictResolver || higherVersionWins;
     this.encryptionKey = encryptionKey;
 
-    this.isOnline = Platform.isBrowser && typeof navigator !== 'undefined' && navigator.onLine;
+    this.isOnline =
+      Platform.isBrowser &&
+      typeof navigator !== "undefined" &&
+      navigator.onLine;
 
-    
     if (!features.isIndexedDBSupported()) {
-      console.error("IndexedDB is not supported. OfflineDBService will operate in degraded mode.");
+      console.error(
+        "IndexedDB is not supported. OfflineDBService will operate in degraded mode.",
+      );
       this.isSupported = false;
       return;
     }
@@ -75,8 +76,12 @@ export class OfflineDBService extends Emitter {
 
   setupListeners() {
     if (!Platform.isBrowser) return;
-    window.addEventListener('online', () => this.handleOnlineStatusChange(true));
-    window.addEventListener('offline', () => this.handleOnlineStatusChange(false));
+    window.addEventListener("online", () =>
+      this.handleOnlineStatusChange(true),
+    );
+    window.addEventListener("offline", () =>
+      this.handleOnlineStatusChange(false),
+    );
   }
 
   async init() {
@@ -84,8 +89,7 @@ export class OfflineDBService extends Emitter {
     try {
       this.db = await this.openDB();
 
-      
-      if (this.syncStrategy && typeof this.syncStrategy.init === 'function') {
+      if (this.syncStrategy && typeof this.syncStrategy.init === "function") {
         this.syncStrategy.init(this);
       }
 
@@ -93,8 +97,10 @@ export class OfflineDBService extends Emitter {
         this.sync();
       }
     } catch (error) {
-      logError('OfflineDBService', 'Failed to initialize OfflineDBService', { error });
-      this.emit('error', { type: 'init', error });
+      logError("OfflineDBService", "Failed to initialize OfflineDBService", {
+        error,
+      });
+      this.emit("error", { type: "init", error });
     }
   }
 
@@ -104,10 +110,9 @@ export class OfflineDBService extends Emitter {
    */
   handleOnlineStatusChange(online) {
     this.isOnline = online;
-    this.emit('statusChange', { online });
+    this.emit("statusChange", { online });
     if (online && this.isSupported && this.syncStrategy) {
-      
-      if (typeof this.syncStrategy.connect === 'function') {
+      if (typeof this.syncStrategy.connect === "function") {
         this.syncStrategy.connect();
       }
       this.sync();
@@ -126,30 +131,34 @@ export class OfflineDBService extends Emitter {
        * @param {IDBVersionChangeEvent} event
        */
       request.onupgradeneeded = (event) => {
-        const db = /** @type {IDBDatabase} */ (/** @type {IDBOpenDBRequest} */ (event.target).result);
-        const transaction = /** @type {IDBTransaction} */ (/** @type {IDBOpenDBRequest} */ (event.target).transaction);
+        const db = /** @type {IDBDatabase} */ (
+          /** @type {IDBOpenDBRequest} */ (event.target).result
+        );
+        const transaction = /** @type {IDBTransaction} */ (
+          /** @type {IDBOpenDBRequest} */ (event.target).transaction
+        );
         const oldVersion = event.oldVersion;
 
-        console.info(`[OfflineDB] Upgrade needed. Old: ${oldVersion}, New: ${this.dbVersion}`);
+        console.info(
+          `[OfflineDB] Upgrade needed. Old: ${oldVersion}, New: ${this.dbVersion}`,
+        );
 
-        
         this.initializeSystemStores(db);
 
-        
-        
         for (let v = oldVersion + 1; v <= this.dbVersion; v++) {
           console.info(`[OfflineDB] Running migration for version ${v}...`);
 
-          
           this.applyStoreConfigs(db, transaction);
 
-          
           if (this.migrations[v]) {
             try {
               this.migrations[v](db, transaction);
             } catch (error) {
-              console.error(`[OfflineDB] Migration failed at version ${v}:`, error);
-              transaction.abort(); 
+              console.error(
+                `[OfflineDB] Migration failed at version ${v}:`,
+                error,
+              );
+              transaction.abort();
               reject(new Error(`Database migration failed at version ${v}.`));
               return;
             }
@@ -160,12 +169,19 @@ export class OfflineDBService extends Emitter {
       /**
        * @param {Event} event
        */
-      request.onsuccess = (event) => resolve(/** @type {IDBDatabase} */(/** @type {IDBOpenDBRequest} */ (event.target).result));
+      request.onsuccess = (event) =>
+        resolve(
+          /** @type {IDBDatabase} */ (
+            /** @type {IDBOpenDBRequest} */ (event.target).result
+          ),
+        );
       /**
        * @param {Event} event
        */
-      request.onerror = (event) => reject(/** @type {IDBOpenDBRequest} */(event.target).error);
-      request.onblocked = () => reject(new Error("IndexedDB connection blocked."));
+      request.onerror = (event) =>
+        reject(/** @type {IDBOpenDBRequest} */ (event.target).error);
+      request.onblocked = () =>
+        reject(new Error("IndexedDB connection blocked."));
     });
   }
 
@@ -178,7 +194,7 @@ export class OfflineDBService extends Emitter {
       db.createObjectStore(PENDING_STORE, { autoIncrement: true });
     }
     if (!db.objectStoreNames.contains(SYNC_STATUS_STORE)) {
-      db.createObjectStore(SYNC_STATUS_STORE); 
+      db.createObjectStore(SYNC_STATUS_STORE);
     }
   }
 
@@ -192,12 +208,8 @@ export class OfflineDBService extends Emitter {
       if (!db.objectStoreNames.contains(config.name)) {
         db.createObjectStore(config.name, { keyPath: config.keyPath });
       }
-      
     }
   }
-
-
-  
 
   /**
    * Encrypt a record if encryption key is available
@@ -208,9 +220,11 @@ export class OfflineDBService extends Emitter {
   async encryptRecord(record, keyPath) {
     if (!this.encryptionKey) return record;
     try {
-      const { iv, ciphertext } = await CryptoUtils.encryptData(this.encryptionKey, record);
+      const { iv, ciphertext } = await CryptoUtils.encryptData(
+        this.encryptionKey,
+        record,
+      );
       const encryptedRecord = {
-        
         [keyPath]: record[keyPath],
         encrypted: true,
         iv: iv,
@@ -229,17 +243,23 @@ export class OfflineDBService extends Emitter {
    * @returns {Promise<any>} The decrypted record
    */
   async decryptRecord(storedRecord) {
-    if (!this.encryptionKey || !storedRecord || !storedRecord.encrypted) return storedRecord;
+    if (!this.encryptionKey || !storedRecord || !storedRecord.encrypted)
+      return storedRecord;
     try {
-      const decrypted = await CryptoUtils.decryptData(this.encryptionKey, storedRecord.iv, storedRecord.data);
+      const decrypted = await CryptoUtils.decryptData(
+        this.encryptionKey,
+        storedRecord.iv,
+        storedRecord.data,
+      );
       return decrypted;
     } catch (error) {
-      
-      return { error: "Decryption failed", version: -1, id: storedRecord.id || 'unknown' };
+      return {
+        error: "Decryption failed",
+        version: -1,
+        id: storedRecord.id || "unknown",
+      };
     }
   }
-
-  
 
   /**
    * Execute operations within an IndexedDB transaction
@@ -254,14 +274,12 @@ export class OfflineDBService extends Emitter {
       throw new Error("IndexedDB not supported.");
     }
 
-    
     if (!this.db) {
       await this.init();
       if (!this.db) throw new Error("Failed to connect to IndexedDB.");
     }
 
     return new Promise((resolve, reject) => {
-      
       const stores = Array.isArray(storeNames) ? storeNames : [storeNames];
       /** @type {IDBTransaction} */
       let tx;
@@ -279,31 +297,29 @@ export class OfflineDBService extends Emitter {
       /**
        * @param {Event} event
        */
-      tx.onerror = (event) => reject(/** @type {IDBRequest} */(event.target)?.error);
+      tx.onerror = (event) =>
+        reject(/** @type {IDBRequest} */ (event.target)?.error);
       /**
        * @param {Event} event
        */
-      tx.onabort = (event) => reject(/** @type {IDBRequest} */(event.target)?.error || new Error("Transaction aborted."));
+      tx.onabort = (event) =>
+        reject(
+          /** @type {IDBRequest} */ (event.target)?.error ||
+            new Error("Transaction aborted."),
+        );
 
-      
       tryAsync(() => operation(tx))
-        .then(res => {
+        .then((res) => {
           result = res;
-          
         })
-        .catch(error => {
-          
+        .catch((error) => {
           try {
             if (tx) tx.abort();
-          } catch (e) {
-            
-          }
+          } catch (e) {}
           reject(error);
         });
     });
   }
-
-  
 
   /**
    * Sets (adds or updates) a record.
@@ -312,29 +328,37 @@ export class OfflineDBService extends Emitter {
    * @returns {AsyncGenerator<{storeName: string, record: any, changeType: string}, void, unknown>}
    */
   async *set(storeName, record) {
-    const config = this.storeConfigs.find(c => c.name === storeName);
+    const config = this.storeConfigs.find((c) => c.name === storeName);
     if (!config) throw new Error(`Store "${storeName}" not configured.`);
 
     if (record.version === undefined) {
-      throw new Error("Record must have a 'version' field for synchronization.");
+      throw new Error(
+        "Record must have a 'version' field for synchronization.",
+      );
     }
 
     const encryptedRecord = await this.encryptRecord(record, config.keyPath);
 
-    
-    await this.transaction([storeName, PENDING_STORE], 'readwrite', async (tx) => {
-      const dataStore = tx.objectStore(storeName);
-      const pendingStore = tx.objectStore(PENDING_STORE);
+    await this.transaction(
+      [storeName, PENDING_STORE],
+      "readwrite",
+      async (tx) => {
+        const dataStore = tx.objectStore(storeName);
+        const pendingStore = tx.objectStore(PENDING_STORE);
 
-      dataStore.put(encryptedRecord);
-      
-      pendingStore.add({ storeName, recordId: record[config.keyPath], type: 'set', timestamp: Date.now() });
-    });
+        dataStore.put(encryptedRecord);
 
-    
-    yield { storeName, record, changeType: 'set' };
+        pendingStore.add({
+          storeName,
+          recordId: record[config.keyPath],
+          type: "set",
+          timestamp: Date.now(),
+        });
+      },
+    );
 
-    
+    yield { storeName, record, changeType: "set" };
+
     if (this.isOnline && this.syncStrategy) {
       this.sync();
     }
@@ -347,13 +371,17 @@ export class OfflineDBService extends Emitter {
    * @returns {Promise<any | undefined>} The decrypted record or undefined if not found
    */
   async get(storeName, id) {
-    const storedRecord = await this.transaction([storeName], 'readonly', (tx) => {
-      return new Promise((resolve, reject) => {
-        const request = tx.objectStore(storeName).get(id);
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
-      });
-    });
+    const storedRecord = await this.transaction(
+      [storeName],
+      "readonly",
+      (tx) => {
+        return new Promise((resolve, reject) => {
+          const request = tx.objectStore(storeName).get(id);
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+      },
+    );
 
     if (storedRecord) {
       return await this.decryptRecord(storedRecord);
@@ -368,89 +396,102 @@ export class OfflineDBService extends Emitter {
    * @returns {AsyncGenerator<{storeName: string, recordId: any, changeType: string}, void, unknown>}
    */
   async *clear(storeName, id) {
-    const config = this.storeConfigs.find(c => c.name === storeName);
+    const config = this.storeConfigs.find((c) => c.name === storeName);
     if (!config) throw new Error(`Store "${storeName}" not configured.`);
 
-    await this.transaction([storeName, PENDING_STORE], 'readwrite', async (tx) => {
-      const dataStore = tx.objectStore(storeName);
-      const pendingStore = tx.objectStore(PENDING_STORE);
+    await this.transaction(
+      [storeName, PENDING_STORE],
+      "readwrite",
+      async (tx) => {
+        const dataStore = tx.objectStore(storeName);
+        const pendingStore = tx.objectStore(PENDING_STORE);
 
         dataStore.delete(id);
-        pendingStore.add({ storeName, recordId: id, type: 'delete', timestamp: Date.now() });
-      });
+        pendingStore.add({
+          storeName,
+          recordId: id,
+          type: "delete",
+          timestamp: Date.now(),
+        });
+      },
+    );
 
-    yield { storeName, recordId: id, changeType: 'delete' };
+    yield { storeName, recordId: id, changeType: "delete" };
 
     if (this.isOnline && this.syncStrategy) {
       this.sync();
     }
   }
 
-
-  
-
   async sync() {
     if (!this.isOnline || !this.syncStrategy || !this.db) return;
 
-    
     if (this.isSyncing) return;
     this.isSyncing = true;
 
-    this.emit('syncStart');
+    this.emit("syncStart");
     try {
-      
       await this.pushChanges();
 
-      
-      
-      if (typeof this.syncStrategy.pullUpdates === 'function') {
+      if (typeof this.syncStrategy.pullUpdates === "function") {
         await this.pullUpdates();
       }
 
-      this.emit('syncComplete');
+      this.emit("syncComplete");
     } catch (error) {
       console.error("Synchronization failed:", error);
-      this.emit('syncError', error);
+      this.emit("syncError", error);
     } finally {
       this.isSyncing = false;
     }
   }
 
   async pushChanges() {
-    
-    const pendingChanges = await this.transaction([PENDING_STORE], 'readonly', (tx) => {
-      const store = tx.objectStore(PENDING_STORE);
-      return Promise.all([
-        new Promise(r => { const req = store.getAll(); req.onsuccess = () => r(req.result); }),
-        new Promise(r => { const req = store.getAllKeys(); req.onsuccess = () => r(req.result); })
-      ]).then(([changes, keys]) => {
-        return changes.map((/** @type {any} */ change, /** @type {number} */ index) => ({ ...change, key: keys[index] }));
-      });
-    });
+    const pendingChanges = await this.transaction(
+      [PENDING_STORE],
+      "readonly",
+      (tx) => {
+        const store = tx.objectStore(PENDING_STORE);
+        return Promise.all([
+          new Promise((r) => {
+            const req = store.getAll();
+            req.onsuccess = () => r(req.result);
+          }),
+          new Promise((r) => {
+            const req = store.getAllKeys();
+            req.onsuccess = () => r(req.result);
+          }),
+        ]).then(([changes, keys]) => {
+          return changes.map(
+            (/** @type {any} */ change, /** @type {number} */ index) => ({
+              ...change,
+              key: keys[index],
+            }),
+          );
+        });
+      },
+    );
 
     if (pendingChanges.length === 0) return;
 
-    
     const batch = [];
     for (const change of pendingChanges) {
-      if (change.type === 'set') {
+      if (change.type === "set") {
         const record = await this.get(change.storeName, change.recordId);
-        
+
         if (record && !record.error) {
           batch.push({ ...change, data: record });
         }
-      } else if (change.type === 'delete') {
+      } else if (change.type === "delete") {
         batch.push(change);
       }
     }
 
     if (batch.length === 0) return;
 
-    
     await this.syncStrategy.pushChanges(batch);
 
-    
-    await this.transaction([PENDING_STORE], 'readwrite', (tx) => {
+    await this.transaction([PENDING_STORE], "readwrite", (tx) => {
       const store = tx.objectStore(PENDING_STORE);
       for (const change of pendingChanges) {
         store.delete(change.key);
@@ -463,8 +504,10 @@ export class OfflineDBService extends Emitter {
       const storeName = config.name;
       const lastSyncTime = await this.getLastSyncTime(storeName);
 
-      
-      const remoteUpdates = await this.syncStrategy?.pullUpdates?.(storeName, lastSyncTime);
+      const remoteUpdates = await this.syncStrategy?.pullUpdates?.(
+        storeName,
+        lastSyncTime,
+      );
 
       if (remoteUpdates && remoteUpdates.length > 0) {
         await this.processRemoteUpdates(storeName, remoteUpdates);
@@ -480,56 +523,59 @@ export class OfflineDBService extends Emitter {
    * @returns {Promise<void>}
    */
   async processRemoteUpdates(storeName, remoteUpdates) {
-    const config = this.storeConfigs.find(c => c.name === storeName);
+    const config = this.storeConfigs.find((c) => c.name === storeName);
     if (!config) throw new Error(`Store "${storeName}" not configured.`);
     const keyPath = config.keyPath;
 
     let latestTimestamp = await this.getLastSyncTime(storeName);
 
-    
-    await this.transaction([storeName], 'readwrite', async (tx) => {
-        const store = tx.objectStore(storeName);
+    await this.transaction([storeName], "readwrite", async (tx) => {
+      const store = tx.objectStore(storeName);
 
-        for (const remoteRecord of remoteUpdates) {
-          
-          if (remoteRecord.timestamp && remoteRecord.timestamp > latestTimestamp) {
-            latestTimestamp = remoteRecord.timestamp;
-          }
-
-          
-          const localRecordEncrypted = await new Promise(resolve => {
-            const req = store.get(remoteRecord[keyPath]);
-            req.onsuccess = () => resolve(req.result);
-          });
-
-          let resolvedRecord = remoteRecord;
-
-          if (localRecordEncrypted) {
-            
-            
-            const localRecord = await this.decryptRecord(localRecordEncrypted);
-
-            
-              resolvedRecord = await this.conflictResolver(localRecord, remoteRecord);
-            if (resolvedRecord !== remoteRecord) {
-              this.emit('conflictResolved', { storeName, localRecord, remoteRecord, resolvedRecord });
-              }
-          }
-
-          
-          const encryptedRecord = await this.encryptRecord(resolvedRecord, keyPath);
-          store.put(encryptedRecord);
+      for (const remoteRecord of remoteUpdates) {
+        if (
+          remoteRecord.timestamp &&
+          remoteRecord.timestamp > latestTimestamp
+        ) {
+          latestTimestamp = remoteRecord.timestamp;
         }
+
+        const localRecordEncrypted = await new Promise((resolve) => {
+          const req = store.get(remoteRecord[keyPath]);
+          req.onsuccess = () => resolve(req.result);
+        });
+
+        let resolvedRecord = remoteRecord;
+
+        if (localRecordEncrypted) {
+          const localRecord = await this.decryptRecord(localRecordEncrypted);
+
+          resolvedRecord = await this.conflictResolver(
+            localRecord,
+            remoteRecord,
+          );
+          if (resolvedRecord !== remoteRecord) {
+            this.emit("conflictResolved", {
+              storeName,
+              localRecord,
+              remoteRecord,
+              resolvedRecord,
+            });
+          }
+        }
+
+        const encryptedRecord = await this.encryptRecord(
+          resolvedRecord,
+          keyPath,
+        );
+        store.put(encryptedRecord);
+      }
     });
 
-    
     if (latestTimestamp > (await this.getLastSyncTime(storeName))) {
       await this.updateLastSyncTime(storeName, latestTimestamp);
     }
   }
-
-
-  
 
   /**
    * Get the last sync timestamp for a store
@@ -537,12 +583,16 @@ export class OfflineDBService extends Emitter {
    * @returns {Promise<number>} The last sync timestamp (0 if never synced)
    */
   async getLastSyncTime(storeName) {
-    const status = await this.transaction([SYNC_STATUS_STORE], 'readonly', (tx) => {
-      return new Promise(resolve => {
-        const req = tx.objectStore(SYNC_STATUS_STORE).get(storeName);
-        req.onsuccess = () => resolve(req.result);
-      });
-    });
+    const status = await this.transaction(
+      [SYNC_STATUS_STORE],
+      "readonly",
+      (tx) => {
+        return new Promise((resolve) => {
+          const req = tx.objectStore(SYNC_STATUS_STORE).get(storeName);
+          req.onsuccess = () => resolve(req.result);
+        });
+      },
+    );
     return status ? status.lastSyncTime : 0;
   }
 
@@ -553,8 +603,11 @@ export class OfflineDBService extends Emitter {
    * @returns {Promise<void>}
    */
   async updateLastSyncTime(storeName, timestamp) {
-    await this.transaction([SYNC_STATUS_STORE], 'readwrite', (tx) => {
-      tx.objectStore(SYNC_STATUS_STORE).put({ lastSyncTime: timestamp }, storeName);
+    await this.transaction([SYNC_STATUS_STORE], "readwrite", (tx) => {
+      tx.objectStore(SYNC_STATUS_STORE).put(
+        { lastSyncTime: timestamp },
+        storeName,
+      );
     });
   }
 }

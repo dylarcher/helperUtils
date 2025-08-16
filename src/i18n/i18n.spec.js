@@ -1,8 +1,20 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from "@playwright/test";
 
-test.describe('E2E tests for i18n.js related functionality', () => {
-  test('placeholder test', async ({ page }) => {
-    // Example: await page.goto('/');
-    expect(true).toBe(true);
+test.describe("I18nService in Browser", () => {
+  test("should load and translate a key", async ({ page }) => {
+    await page.goto("./docs/demo/i18n-test.html");
+
+    await page.evaluate(async () => {
+      const loader = async (lang) => {
+        if (lang === "es") return { greeting: "Hola" };
+        return { greeting: "Hello" };
+      };
+      const i18n = new window.I18nService({ loader });
+      await i18n.loadLanguage("es");
+      document.getElementById("greeting").textContent =
+        i18n.translate("greeting");
+    });
+
+    await expect(page.locator("#greeting")).toHaveText("Hola");
   });
 });

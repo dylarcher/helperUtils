@@ -1,5 +1,5 @@
-import { initializeTheme } from './theme.js';
+import { initializeTheme } from "./theme.js";
 
-document.addEventListener('DOMContentLoaded', () => {
-    initializeTheme();
+document.addEventListener("DOMContentLoaded", () => {
+  initializeTheme();
 });

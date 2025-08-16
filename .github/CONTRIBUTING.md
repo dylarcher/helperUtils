@@ -44,22 +44,23 @@ Unsure where to begin contributing to GenX? You can start by looking through the
 ### Making Changes
 
 1. **Fork the repository** to your own GitHub account.
+
 - [Good first issues](https://github.com/dylarcher/GenX/labels/good%20first%20issue) - issues which should only require a few lines of code, and a test or two.
 - [Help wanted issues](https://github.com/dylarcher/GenX/labels/help%20wanted) - issues which should be a bit more involved than `good first issue` issues.
 
 ### Making Changes
 
 1. **Fork the repository** to your own GitHub account.
-2. **Clone your fork** locally: `git clone https://github.com/your-username/GenX.git`
+2. **Clone your fork** locally: `git clone https://github.com/your-username/index.git`
 3. **Create a new branch** for your changes: `git checkout -b your-feature-branch-name`
 4. **Make your changes**.
-    - Follow the coding style of the project (e.g., run linters/formatters if provided).
-    - Write clear, concise commit messages.
-    - Add tests for your changes.
+   - Follow the coding style of the project (e.g., run linters/formatters if provided).
+   - Write clear, concise commit messages.
+   - Add tests for your changes.
 5. **Push your changes** to your fork: `git push origin your-feature-branch-name`
 6. **Open a Pull Request** to the `main` branch (or the relevant development branch) of the original repository.
-    - Fill out the PR template with details about your changes.
-    - Link any relevant issues.
+   - Fill out the PR template with details about your changes.
+   - Link any relevant issues.
 
 ## Pull Request Process
 
@@ -71,7 +72,7 @@ Please be patient during the review process. We will do our best to review your 
 
 ## Code of Conduct
 
-This project and everyone participating in it is governed by the [GenX Code of Conduct](./CODE_OF_CONDUCT.markdown). By participating, you are expected to uphold this code. Please report unacceptable behavior to [dylarcher@gmail.com](mailto:dylarcher@gmail.com).
+This project and everyone participating in it is governed by the [GenX Code of Conduct](./CODE_OF_CONDUCT.md). By participating, you are expected to uphold this code. Please report unacceptable behavior to [dylarcher@gmail.com](mailto:dylarcher@gmail.com).
 
 ## Questions?
 

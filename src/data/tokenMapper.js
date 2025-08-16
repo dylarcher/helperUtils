@@ -1,5 +1,4 @@
-
-import { nextTick } from '../utils/async.js';
+import { nextTick } from "../utils/async.js";
 
 /**
  * @typedef {Object} Token
@@ -38,7 +37,7 @@ export class MappedTokenNode {
   constructor(token, parent = null) {
     this.token = token;
     /** @type {MappedTokenNode|null} */
-    this._parent = parent; 
+    this._parent = parent;
     /** @type {MappedTokenNode[]} */
     this.children = [];
     /** @type {Map<string, any[]>} */
@@ -58,7 +57,6 @@ export class MappedTokenNode {
    */
   setParent(newParent) {
     if (this._parent && this._parent !== newParent) {
-      
       const index = this._parent.children.indexOf(this);
       if (index > -1) {
         this._parent.children.splice(index, 1);
@@ -110,7 +108,6 @@ export class MappedTokenNode {
  * Optimized for lazy processing and includes streaming support (v6).
  */
 export class TokenMapper {
-
   /**
    * Processes a token stream lazily and applies association functions.
    * Handles both sync and async streams.
@@ -119,15 +116,12 @@ export class TokenMapper {
    * @returns {AsyncGenerator<MappedTokenNode, void, unknown>} Mapped token nodes as they are processed
    */
   async *map(tokenStream, associationFunctions) {
-    
     /** @type {MappingContext} */
     const context = { history: [] };
 
-    
     for await (const token of tokenStream) {
-      const node = new MappedTokenNode(/** @type {Token} */(token));
+      const node = new MappedTokenNode(/** @type {Token} */ (token));
 
-      
       for (const assocFn of associationFunctions) {
         assocFn(node, context);
       }
@@ -154,7 +148,7 @@ export class TokenMapper {
     let count = 0;
 
     for await (const token of tokenStream) {
-      const node = new MappedTokenNode(/** @type {Token} */(token));
+      const node = new MappedTokenNode(/** @type {Token} */ (token));
 
       for (const assocFn of associationFunctions) {
         assocFn(node, context);
@@ -165,15 +159,11 @@ export class TokenMapper {
 
       count++;
 
-      
       if (count % yieldInterval === 0) {
-        
         await nextTick();
       }
     }
   }
-
-  
 
   /**
    * Factory for creating an association function that builds hierarchy based on block markers.
@@ -182,7 +172,6 @@ export class TokenMapper {
    * @returns {AssociationFunction} Association function for building hierarchy
    */
   static createHierarchyBuilder(startMarkerType, endMarkerType) {
-    
     /** @type {MappedTokenNode[]} */
     const stack = [];
 
@@ -194,18 +183,15 @@ export class TokenMapper {
       const currentParent = stack.length > 0 ? stack[stack.length - 1] : null;
 
       if (node.token.type === startMarkerType) {
-        
         node.setParent(currentParent);
         stack.push(node);
       } else if (node.token.type === endMarkerType) {
-        
         if (stack.length > 0) {
           stack.pop();
         }
-        
+
         node.setParent(currentParent);
       } else {
-        
         node.setParent(currentParent);
       }
     };
@@ -218,7 +204,11 @@ export class TokenMapper {
    * @param {string} [lookupKeyProperty='value'] - Property to use as lookup key
    * @returns {AssociationFunction} Association function for external linking
    */
-  static createExternalLinker(layerName, metadataMap, lookupKeyProperty = 'value') {
+  static createExternalLinker(
+    layerName,
+    metadataMap,
+    lookupKeyProperty = "value",
+  ) {
     /**
      * @param {MappedTokenNode} node
      * @param {MappingContext} context

@@ -1,5 +1,3 @@
-
-
 /**
  * Error handling utilities for consistent error management across the library
  */
@@ -7,21 +5,20 @@
 /**
  * Creates a standardized error with additional context
  * @param {string} message - The error message
- * @param {object} context - Additional context for debugging
- * @param {Function} ErrorType - The error constructor to use (default: Error)
+ * @param {Record<string, any>} [context] - Additional context for debugging
+ * @param {ErrorConstructor} [ErrorType] - The error constructor to use (default: Error)
  * @returns {Error} The created error
  */
 export function createError(message, context = {}, ErrorType = Error) {
   const error = new ErrorType(message);
 
-  
-  if (context && typeof context === 'object') {
-    Object.keys(context).forEach(key => {
+  if (context && typeof context === "object") {
+    Object.keys(context).forEach((key) => {
       Object.defineProperty(error, key, {
-        value: context[key],
+        value: /** @type {Record<string, any>} */ (context)[key],
         writable: false,
         enumerable: false,
-        configurable: true
+        configurable: true,
       });
     });
   }
@@ -37,11 +34,11 @@ export function createError(message, context = {}, ErrorType = Error) {
  */
 export function logError(component, error, context = {}) {
   const errorMessage = error instanceof Error ? error.message : String(error);
-  const stack = error instanceof Error ? error.stack : '';
+  const stack = error instanceof Error ? error.stack : "";
 
   console.error(`[${component}] ${errorMessage}`, {
     ...context,
-    stack: stack || 'No stack trace available'
+    stack: stack || "No stack trace available",
   });
 }
 
@@ -57,8 +54,9 @@ export function logError(component, error, context = {}) {
 export function withErrorHandling(fn, component, options = {}) {
   const { onError, rethrow = true } = options;
 
-  return async function wrappedFunction(...args) {
+  return async function wrappedFunction(/** @type {any[]} */ ...args) {
     try {
+      // @ts-ignore - Dynamic this context is intentional for error handling wrapper
       return await fn.apply(this, args);
     } catch (error) {
       const enhancedError = createError(
@@ -66,15 +64,19 @@ export function withErrorHandling(fn, component, options = {}) {
         {
           component,
           originalError: error,
-          args: args.length > 0 ? '[redacted for privacy]' : []
-        }
+          args: args.length > 0 ? "[redacted for privacy]" : [],
+        },
       );
 
       if (onError) {
         try {
           onError(enhancedError);
         } catch (handlerError) {
-          logError('ErrorHandler', handlerError, { originalError: error });
+          logError(
+            "ErrorHandler",
+            handlerError instanceof Error ? handlerError : String(handlerError),
+            { originalError: error },
+          );
         }
       } else {
         logError(component, enhancedError);
@@ -93,52 +95,60 @@ export function withErrorHandling(fn, component, options = {}) {
  * Common error types used throughout the library
  */
 export class ValidationError extends Error {
+  /**
+   * @param {string} message - The error message.
+   * @param {string | null} [field] - The field that failed validation.
+   */
   constructor(message, field = null) {
     super(message);
-    this.name = 'ValidationError';
+    this.name = "ValidationError";
     this.field = field;
   }
 }
+
 /**
-
  * Configuration Error function class
-
  */
-
-
 export class ConfigurationError extends Error {
+  /**
+   * @param {string} message - The error message.
+   * @param {any} [config] - The configuration that caused the error.
+   */
   constructor(message, config = null) {
     super(message);
-    this.name = 'ConfigurationError';
+    this.name = "ConfigurationError";
     this.config = config;
   }
 }
+
 /**
-
  * Network Error function class
-
  */
-
-
 export class NetworkError extends Error {
+  /**
+   * @param {string} message - The error message.
+   * @param {number | null} [status] - The HTTP status code.
+   * @param {string | null} [url] - The URL that caused the error.
+   */
   constructor(message, status = null, url = null) {
     super(message);
-    this.name = 'NetworkError';
+    this.name = "NetworkError";
     this.status = status;
     this.url = url;
   }
 }
+
 /**
-
  * Timeout Error function class
-
  */
-
-
 export class TimeoutError extends Error {
+  /**
+   * @param {string} message - The error message.
+   * @param {number | null} [timeout] - The timeout value that was exceeded.
+   */
   constructor(message, timeout = null) {
     super(message);
-    this.name = 'TimeoutError';
+    this.name = "TimeoutError";
     this.timeout = timeout;
   }
 }
@@ -149,7 +159,7 @@ export class TimeoutError extends Error {
  * @returns {string} The error message
  */
 export function getErrorMessage(error) {
-  if (typeof error === 'string') {
+  if (typeof error === "string") {
     return error;
   }
 
@@ -157,11 +167,15 @@ export function getErrorMessage(error) {
     return error.message;
   }
 
-  if (error && typeof error.toString === 'function') {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    typeof error.toString === "function"
+  ) {
     return error.toString();
   }
 
-  return 'Unknown error occurred';
+  return "Unknown error occurred";
 }
 
 /**
@@ -209,7 +223,7 @@ export async function retryWithBackoff(operation, options = {}) {
     maxRetries = 3,
     baseDelay = 1000,
     maxDelay = 10000,
-    shouldRetry = () => true
+    shouldRetry = () => true,
   } = options;
 
   let lastError;
@@ -224,9 +238,8 @@ export async function retryWithBackoff(operation, options = {}) {
         throw error;
       }
 
-      
       const delay = Math.min(baseDelay * Math.pow(2, attempt), maxDelay);
-      await new Promise(resolve => setTimeout(resolve, delay));
+      await new Promise((resolve) => setTimeout(resolve, delay));
     }
   }
 

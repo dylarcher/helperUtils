@@ -105,8 +105,10 @@
   "explorer.fileNesting.enabled": true,
   "explorer.fileNesting.expand": false,
   "explorer.fileNesting.patterns": {
-    "*": "${capture}.map, ${basename}.*",
-    "*.js": "${capture}.*, ${basename}.{amd,d,min,system,umd}.*",
+    "*": "${capture}.map",
+    "*.js": "${capture}.{test,spec,config}.js, ${capture}.*.{test,spec,config}.{js,json}, ${capture}.d.ts, ${capture}.{amd,system,umd}.js, ${capture}.*",
+    "README.md": "*.md",
+    "index.*": "*.test.js, *.spec.js",
     "package.json": "*.{lock,lockb}, *-{lock,shrinkwrap}.{json,yaml}"
   },
   "files.associations": {
@@ -146,6 +148,7 @@
   "github.copilot.chat.agent.currentEditorContext.enabled": true,
   "github.copilot.chat.agent.runTasks": true,
   "github.copilot.chat.agent.thinkingTool": true,
+  "github.copilot.chat.azureModels": {},
   "github.copilot.chat.byok.ollamaEndpoint": "http://localhost:11434",
   "github.copilot.chat.codeGeneration.useInstructionFiles": true,
   "github.copilot.chat.codesearch.enabled": true,
@@ -160,17 +163,20 @@
     }
   ],
   "github.copilot.chat.copilotDebugCommand.enabled": true,
+  "github.copilot.chat.customInstructionsInSystemMessage": true,
   "github.copilot.chat.editor.temporalContext.enabled": true,
   "github.copilot.chat.edits.newNotebook.enabled": true,
   "github.copilot.chat.edits.suggestRelatedFilesForTests": true,
   "github.copilot.chat.edits.suggestRelatedFilesFromGitHistory": true,
   "github.copilot.chat.edits.temporalContext.enabled": true,
+  "github.copilot.chat.enableRetryAfterFilteredResponse": true,
   "github.copilot.chat.generateTests.codeLens": true,
   "github.copilot.chat.languageContext.fix.typescript.enabled": true,
   "github.copilot.chat.languageContext.inline.typescript.enabled": true,
   "github.copilot.chat.languageContext.typescript.cacheTimeout": 500,
   "github.copilot.chat.languageContext.typescript.enabled": true,
   "github.copilot.chat.localeOverride": "auto",
+  "github.copilot.chat.newWorkspace.useContext7": true,
   "github.copilot.chat.newWorkspaceCreation.enabled": true,
   "github.copilot.chat.notebook.followCellExecution.enabled": true,
   "github.copilot.chat.pullRequestDescriptionGeneration.instructions": [
@@ -200,6 +206,7 @@
   "github.copilot.chat.summarizeAgentConversationHistory.enabled": true,
   "github.copilot.chat.terminalChatLocation": "chatView",
   "github.copilot.chat.useProjectTemplates": true,
+  "github.copilot.chat.virtualTools.threshold": 128,
   "github.copilot.editor.enableCodeActions": true,
   "github.copilot.enable": {
     "*": true,

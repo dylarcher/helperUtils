@@ -1,5 +1,4 @@
-
-import { Emitter } from './events.js';
+import { Emitter } from "./events.js";
 
 /**
  * Provides tools for measuring and recording performance metrics.
@@ -7,10 +6,14 @@ import { Emitter } from './events.js';
 export class PerformanceMonitor extends Emitter {
   constructor() {
     super();
-    
+
     this.metrics = new Map();
-    
-    this.timer = (typeof performance !== 'undefined' && performance.now) ? performance : Date;
+
+    this.timer =
+      typeof performance !== "undefined" &&
+      typeof performance.now === "function"
+        ? performance
+        : Date;
   }
 
   /**
@@ -21,7 +24,7 @@ export class PerformanceMonitor extends Emitter {
   time(label) {
     const start = this.timer.now();
     return {
-      end: (status = 'success') => {
+      end: (status = "success") => {
         const duration = this.timer.now() - start;
         this.recordMetric(label, duration, status);
         return duration;
@@ -31,6 +34,7 @@ export class PerformanceMonitor extends Emitter {
 
   /**
    * Measures the execution time of an asynchronous operation.
+   * @template T
    * @param {string} label - The metric label.
    * @param {() => Promise<T>} operation - The operation to measure.
    * @returns {Promise<T>} The result of the operation.
@@ -39,20 +43,29 @@ export class PerformanceMonitor extends Emitter {
     const timer = this.time(label);
     try {
       const result = await operation();
-      timer.end('success');
+      timer.end("success");
       return result;
     } catch (error) {
-      timer.end('error');
+      timer.end("error");
       throw error;
     }
   }
 
   /**
    * Records a metric data point.
+   * @param {string} label - The metric label.
+   * @param {number} duration - The duration in milliseconds.
+   * @param {string} [status] - The status of the operation.
    */
-  recordMetric(label, duration, status = 'default') {
+  recordMetric(label, duration, status = "default") {
     if (!this.metrics.has(label)) {
-      this.metrics.set(label, { count: 0, totalDuration: 0, average: 0, min: Infinity, max: -Infinity });
+      this.metrics.set(label, {
+        count: 0,
+        totalDuration: 0,
+        average: 0,
+        min: Infinity,
+        max: -Infinity,
+      });
     }
 
     const metric = this.metrics.get(label);
@@ -63,13 +76,15 @@ export class PerformanceMonitor extends Emitter {
     if (duration < metric.min) metric.min = duration;
     if (duration > metric.max) metric.max = duration;
 
-    this.emit('metricRecorded', { label, duration, status, metrics: metric });
+    this.emit("metricRecorded", { label, duration, status, metrics: metric });
   }
 
   /**
    * Generates a summary report of all recorded metrics.
+   * @returns {Record<string, any>} The performance report.
    */
   report() {
+    /** @type {Record<string, any>} */
     const report = {};
     for (const [label, metrics] of this.metrics.entries()) {
       report[label] = {
@@ -90,6 +105,5 @@ export class PerformanceMonitor extends Emitter {
     this.metrics.clear();
   }
 }
-
 
 export const globalPerformanceMonitor = new PerformanceMonitor();

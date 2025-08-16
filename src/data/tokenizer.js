@@ -1,5 +1,4 @@
-
-import { validateInstanceOf, validateString } from '../utils/validation.js';
+import { validateInstanceOf, validateString } from "../utils/validation.js";
 
 /**
  * Represents a single token with type, value, and position information.
@@ -17,15 +16,16 @@ import { validateInstanceOf, validateString } from '../utils/validation.js';
  * @yields {{type: string, value: string, position: number}} The next token.
  */
 export function* tokenize(input, rules) {
-  validateString(input, 'input');
-  validateInstanceOf(rules, Map, 'rules');
+  validateString(input, "input");
+  validateInstanceOf(rules, Map, "rules");
 
   let position = 0;
 
-  
   for (const [type, regex] of rules.entries()) {
     if (!regex.sticky) {
-      throw new Error(`Regex for token type '${type}' must have the 'y' (sticky) flag.`);
+      throw new Error(
+        `Regex for token type '${type}' must have the 'y' (sticky) flag.`,
+      );
     }
   }
 
@@ -33,9 +33,7 @@ export function* tokenize(input, rules) {
     let match = null;
     let tokenType = null;
 
-    
     for (const [type, regex] of rules.entries()) {
-      
       regex.lastIndex = position;
       const result = regex.exec(input);
 
@@ -47,15 +45,15 @@ export function* tokenize(input, rules) {
     }
 
     if (match) {
-      
       yield { type: tokenType, value: match, position };
       position += match.length;
     } else {
-      
       const errorChar = input[position];
-      console.error(`SyntaxError: Unrecognized token '${errorChar}' at position ${position}`);
-      
-      yield { type: 'ERROR', value: errorChar, position };
+      console.error(
+        `SyntaxError: Unrecognized token '${errorChar}' at position ${position}`,
+      );
+
+      yield { type: "ERROR", value: errorChar, position };
       position++;
     }
   }

@@ -1,5 +1,3 @@
-
-
 /**
  * @template T, R
  * @param {AsyncIterable<T>|Iterable<T>} iterable
@@ -84,19 +82,30 @@ export async function* takeAsync(iterable, count) {
  * @param {function(T): Promise<AsyncIterable<R>|Iterable<R>|R>|AsyncIterable<R>|Iterable<R>|R} mapFn
  * @returns {AsyncGenerator<R, void, unknown>}
  */
+/**
+ * @template T, R
+ * @param {AsyncIterable<T> | Iterable<T>} iterable
+ * @param {(item: T) => Promise<R> | R} mapFn
+ * @returns {AsyncGenerator<R, void, unknown>}
+ */
 export async function* flatMapAsync(iterable, mapFn) {
-    for await (const item of iterable) {
-        const result = await mapFn(item);
-        
-      if (result && (/** @type {any} */(result)[Symbol.asyncIterator] || /** @type {any} */(result)[Symbol.iterator])) {
-        for await (const subItem of /** @type {any} */(result)) {
-                yield subItem;
-            }
-        } else if (result !== undefined && result !== null) {
-            
-        yield /** @type {any} */(result);
-        }
+  for await (const item of iterable) {
+    const result = await mapFn(item);
+
+    if (
+      result &&
+      /** @type {any} */ (
+        /** @type {any} */ (result)[Symbol.asyncIterator] ||
+          /** @type {any} */ (result)[Symbol.iterator]
+      )
+    ) {
+      for await (const subItem of /** @type {any} */ (result)) {
+        yield subItem;
+      }
+    } else if (result !== undefined && result !== null) {
+      yield /** @type {any} */ (result);
     }
+  }
 }
 
 /**
@@ -104,7 +113,7 @@ export async function* flatMapAsync(iterable, mapFn) {
  * @param {number} ms - The delay in milliseconds
  * @returns {Promise<void>}
  */
-const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Debounces an async iterable, yielding a value only after a specified time has passed without another value arriving.
@@ -114,64 +123,55 @@ const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
  * @returns {AsyncGenerator<T, void, unknown>}
  */
 export async function* debounceAsync(iterable, ms) {
-    
-  const iterator = /** @type {any} */(iterable)[Symbol.asyncIterator] ? /** @type {any} */(iterable)[Symbol.asyncIterator]() : /** @type {any} */(iterable)[Symbol.iterator]();
-  /** @type {ReturnType<typeof setTimeout>|null} */
-    let timeoutId = null;
-    let latestValue = undefined;
-    let hasValue = false;
-
-    while (true) {
-        
-        
-        const nextItemPromise = Promise.resolve(iterator.next()).catch(err => ({ done: true, error: err }));
-
-        const timeoutPromise = new Promise(resolve => {
-            
-             if (timeoutId) clearTimeout(timeoutId);
-            timeoutId = setTimeout(() => {
-                resolve({ timeout: true });
-            }, ms);
-        });
-
-        const result = await Promise.race([nextItemPromise, timeoutPromise]);
-
-        
-        if (timeoutId) {
-             clearTimeout(timeoutId);
-             timeoutId = null;
-        }
-
-        if (result.error) {
-            throw result.error;
-        }
-
-        if (result.timeout) {
-            
-            if (hasValue) {
-                yield latestValue;
-                hasValue = false;
-                latestValue = undefined;
-            }
-            
-            continue;
-        }
-
-        
-        if (result.done) {
-            
-            if (hasValue) {
-                yield latestValue;
-            }
-            break;
-        }
-
-        
-        latestValue = result.value;
-        hasValue = true;
+  let iterator;
+  if (typeof iterable === "object" && iterable !== null) {
+    const asyncIter = Reflect.get(iterable, Symbol.asyncIterator);
+    const syncIter = Reflect.get(iterable, Symbol.iterator);
+    if (typeof asyncIter === "function") {
+      iterator = asyncIter.call(iterable);
+    } else if (typeof syncIter === "function") {
+      iterator = syncIter.call(iterable);
+    } else {
+      throw new TypeError("Provided value is not iterable");
     }
+  } else {
+    throw new TypeError("Provided value is not iterable");
+  }
+  let pending = null;
+  let lastValue;
+  let timer;
+  let finished = false;
+  while (!finished) {
+    if (!pending) {
+      pending = iterator.next();
+    }
+    let race = [pending];
+    let timerPromise = new Promise((resolve) => {
+      timer = setTimeout(() => resolve({ timeout: true }), ms);
+    });
+    race.push(timerPromise);
+    let result = await Promise.race(race);
+    if (result && result.timeout) {
+      if (lastValue !== undefined) {
+        yield lastValue;
+        lastValue = undefined;
+      }
+      continue;
+    }
+    clearTimeout(timer);
+    pending = null;
+    if (result.done) {
+      if (lastValue !== undefined) {
+        yield lastValue;
+      }
+      finished = true;
+      break;
+    }
+    lastValue = result.value;
+    // If next value comes before timeout, keep updating lastValue
+    // Only yield when timeout occurs or iterator is done
+  }
 }
-
 
 /**
  * Throttles an async iterable, yielding a value at most once every specified interval.
@@ -182,25 +182,16 @@ export async function* debounceAsync(iterable, ms) {
  * @returns {AsyncGenerator<T, void, unknown>}
  */
 export async function* throttleAsync(iterable, ms) {
-    let lastYieldTime = 0;
-    for await (const item of iterable) {
-        const now = Date.now();
-        if (now - lastYieldTime >= ms) {
-            yield item;
-            lastYieldTime = now;
-        }
+  let lastYieldTime = 0;
+  for await (const item of iterable) {
+    const now = Date.now();
+    if (now - lastYieldTime >= ms) {
+      yield item;
+      lastYieldTime = now;
     }
+  }
 }
 
-
-/**
- * Fetches paginated data from an API until all pages are retrieved.
- * @template T
- * @param {string} initialUrl
- * @param {RequestInit} [options={}]
- * @param {function(Response, T): Promise<string|null>|string|null} getNextUrlFn
- * @returns {AsyncGenerator<T, void, unknown>}
- */
 /**
  * Fetches paginated data from an API until all pages are retrieved.
  * @template T
@@ -209,8 +200,12 @@ export async function* throttleAsync(iterable, ms) {
  * @param {RequestInit} [options={}]
  * @returns {AsyncGenerator<T, void, unknown>}
  */
-export async function* fetchPaginatedData(initialUrl, getNextUrlFn, options = {}) {
-/** @type {string|null} */
+export async function* fetchPaginatedData(
+  initialUrl,
+  getNextUrlFn,
+  options = {},
+) {
+  /** @type {string|null} */
   let currentUrl = initialUrl;
 
   while (currentUrl) {
@@ -223,11 +218,9 @@ export async function* fetchPaginatedData(initialUrl, getNextUrlFn, options = {}
     const data = await response.json();
     yield data;
 
-    
     currentUrl = await getNextUrlFn(response, data);
   }
 }
-
 
 export { delay };
 
@@ -241,7 +234,7 @@ export { delay };
  */
 export async function reduceAsync(array, reducerFn, initialValue) {
   if (array.length === 0 && initialValue === undefined) {
-    throw new TypeError('Reduce of empty array with no initial value');
+    throw new TypeError("Reduce of empty array with no initial value");
   }
 
   /** @type {R} */
@@ -249,7 +242,6 @@ export async function reduceAsync(array, reducerFn, initialValue) {
   let startIndex = 0;
 
   if (initialValue === undefined) {
-    
     accumulator = /** @type {R} */ (/** @type {unknown} */ (array[0]));
     startIndex = 1;
   } else {
@@ -297,12 +289,10 @@ export async function parallelLimit(tasks, limit) {
         executing.delete(promise);
       });
     } else {
-      
       await Promise.race(executing);
     }
   }
 
-  
   await Promise.all(executing);
 
   return results;

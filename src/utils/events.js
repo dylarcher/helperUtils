@@ -1,5 +1,3 @@
-
-
 /**
  * Executes a function within a Promise chain, capturing both synchronous and asynchronous errors.
  * Emulates the behavior of the proposed Promise.try.
@@ -8,8 +6,7 @@
  * @returns {Promise<T>} A promise resolving to the function's result or rejecting if an error occurs.
  */
 export function tryAsync(fn) {
-  
-  return new Promise(resolve => resolve(fn()));
+  return new Promise((resolve) => resolve(fn()));
 }
 
 /**
@@ -18,7 +15,6 @@ export function tryAsync(fn) {
  */
 export class Emitter {
   constructor() {
-    
     /** @type {Map<string, Set<Function>>} */
     this.listeners = new Map();
   }
@@ -33,7 +29,9 @@ export class Emitter {
     if (!this.listeners.has(eventName)) {
       this.listeners.set(eventName, new Set());
     }
-    const eventListeners = /** @type {Set<Function>} */(this.listeners.get(eventName));
+    const eventListeners = /** @type {Set<Function>} */ (
+      this.listeners.get(eventName)
+    );
     eventListeners.add(callback);
   }
 
@@ -63,9 +61,11 @@ export class Emitter {
     const listeners = this.listeners.get(eventName);
     if (listeners) {
       for (const callback of listeners) {
-        
-        tryAsync(() => callback(payload)).catch(error => {
-          console.error(`Error in Emitter callback for event ${eventName}:`, error);
+        tryAsync(() => callback(payload)).catch((error) => {
+          console.error(
+            `Error in Emitter callback for event ${eventName}:`,
+            error,
+          );
         });
       }
     }
@@ -78,7 +78,6 @@ export class Emitter {
  */
 export class EventBus {
   constructor() {
-    
     /** @type {WeakMap<object, Map<string, Set<Function>>>} */
     this.listeners = new WeakMap();
   }
@@ -91,33 +90,39 @@ export class EventBus {
    * @returns {void}
    */
   on(target, eventName, callback) {
-    if (typeof target !== 'object' || target === null) {
+    if (typeof target !== "object" || target === null) {
       throw new TypeError("EventBus target must be an object.");
     }
 
     if (!this.listeners.has(target)) {
       this.listeners.set(target, new Map());
     }
-    const targetListeners = /** @type {Map<string, Set<Function>>} */(this.listeners.get(target));
+    const targetListeners = /** @type {Map<string, Set<Function>>} */ (
+      this.listeners.get(target)
+    );
 
     if (!targetListeners.has(eventName)) {
       targetListeners.set(eventName, new Set());
     }
-    const eventListeners = /** @type {Set<Function>} */(targetListeners.get(eventName));
+    const eventListeners = /** @type {Set<Function>} */ (
+      targetListeners.get(eventName)
+    );
     eventListeners.add(callback);
   }
 
   /**
-  * Unsubscribes a callback from an event on a specific target object.
-  * @param {object} target
-  * @param {string} eventName
-  * @param {Function} callback
-  * @returns {void}
-  */
+   * Unsubscribes a callback from an event on a specific target object.
+   * @param {object} target
+   * @param {string} eventName
+   * @param {Function} callback
+   * @returns {void}
+   */
   off(target, eventName, callback) {
     const targetListeners = this.listeners.get(target);
     if (targetListeners?.has(eventName)) {
-      const callbacks = /** @type {Set<Function>} */(targetListeners.get(eventName));
+      const callbacks = /** @type {Set<Function>} */ (
+        targetListeners.get(eventName)
+      );
       callbacks.delete(callback);
       if (callbacks.size === 0) {
         targetListeners.delete(eventName);
@@ -135,11 +140,16 @@ export class EventBus {
   emit(target, eventName, payload) {
     const targetListeners = this.listeners.get(target);
     if (targetListeners?.has(eventName)) {
-      const eventListeners = /** @type {Set<Function>} */(targetListeners.get(eventName));
+      const eventListeners = /** @type {Set<Function>} */ (
+        targetListeners.get(eventName)
+      );
       for (const callback of eventListeners) {
-        
-        tryAsync(() => callback(payload)).catch(error => {
-          console.error(`Error in EventBus callback for event ${eventName} on target:`, target, error);
+        tryAsync(() => callback(payload)).catch((error) => {
+          console.error(
+            `Error in EventBus callback for event ${eventName} on target:`,
+            target,
+            error,
+          );
         });
       }
     }

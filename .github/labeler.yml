@@ -24,7 +24,6 @@ library_core: # ^2
   - changed-files:
       - any-glob-to-any-file:
           - "**/*.d.ts"
-          - "**/GenX.*"
           - "**/core/**/*"
           - "**/index.js"
           - "**/types/**/*"
@@ -37,12 +36,9 @@ test_suite_change: # ^3
           - "**/*.e2e.js"
           - "**/*.spec.js"
           - "**/*.test.js"
-          - "**/e2e/**/*"
-          - "**/spec/**/*"
-          - "**/suites/**/*"
+          - "**/*.unit.js"
           - "**/test/**/*"
           - "**/tests/**/*"
-          - "**/units/**/*"
 
 configurational: # ^3
   - changed-files:
@@ -69,7 +65,7 @@ configurational: # ^3
           - "**/config/**/*"
           - "**/configs/**/*"
           - "**/option/**/*"
-          - "**/optionss/**/*"
+          - "**/options/**/*"
           - "**/preferences/**/*"
           - "**/preferred/**/*"
           - "**/preset/**/*"
@@ -92,22 +88,18 @@ build: # ^4
       - any-glob-to-any-file:
           - "**/.bin/**/*.js"
           - "**/.bin/**/*.sh"
-          - "bin/**/*.js"
-          - "bin/**/*.sh"
-          - "build/**/*.js"
-          - "build/**/*.sh"
-          - "scripts/**/*.js"
-          - "scripts/**/*.sh"
+          - "**/bin/**/*.js"
+          - "**/bin/**/*.sh"
+          - "**/bin/**/*.py"
+          - "**/bin/**/*.py"
 
 #! 5. MEDIUM PRIORITY LABELS
 
 documentation: # ^5
   - changed-files:
       - any-glob-to-any-file:
-          - "**/*.markdown"
           - "**/*.md"
-          - "docs/examples/index.html"
-          - "docs/index.html"
+          - "docs/**/*"
 
 async_patterns: # ^5
   - changed-files:
@@ -168,7 +160,7 @@ platform_adaptation: # ^6
       - any-glob-to-any-file:
           - "**/platform/**/*"
 
-type:i18n:  # ^6 (Internationalization, translations)
+type:i18n: # ^6 (Internationalization, translations)
   - changed-files:
       - any-glob-to-any-file:
           - "**/*.i18n.*"

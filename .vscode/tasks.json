@@ -1,375 +1,243 @@
 {
-  "version": "2.0.0",
   "tasks": [
-    // Build Tasks
     {
-      "label": "Build",
-      "type": "shell",
-      "command": "npm",
       "args": ["run", "build"],
+      "command": "npm",
       "group": {
-        "kind": "build",
-        "isDefault": true
+        "isDefault": true,
+        "kind": "build"
       },
-      "problemMatcher": ["$tsc", "$eslint-stylish"],
+      "label": "Build",
       "presentation": {
+        "clear": true,
         "echo": true,
-        "reveal": "always",
         "focus": false,
         "panel": "shared",
-        "showReuseMessage": true,
-        "clear": true
-      },
-      "dependsOrder": "sequence",
-      "dependsOn": ["Build: Clean", "Test: Results"]
-    },
-    {
-      "label": "Build: Clean",
-      "type": "shell",
-      "command": "npm",
-      "args": ["run", "build:cleanse"],
-      "group": "build",
-      "problemMatcher": [],
-      "presentation": {
-        "echo": true,
-        "reveal": "silent",
-        "focus": false,
-        "panel": "shared"
-      }
-    },
-    {
-      "label": "Build: Types",
-      "type": "shell",
-      "command": "npm",
-      "args": ["run", "build:types"],
-      "group": "build",
-      "problemMatcher": ["$tsc"],
-      "presentation": {
-        "echo": true,
         "reveal": "always",
-        "focus": false,
-        "panel": "shared"
-      }
-    },
-    {
-      "label": "Build: Compatibility",
-      "type": "shell",
-      "command": "npm",
-      "args": ["run", "build:compat"],
-      "group": "build",
-      "problemMatcher": [],
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "shared"
-      }
-    },
-    {
-      "label": "Build: Library",
-      "type": "shell",
-      "command": "npm",
-      "args": ["run", "build:library"],
-      "group": "build",
-      "problemMatcher": [],
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "shared"
-      }
-    },
-    {
-      "label": "Build: Source Maps",
-      "type": "shell",
-      "command": "npm",
-      "args": ["run", "build:maps"],
-      "group": "build",
-      "problemMatcher": [],
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "shared"
-      }
-    },
-
-    // Test Tasks
-    {
-      "label": "Test",
-      "type": "shell",
-      "command": "npm",
-      "args": ["test"],
-      "group": {
-        "kind": "test",
-        "isDefault": true
+        "showReuseMessage": true
       },
       "problemMatcher": [],
+      "type": "shell"
+    },
+    {
+      "args": ["run", "build:dts"],
+      "command": "npm",
+      "group": "build",
+      "label": "Build: DTS",
       "presentation": {
         "echo": true,
-        "reveal": "always",
         "focus": false,
         "panel": "shared",
-        "showReuseMessage": true,
-        "clear": true
-      }
-    },
-    {
-      "label": "Test: Types",
-      "type": "shell",
-      "command": "npm",
-      "args": ["run", "test:types"],
-      "group": "test",
-      "problemMatcher": ["$tsc"],
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "shared"
-      }
-    },
-    {
-      "label": "Test: E2E",
-      "type": "shell",
-      "command": "npm",
-      "args": ["run", "test:e2e"],
-      "group": "test",
-      "problemMatcher": [],
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "shared"
+        "reveal": "always"
       },
-      "isBackground": false
+      "problemMatcher": [],
+      "type": "shell"
     },
     {
-      "label": "Test: Build Scripts",
-      "type": "shell",
+      "args": ["run", "format"],
       "command": "npm",
-      "args": ["run", "test:build"],
-      "group": "test",
-      "problemMatcher": [],
+      "group": "build",
+      "label": "Format",
       "presentation": {
         "echo": true,
-        "reveal": "always",
         "focus": false,
-        "panel": "shared"
-      }
+        "panel": "shared",
+        "reveal": "always"
+      },
+      "problemMatcher": [],
+      "type": "shell"
     },
     {
-      "label": "Test: Console Logs",
-      "type": "shell",
+      "args": ["run", "prebuild"],
       "command": "npm",
-      "args": ["run", "test:log"],
-      "group": "test",
-      "problemMatcher": [],
+      "group": "build",
+      "label": "Prebuild",
       "presentation": {
         "echo": true,
-        "reveal": "always",
         "focus": false,
-        "panel": "shared"
-      }
-    },
-    {
-      "label": "Test: Coverage Results",
-      "type": "shell",
-      "command": "npm",
-      "args": ["run", "test:results"],
-      "group": "test",
+        "panel": "shared",
+        "reveal": "always"
+      },
       "problemMatcher": [],
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "shared"
-      }
+      "type": "shell"
     },
     {
-      "label": "Test: Print Info",
-      "type": "shell",
-      "command": "npm",
-      "args": ["run", "test:print"],
-      "group": "test",
-      "problemMatcher": [],
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "shared"
-      }
-    },
-
-    // Development Server Tasks
-    {
-      "label": "Serve: Source",
-      "type": "shell",
-      "command": "npm",
       "args": ["run", "serve"],
+      "command": "npm",
       "group": "build",
       "isBackground": true,
-      "problemMatcher": [],
+      "label": "Serve",
       "presentation": {
         "echo": true,
-        "reveal": "always",
         "focus": false,
-        "panel": "new"
+        "panel": "new",
+        "reveal": "always"
       },
-      "runOptions": {
-        "runOn": "folderOpen"
-      }
+      "problemMatcher": [],
+      "type": "shell"
     },
     {
-      "label": "Serve: Documentation",
-      "type": "shell",
+      "args": ["run", "check"],
       "command": "npm",
-      "args": ["run", "serve:docs"],
       "group": "build",
-      "isBackground": true,
-      "problemMatcher": [],
+      "label": "Check",
       "presentation": {
         "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "new"
-      }
-    },
-    {
-      "label": "Serve: Examples",
-      "type": "shell",
-      "command": "npm",
-      "args": ["run", "serve:demo"],
-      "group": "build",
-      "isBackground": true,
-      "problemMatcher": [],
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "new"
-      }
-    },
-    {
-      "label": "Serve: dtsribution",
-      "type": "shell",
-      "command": "npm",
-      "args": [ "run", "serve:dts" ],
-      "group": "build",
-      "isBackground": true,
-      "problemMatcher": [],
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "new"
-      }
-    },
-
-    // Setup and Maintenance Tasks
-    {
-      "label": "Setup: Install Dependencies",
-      "type": "shell",
-      "command": "npm",
-      "args": ["install"],
-      "group": "build",
-      "problemMatcher": [],
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "shared"
-      }
-    },
-    {
-      "label": "Setup: Playwright Install",
-      "type": "shell",
-      "command": "npx",
-      "args": ["playwright", "install"],
-      "group": "build",
-      "problemMatcher": [],
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "shared"
-      }
-    },
-
-    // Composite Tasks
-    {
-      "label": "Full Development Setup",
-      "dependsOrder": "sequence",
-      "dependsOn": [
-        "Setup: Install Dependencies",
-        "Setup: Playwright Install",
-        "Test: Types"
-      ],
-      "group": "build",
-      "problemMatcher": [],
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "shared"
-      }
-    },
-    {
-      "label": "Pre-Commit Check",
-      "dependsOrder": "sequence",
-      "dependsOn": [
-        "Test: Types",
-        "Test",
-        "Build: Clean"
-      ],
-      "group": "test",
-      "problemMatcher": [],
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "shared"
-      }
-    },
-    {
-      "label": "Complete Build Pipeline",
-      "dependsOrder": "sequence",
-      "dependsOn": [
-        "Build: Clean",
-        "Test: Coverage Results",
-        "Build: Types",
-        "Build: Compatibility",
-        "Build: Library",
-        "Build: Source Maps"
-      ],
-      "group": "build",
-      "problemMatcher": ["$tsc"],
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
         "focus": false,
         "panel": "shared",
-        "clear": true
-      }
+        "reveal": "always"
+      },
+      "problemMatcher": [],
+      "type": "shell"
     },
     {
-      "label": "All Tests Suite",
-      "dependsOrder": "sequence",
-      "dependsOn": [
-        "Test: Types",
-        "Test",
-        "Test: Build Scripts",
-        "Test: Console Logs",
-        "Test: E2E"
-      ],
-      "group": "test",
-      "problemMatcher": [],
+      "args": ["run", "dev"],
+      "command": "npm",
+      "group": "build",
+      "isBackground": true,
+      "label": "Dev",
       "presentation": {
         "echo": true,
-        "reveal": "always",
+        "focus": false,
+        "panel": "new",
+        "reveal": "always"
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    },
+    {
+      "args": ["run", "docs"],
+      "command": "npm",
+      "group": "build",
+      "isBackground": true,
+      "label": "Docs",
+      "presentation": {
+        "echo": true,
+        "focus": false,
+        "panel": "new",
+        "reveal": "always"
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    },
+    {
+      "args": ["run", "start"],
+      "command": "npm",
+      "group": "build",
+      "isBackground": true,
+      "label": "Start",
+      "presentation": {
+        "echo": true,
+        "focus": false,
+        "panel": "new",
+        "reveal": "always"
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    },
+    {
+      "args": ["test"],
+      "command": "npm",
+      "group": {
+        "isDefault": true,
+        "kind": "test"
+      },
+      "label": "Test",
+      "presentation": {
+        "clear": true,
+        "echo": true,
         "focus": false,
         "panel": "shared",
-        "clear": true
-      }
+        "reveal": "always",
+        "showReuseMessage": true
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    },
+    {
+      "args": ["run", "test:coverage"],
+      "command": "npm",
+      "group": "test",
+      "label": "Test: Coverage",
+      "presentation": {
+        "echo": true,
+        "focus": false,
+        "panel": "shared",
+        "reveal": "always"
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    },
+    {
+      "args": ["run", "test:perf"],
+      "command": "npm",
+      "group": "test",
+      "label": "Test: Perf",
+      "presentation": {
+        "echo": true,
+        "focus": false,
+        "panel": "shared",
+        "reveal": "always"
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    },
+    {
+      "args": ["run", "test:ui"],
+      "command": "npm",
+      "group": "test",
+      "label": "Test: UI",
+      "presentation": {
+        "echo": true,
+        "focus": false,
+        "panel": "shared",
+        "reveal": "always"
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    },
+    {
+      "args": ["run", "e2e"],
+      "command": "npm",
+      "group": "test",
+      "label": "E2E",
+      "presentation": {
+        "echo": true,
+        "focus": false,
+        "panel": "shared",
+        "reveal": "always"
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    },
+    {
+      "args": ["run", "e2e:coverage"],
+      "command": "npm",
+      "group": "test",
+      "label": "E2E: Coverage",
+      "presentation": {
+        "echo": true,
+        "focus": false,
+        "panel": "shared",
+        "reveal": "always"
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    },
+    {
+      "args": ["run", "e2e:report"],
+      "command": "npm",
+      "group": "test",
+      "label": "E2E: Report",
+      "presentation": {
+        "echo": true,
+        "focus": false,
+        "panel": "shared",
+        "reveal": "always"
+      },
+      "problemMatcher": [],
+      "type": "shell"
     }
-  ]
+  ],
+  "version": "2.0.0"
 }

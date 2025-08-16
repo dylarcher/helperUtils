@@ -1,10 +1,9 @@
-
-import { Emitter } from '../utils/events.js';
+import { Emitter } from "../utils/events.js";
 
 const State = {
-  CLOSED: 'CLOSED',   
-  OPEN: 'OPEN',       
-  HALF_OPEN: 'HALF_OPEN', 
+  CLOSED: "CLOSED",
+  OPEN: "OPEN",
+  HALF_OPEN: "HALF_OPEN",
 };
 
 /**
@@ -13,16 +12,15 @@ const State = {
  */
 export class CircuitBreaker extends Emitter {
   /**
-   * @param {object} options
-   * @param {number} options.failureThreshold - Number of failures before opening the circuit.
-   * @param {number} options.resetTimeout - Time in ms to wait before attempting to close the circuit (HALF_OPEN state).
-   * @param {number} options.successThreshold - Number of successes in HALF_OPEN state required to close the circuit.
+   * @param {{ failureThreshold?: number, resetTimeout?: number, successThreshold?: number }} [options]
    */
-  constructor(options = {}) {
+  constructor(
+    options = { failureThreshold: 5, resetTimeout: 30000, successThreshold: 2 },
+  ) {
     super();
     this.failureThreshold = options.failureThreshold || 5;
-    this.resetTimeout = options.resetTimeout || 30000; 
-    this.successThreshold = options.successThreshold || 2; 
+    this.resetTimeout = options.resetTimeout || 30000;
+    this.successThreshold = options.successThreshold || 2;
 
     this.state = State.CLOSED;
     this.failureCount = 0;
@@ -32,17 +30,18 @@ export class CircuitBreaker extends Emitter {
 
   /**
    * Executes an asynchronous operation protected by the circuit breaker.
+   * @template T
    * @param {() => Promise<T>} operation - The function to execute.
    * @returns {Promise<T>} The result of the operation or rejects if the circuit is open.
    */
   async execute(operation) {
     if (this.state === State.OPEN) {
       if (Date.now() < this.nextAttempt) {
-        const error = new Error('Circuit breaker is OPEN. Failing fast.');
-        this.emit('rejected', { error, state: this.state });
+        const error = new Error("Circuit breaker is OPEN. Failing fast.");
+        this.emit("rejected", { error, state: this.state });
         throw error;
       }
-      
+
       this.transitionTo(State.HALF_OPEN);
     }
 
@@ -65,22 +64,35 @@ export class CircuitBreaker extends Emitter {
         this.transitionTo(State.CLOSED);
       }
     }
-    this.emit('success', { state: this.state, successCount: this.successCount });
+    this.emit("success", {
+      state: this.state,
+      successCount: this.successCount,
+    });
   }
 
+  /**
+   * Handles a failure by updating failure count and potentially opening the circuit.
+   * @param {any} error - The error that caused the failure.
+   */
   onFailure(error) {
     this.failureCount++;
 
     if (this.state === State.HALF_OPEN) {
-        
-        this.transitionTo(State.OPEN);
+      this.transitionTo(State.OPEN);
     } else if (this.failureCount >= this.failureThreshold) {
-        
-        this.transitionTo(State.OPEN);
+      this.transitionTo(State.OPEN);
     }
-    this.emit('failure', { error, state: this.state, failureCount: this.failureCount });
+    this.emit("failure", {
+      error,
+      state: this.state,
+      failureCount: this.failureCount,
+    });
   }
 
+  /**
+   * Transitions the circuit breaker to a new state.
+   * @param {string} newState - The new state to transition to.
+   */
   transitionTo(newState) {
     if (this.state === newState) return;
 
@@ -89,14 +101,15 @@ export class CircuitBreaker extends Emitter {
 
     if (newState === State.OPEN) {
       this.nextAttempt = Date.now() + this.resetTimeout;
-      this.successCount = 0; 
+      this.successCount = 0;
     } else if (newState === State.CLOSED) {
-        
-        this.failureCount = 0;
-        this.successCount = 0;
+      this.failureCount = 0;
+      this.successCount = 0;
     }
 
-    this.emit('stateChange', { from: oldState, to: newState });
-    console.info(`[CircuitBreaker] Transitioned from ${oldState} to ${newState}`);
+    this.emit("stateChange", { from: oldState, to: newState });
+    console.info(
+      `[CircuitBreaker] Transitioned from ${oldState} to ${newState}`,
+    );
   }
 }

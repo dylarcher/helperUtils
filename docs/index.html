@@ -1,229 +1,334 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>GenX Library - Infographic</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
-</head>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
 
-<body class="overview">
-
+  <body class="overview">
     <div class="container">
-
-        <!-- Header -->
-        <header>
-            <div class="theme-toggle-container">
-                <input type="checkbox" id="theme-toggle" class="toggle-checkbox">
-                <label for="theme-toggle" class="toggle-container">
-                    <div>☀️ light</div>
-                    <div>🌙 dark</div>
-                </label>
-            </div>
-
-            <div class="header-gradient-border">
-                <div class="header-title-bg">
-                    <h1 class="header-title">
-                        GenX Library
-                    </h1>
-                </div>
-            </div>
-            <p class="text-muted header-sub-text">
-                A modern, secure, and performant JavaScript utility library for advanced data processing and state
-                management using
-                Generators.
-            </p>
-            <p class="header-links-p">
-                <a href="examples/index.html" class="example-link">
-                    View Live Examples
-                </a>
-            </p>
-        </header>
-
-        <!-- Main Grid -->
-        <div class="grid">
-
-            <!-- Card 1: Iterator Tools -->
-            <div class="card">
-                <div class="icon-bg sky">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon-svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                        stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2 1M4 7l2-1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5" />
-                    </svg>
-                </div>
-                <div class="card-content">
-                    <h2 class="card-title">Lazy Iterator Tools</h2>
-                    <p class="text-muted card-description">Process large or infinite datasets with minimal
-                        memory usage
-                        through lazy evaluation pipelines.</p>
-                    <div>
-                        <div class="tag sky">filter()</div>
-                        <div class="tag sky">map()</div>
-                        <div class="tag sky">take()</div>
-                        <div class="tag sky">idGenerator()</div>
-                        <div class="tag sky">tokenize()</div>
-                        </div>
-                    <h3 class="use-cases-title">Use Cases:</h3>
-                    <ul class="use-cases-list">
-                        <li>Parsing multi-gigabyte log files or CSVs</li>
-                        <li>Lazy-loading paginated API data</li>
-                        <li>Building memory-efficient lexical analyzers</li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Card 2: State Management -->
-            <div class="card">
-                <div class="icon-bg indigo">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon-svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                        stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                    </svg>
-                </div>
-                <div class="card-content">
-                    <h2 class="card-title">State & Events</h2>
-                    <p class="text-muted card-description">Create predictable state machines, reactive objects, and
-                        memory-safe event buses.</p>
-                    <div>
-                        <div class="tag indigo">createStateMachine()</div>
-                        <div class="tag indigo">createReactiveState()</div>
-                        <div class="tag indigo">EventBus</div>
-                        </div>
-                    <h3 class="use-cases-title">Use Cases:</h3>
-                    <ul class="use-cases-list">
-                        <li>Building multi-step wizards or forms</li>
-                        <li>Managing complex UI component states</li>
-                        <li>Decoupling modules with a memory-safe event bus</li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Card 3: Async & Concurrency -->
-            <div class="card">
-                <div class="icon-bg amber">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon-svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                        stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                    </svg>
-                </div>
-                <div class="card-content">
-                    <h2 class="card-title">Async & Concurrency</h2>
-                    <p class="text-muted card-description">Process real-time streams, control task execution, and enable
-                        decoupled communication.</p>
-                    <div>
-                        <div class="tag amber">debounceAsync()</div>
-                        <div class="tag amber">throttleAsync()</div>
-                        <div class="tag amber">pool()</div>
-                        <div class="tag amber">queue()</div>
-                        <div class="tag amber">createChannel()</div>
-                        </div>
-                    <h3 class="use-cases-title">Use Cases:</h3>
-                    <ul class="use-cases-list">
-                        <li>Handling user input with `debounceAsync`</li>
-                        <li>Managing API rate limits with `pool` or `queue`</li>
-                        <li>Processing real-time data streams (e.g., WebSockets)</li>
-                        <li>Decoupling services with CSP channels</li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Card 4: Data Structures -->
-            <div class="card">
-                <div class="icon-bg rose">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon-svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                        stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a2 2 0 01-2-2V4a2 2 0 012-2h8a2 2 0 012 2v4z" />
-                    </svg>
-                </div>
-                <div class="card-content">
-                    <h2 class="card-title">Data Structures</h2>
-                    <p class="text-muted card-description">Build rich, interconnected data structures from
-                        linear token
-                        streams lazily.</p>
-                    <div>
-                        <div class="tag rose">buildHierarchy()</div>
-                        <div class="tag rose">linkToExternalLayer()</div>
-                    </div>
-                    <h3 class="use-cases-title">Use Cases:</h3>
-                    <ul class="use-cases-list">
-                        <li>Building Abstract Syntax Trees (ASTs)</li>
-                        <li>Static code analysis tools</li>
-                        <li>Creating rich text editors</li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Card 5: DOM Observers -->
-            <div class="card">
-                <div class="icon-bg emerald">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon-svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                        stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                    </svg>
-                </div>
-                <div class="card-content">
-                    <h2 class="card-title">DOM Observers</h2>
-                    <p class="text-muted card-description">Turn DOM events into consumable streams for
-                        animations and
-                        observing content changes.</p>
-                    <div>
-                        <div class="tag emerald">animate()</div>
-                        <div class="tag emerald">observeMutations()</div>
-                    </div>
-                    <h3 class="use-cases-title">Use Cases:</h3>
-                    <ul class="use-cases-list">
-                        <li>Creating smooth, pausable animations</li>
-                        <li>Reacting to dynamically added elements</li>
-                        <li>Lazy-loading images that enter the viewport</li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Card 6: Advanced Services -->
-            <div class="card">
-                <div class="icon-bg violet">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon-svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                        stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                    </svg>
-                </div>
-                <div class="card-content">
-                    <h2 class="card-title">Hardened Services</h2>
-                    <p class="text-muted card-description">High-level, secure solutions for heavy
-                        computation and
-                        offline-first data.</p>
-                    <div>
-                        <div class="tag violet">GeneratorWorkerService</div>
-                        <div class="tag violet">OfflineDBService</div>
-                        <div class="tag violet">Encryption</div>
-                        <div class="tag violet">Migrations</div>
-                    </div>
-                    <h3 class="use-cases-title">Use Cases:</h3>
-                    <ul class="use-cases-list">
-                        <li>Running sandboxed background tasks</li>
-                        <li>Offline-first apps with conflict resolution</li>
-                        <li>Securing local data with client-side encryption</li>
-                        <li>Evolving database schemas safely over time</li>
-                    </ul>
-                </div>
-            </div>
-
+      <!-- Header -->
+      <header>
+        <div class="theme-toggle-container">
+          <input type="checkbox" id="theme-toggle" class="toggle-checkbox" />
+          <label for="theme-toggle" class="toggle-container">
+            <div>☀️ light</div>
+            <div>🌙 dark</div>
+          </label>
         </div>
 
+        <div class="header-gradient-border">
+          <div class="header-title-bg">
+            <h1 class="header-title">GenX Library</h1>
+          </div>
+        </div>
+        <p class="text-muted header-sub-text">
+          A modern, secure, and performant JavaScript utility library for
+          advanced data processing and state management using Generators.
+        </p>
+        <p class="header-links-p">
+          <a href="demo/" class="example-link">View Live Examples</a
+          >&nbsp;&middot;
+          <a href="api/" class="example-link"> API </a>
+        </p>
+      </header>
+
+      <!--div class="card">
+                          <div class="card-content">
+                            <h2 class="card-title">Project Information</h2>
+                            <p><strong>Project:</strong> GenX Library</p>
+                            <p><strong>Version:</strong> 1.0.0</p>
+                            <p class="text-muted card-description">A comprehensive, hardened, and optimized JavaScript utility library utilizing
+                              modern generator patterns, enhanced with reactive extensions, resilience patterns, and advanced data
+                              synchronization.</p>
+                            <p><strong>Author:</strong> Dylan Archer</p>
+                            <p><a href="https://github.com/dylarcher/genx/issues" target="_blank">Report an Issue</a></p>
+                          </div>
+                        </div-->
+      <!--div class="card card-subtle">
+                            <div class="card-content">
+                              <h2 class="card-title">Test Results</h2>
+                              <ul id="test-results-list" class="use-cases-list">
+                                <li><a href="test/index.html">Latest Test Report</a></li>
+                              </ul>
+                            </div>
+                          </div-->
+
+      <div class="grid">
+        <!-- Card 1: Iterator Tools -->
+        <div class="card">
+          <div class="icon-bg sky">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="icon-svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2 1M4 7l2-1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"
+              />
+            </svg>
+          </div>
+          <div class="card-content">
+            <h2 class="card-title">Lazy Iterator Tools</h2>
+            <p class="text-muted card-description">
+              Process large or infinite datasets with minimal memory usage
+              through lazy evaluation pipelines.
+            </p>
+            <div>
+              <div class="tag sky">filter()</div>
+              <div class="tag sky">map()</div>
+              <div class="tag sky">take()</div>
+              <div class="tag sky">idGenerator()</div>
+              <div class="tag sky">tokenize()</div>
+            </div>
+            <h3 class="use-cases-title">Use Cases:</h3>
+            <ul class="use-cases-list">
+              <li>Parsing multi-gigabyte log files or CSVs</li>
+              <li>Lazy-loading paginated API data</li>
+              <li>Building memory-efficient lexical analyzers</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Card 2: State Management -->
+        <div class="card">
+          <div class="icon-bg indigo">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="icon-svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+              />
+            </svg>
+          </div>
+          <div class="card-content">
+            <h2 class="card-title">State & Events</h2>
+            <p class="text-muted card-description">
+              Create predictable state machines, reactive objects, and
+              memory-safe event buses.
+            </p>
+            <div>
+              <div class="tag indigo">createStateMachine()</div>
+              <div class="tag indigo">createReactiveState()</div>
+              <div class="tag indigo">EventBus</div>
+            </div>
+            <h3 class="use-cases-title">Use Cases:</h3>
+            <ul class="use-cases-list">
+              <li>Building multi-step wizards or forms</li>
+              <li>Managing complex UI component states</li>
+              <li>Decoupling modules with a memory-safe event bus</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Card 3: Async & Concurrency -->
+        <div class="card">
+          <div class="icon-bg amber">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="icon-svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+              />
+            </svg>
+          </div>
+          <div class="card-content">
+            <h2 class="card-title">Async & Concurrency</h2>
+            <p class="text-muted card-description">
+              Process real-time streams, control task execution, and enable
+              decoupled communication.
+            </p>
+            <div>
+              <div class="tag amber">debounceAsync()</div>
+              <div class="tag amber">throttleAsync()</div>
+              <div class="tag amber">pool()</div>
+              <div class="tag amber">queue()</div>
+              <div class="tag amber">createChannel()</div>
+            </div>
+            <h3 class="use-cases-title">Use Cases:</h3>
+            <ul class="use-cases-list">
+              <li>Handling user input with `debounceAsync`</li>
+              <li>Managing API rate limits with `pool` or `queue`</li>
+              <li>Processing real-time data streams (e.g., WebSockets)</li>
+              <li>Decoupling services with CSP channels</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Card 4: Data Structures -->
+        <div class="card">
+          <div class="icon-bg rose">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="icon-svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a2 2 0 01-2-2V4a2 2 0 012-2h8a2 2 0 012 2v4z"
+              />
+            </svg>
+          </div>
+          <div class="card-content">
+            <h2 class="card-title">Data Structures</h2>
+            <p class="text-muted card-description">
+              Build rich, interconnected data structures from linear token
+              streams lazily.
+            </p>
+            <div>
+              <div class="tag rose">buildHierarchy()</div>
+              <div class="tag rose">linkToExternalLayer()</div>
+            </div>
+            <h3 class="use-cases-title">Use Cases:</h3>
+            <ul class="use-cases-list">
+              <li>Building Abstract Syntax Trees (ASTs)</li>
+              <li>Static code analysis tools</li>
+              <li>Creating rich text editors</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Card 5: DOM Observers -->
+        <div class="card">
+          <div class="icon-bg emerald">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="icon-svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+              />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+              />
+            </svg>
+          </div>
+          <div class="card-content">
+            <h2 class="card-title">DOM Observers</h2>
+            <p class="text-muted card-description">
+              Turn DOM events into consumable streams for animations and
+              observing content changes.
+            </p>
+            <div>
+              <div class="tag emerald">animate()</div>
+              <div class="tag emerald">observeMutations()</div>
+            </div>
+            <h3 class="use-cases-title">Use Cases:</h3>
+            <ul class="use-cases-list">
+              <li>Creating smooth, pausable animations</li>
+              <li>Reacting to dynamically added elements</li>
+              <li>Lazy-loading images that enter the viewport</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Card 6: Advanced Services -->
+        <div class="card">
+          <div class="icon-bg violet">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="icon-svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+              />
+            </svg>
+          </div>
+          <div class="card-content">
+            <h2 class="card-title">Hardened Services</h2>
+            <p class="text-muted card-description">
+              High-level, secure solutions for heavy computation and
+              offline-first data.
+            </p>
+            <div>
+              <div class="tag violet">GeneratorWorkerService</div>
+              <div class="tag violet">OfflineDBService</div>
+              <div class="tag violet">Encryption</div>
+              <div class="tag violet">Migrations</div>
+            </div>
+            <h3 class="use-cases-title">Use Cases:</h3>
+            <ul class="use-cases-list">
+              <li>Running sandboxed background tasks</li>
+              <li>Offline-first apps with conflict resolution</li>
+              <li>Securing local data with client-side encryption</li>
+              <li>Evolving database schemas safely over time</li>
+            </ul>
+          </div>
+        </div>
+      </div>
     </div>
 
     <script type="module" src="main.js"></script>
-</body>
-
+    <script>
+      // This script can be extended to dynamically fetch and list more test reports
+      // For example, if you have multiple test report files like test/report1.html, test/report2.html
+      // You would need a server-side endpoint or a build step to generate a list of these files.
+      // For now, we're linking to a presumed main test report.
+      //
+      // Example of how you might dynamically add more links (conceptual):
+      /*
+      document.addEventListener('DOMContentLoaded', () => {
+        const testResultsList = document.getElementById('test-results-list');
+        const testReports = [
+          // { name: 'Specific Test Report 1', url: 'test/report1.html' },
+          // { name: 'Specific Test Report 2', url: 'test/report2.html' }
+        ];
+ 
+        testReports.forEach(report => {
+          const listItem = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = report.url;
+          link.textContent = report.name;
+          listItem.appendChild(link);
+          testResultsList.appendChild(listItem);
+        });
+      });
+      */
+    </script>
+  </body>
 </html>
