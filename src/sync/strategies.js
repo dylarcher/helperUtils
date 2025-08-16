@@ -5,7 +5,7 @@
 /**
  * Base class/interface for synchronization strategies.
  */
-class SyncStrategy {
+export class SyncStrategy {
   constructor() {
     /** @type {any} */
     this.dbService = null;

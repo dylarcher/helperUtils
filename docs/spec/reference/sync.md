@@ -2,7 +2,7 @@
 
 <!-- markdownlint-disable MD033 -->
 
-[<sup>Docs</sup>](../../../.github/README.md) <sup>»</sup> [<sup>Specs</sup>](../../) <sup>›</sup> [<sup>Reference</sup>](../../)<sup>: _Sync_</sup>
+[<sup>Docs</sup>](../../../.github/README.md) <sup>»</sup> [<sup>Specs</sup>](../../index.md) <sup>›</sup> [<sup>Reference</sup>](../../index.md)<sup>: _Sync_</sup>
 
 This module contains utilities for synchronization patterns and coordination mechanisms within the GenX library, providing tools for managing concurrent operations and resolving conflicts.
 

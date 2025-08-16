@@ -1,4 +1,4 @@
-[Home](../../index.html) > Specs
+[Home](../../.github/README.md) > Specs
 
 ---
 

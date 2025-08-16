@@ -2,7 +2,7 @@
 
 <!-- markdownlint-disable MD033 -->
 
-[<sup>Docs</sup>](../../../.github/README.md) <sup>»</sup> [<sup>Specs</sup>](../../) <sup>›</sup> [<sup>Reference</sup>](../../)<sup>: _Core_</sup>
+[<sup>Docs</sup>](../../../.github/README.md) <sup>»</sup> [<sup>Specs</sup>](../../index.md) <sup>›</sup> [<sup>Reference</sup>](../../)<sup>: _Core_</sup>
 
 This module contains the foundational utilities and core functionality that powers the GenX library, including caching, feature detection, iterator tools, and plugin management.
 
