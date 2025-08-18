@@ -73,7 +73,7 @@ jobs:
           export HEAD_SHA
 
       - name: Checkout PR Branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: $HEAD_REF
           token: ${{ env.GIT_TOKEN }}
