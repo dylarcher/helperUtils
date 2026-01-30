@@ -1,139 +1,145 @@
-import { describe, it } from 'node:test';
-import assert from 'node:assert/strict';
+import { describe, expect, test } from "vitest";
+import * as GenX from "./index.js";
 
-// Import from the main index.js file to test it directly
-import * as allExports from './index.js';
+describe("GenX Library Index", () => {
+  test("exports all core modules", () => {
+    expect(GenX.core).toBeDefined();
+    expect(typeof GenX.core).toBe("object");
+    expect(GenX.core).not.toBeNull();
+  });
 
-// Import individual modules for comparison
-import * as browserExports from './browser.js';
-import * as systemExports from './system.js';
+  test("exports all async modules", () => {
+    expect(GenX.async).toBeDefined();
+    expect(typeof GenX.async).toBe("object");
+    expect(GenX.async).not.toBeNull();
+  });
 
-describe('index.js exports', () => {
-	it('should re-export all browser functions', () => {
-		const expectedBrowserExports = [
-			'addClass',
-			'copyToClipboardAsync',
-			'createElement',
-			'debounce',
-			'fetchJSON',
-			'findClosest',
-			'getCookie',
-			'getGlobal',
-			'getLocalStorageJSON',
-			'getOSInfo',
-			'getStyle',
-			'getUniqueElements',
-			'hasClass',
-			'hideElement',
-			'once',
-			'onDelegate',
-			'parseQueryParams',
-			'querySelectorAllWrapper',
-			'querySelectorWrapper',
-			'querySelectorWrapperAll',
-			'removeClass',
-			'removeElement',
-			'setAttribute',
-			'setLocalStorageJSON',
-			'setStyle',
-			'throttle',
-			'toggleClass',
-			'uuid',
-		];
+  test("exports all data modules", () => {
+    expect(GenX.data).toBeDefined();
+    expect(typeof GenX.data).toBe("object");
+    expect(GenX.data).not.toBeNull();
+  });
 
-		expectedBrowserExports.forEach(exportName => {
-			assert.strictEqual(
-				typeof allExports[exportName],
-				'function',
-				`${exportName} should be re-exported from index.js`,
-			);
+  test("exports all DOM modules", () => {
+    expect(GenX.dom).toBeDefined();
+    expect(typeof GenX.dom).toBe("object");
+    expect(GenX.dom).not.toBeNull();
+  });
 
-			// Verify it's the same function as in browser.js
-			// Skip uuid since it's intentionally overridden by system.js
-			if (exportName !== 'uuid') {
-				assert.strictEqual(
-					allExports[exportName],
-					browserExports[exportName],
-					`${exportName} should be the same function from browser.js`,
-				);
-			}
-		});
-	});
+  test("exports all forms modules", () => {
+    expect(GenX.forms).toBeDefined();
+    expect(typeof GenX.forms).toBe("object");
+    expect(GenX.forms).not.toBeNull();
+  });
 
-	it('should re-export all system functions', () => {
-		const expectedSystemExports = [
-			'createDirectory',
-			'decrypt',
-			'encrypt',
-			'env',
-			'execAsync',
-			'fileExists',
-			'generateHash',
-			'getBasename',
-			'getCPUInfo',
-			'getDirname',
-			'getExtension',
-			'getHostname',
-			'getMemoryInfo',
-			'getNetworkInterfaces',
-			'isDirectory',
-			'joinPaths',
-			'listDirectoryContents',
-			'readFileAsync',
-			'removeDirectory',
-			'resolvePath',
-			'writeFileAsync',
-		];
+  test("exports all i18n modules", () => {
+    expect(GenX.i18n).toBeDefined();
+    expect(typeof GenX.i18n).toBe("object");
+    expect(GenX.i18n).not.toBeNull();
+  });
 
-		expectedSystemExports.forEach(exportName => {
-			assert.strictEqual(
-				typeof allExports[exportName],
-				'function',
-				`${exportName} should be re-exported from index.js`,
-			);
+  test("exports all platform modules", () => {
+    expect(GenX.platform).toBeDefined();
+    expect(typeof GenX.platform).toBe("object");
+    expect(GenX.platform).not.toBeNull();
+  });
 
-			// Verify it's the same function as in system.js
-			assert.strictEqual(
-				allExports[exportName],
-				systemExports[exportName],
-				`${exportName} should be the same function from system.js`,
-			);
-		});
-	});
+  test("exports all reactive modules", () => {
+    expect(GenX.reactive).toBeDefined();
+    expect(typeof GenX.reactive).toBe("object");
+    expect(GenX.reactive).not.toBeNull();
+  });
 
-	it('should handle uuid function name collision correctly', () => {
-		// Both browser and system export uuid, verify one is accessible
-		assert.strictEqual(typeof allExports.uuid, 'function');
+  test("exports all resilience modules", () => {
+    expect(GenX.resilience).toBeDefined();
+    expect(typeof GenX.resilience).toBe("object");
+    expect(GenX.resilience).not.toBeNull();
+  });
 
-		// Since system.js is imported after browser.js in index.js,
-		// the system uuid should override the browser uuid
-		assert.strictEqual(
-			allExports.uuid,
-			systemExports.uuid,
-			'uuid should be the system version due to import order',
-		);
-	});
+  test("exports all services modules", () => {
+    expect(GenX.services).toBeDefined();
+    expect(typeof GenX.services).toBe("object");
+    expect(GenX.services).not.toBeNull();
+  });
 
-	it('should export the expected total number of functions', () => {
-		const browserCount = Object.keys(browserExports).length;
-		const systemCount = Object.keys(systemExports).length;
+  test("exports all state modules", () => {
+    expect(GenX.state).toBeDefined();
+    expect(typeof GenX.state).toBe("object");
+    expect(GenX.state).not.toBeNull();
+  });
 
-		// Subtract 1 because uuid is exported by both but only counts once
-		const expectedTotal = browserCount + systemCount - 1;
+  test("exports all sync modules", () => {
+    expect(GenX.sync).toBeDefined();
+    expect(typeof GenX.sync).toBe("object");
+    expect(GenX.sync).not.toBeNull();
+  });
 
-		assert.strictEqual(
-			Object.keys(allExports).length,
-			expectedTotal,
-			`Total exports should be ${expectedTotal} (browser: ${browserCount} + system: ${systemCount} - 1 duplicate uuid)`,
-		);
-	});
+  test("exports all utils modules", () => {
+    expect(GenX.utils).toBeDefined();
+    expect(typeof GenX.utils).toBe("object");
+    expect(GenX.utils).not.toBeNull();
+  });
 
-	it('should maintain function aliases from browser module', () => {
-		// Verify that querySelectorWrapperAll is still an alias for querySelectorAllWrapper
-		assert.strictEqual(
-			allExports.querySelectorWrapperAll,
-			allExports.querySelectorAllWrapper,
-			'querySelectorWrapperAll should be an alias for querySelectorAllWrapper',
-		);
-	});
+  test("library structure is consistent", () => {
+    expect(typeof GenX).toBe("object");
+    expect(GenX).not.toBeNull();
+
+    const expectedModules = [
+      "async",
+      "core",
+      "data",
+      "dom",
+      "forms",
+      "i18n",
+      "platform",
+      "reactive",
+      "resilience",
+      "services",
+      "state",
+      "sync",
+      "utils",
+    ];
+
+    expectedModules.forEach((moduleName) => {
+      expect(GenX[moduleName]).toBeDefined();
+      expect(typeof GenX[moduleName]).toBe("object");
+    });
+  });
+
+  test("no unexpected exports", () => {
+    const exportKeys = Object.keys(GenX);
+    const expectedModules = [
+      "async",
+      "core",
+      "data",
+      "dom",
+      "forms",
+      "i18n",
+      "platform",
+      "reactive",
+      "resilience",
+      "services",
+      "state",
+      "sync",
+      "utils",
+    ];
+
+    expect(exportKeys.sort()).toEqual(expectedModules.sort());
+  });
+
+  test("modules contain expected functionality", () => {
+    expect(GenX.core.LRUCache).toBeDefined();
+    expect(GenX.async.debounceAsync).toBeDefined();
+    expect(GenX.data.tokenize).toBeDefined();
+    expect(GenX.dom.animate).toBeDefined();
+    expect(GenX.forms.FormManager).toBeDefined();
+    expect(GenX.i18n.I18nService).toBeDefined();
+    expect(GenX.platform.createNodeWorker).toBeDefined();
+    expect(GenX.reactive.Observable).toBeDefined();
+    expect(GenX.resilience.CircuitBreaker).toBeDefined();
+    expect(GenX.services.SecureKeyManager).toBeDefined();
+    expect(GenX.state.createReactiveState).toBeDefined();
+    expect(GenX.sync.higherVersionWins).toBeDefined();
+    expect(GenX.utils.validateObject).toBeDefined();
+  });
 });

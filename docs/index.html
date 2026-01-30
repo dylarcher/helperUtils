@@ -1,1804 +1,308 @@
 <!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta
-			name="viewport"
-			content="width=device-width, initial-scale=1.0" />
-		<title>Infographic: The State of JavaScript Utilities</title>
-		<script src="https://cdn.tailwindcss.com"></script>
-		<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-		<link
-			rel="preconnect"
-			href="https://fonts.googleapis.com" />
-		<link
-			rel="preconnect"
-			href="https://fonts.gstatic.com"
-			crossorigin />
-		<link
-			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap"
-			rel="stylesheet" />
-		<script>
-			tailwind.config = {
-				darkMode: 'class',
-			};
-		</script>
-		<style>
-			:root {
-				--text-color: #1f2937;
-				--bg-color: #f9fafb;
-				--card-bg: #ffffff;
-				--border-color: #e5e7eb;
-				--heading-color-1: #00796b;
-				/* Accessible Teal */
-				--heading-color-2: #d32f2f;
-				/* Accessible Coral */
-				--button-color: #f59e0b;
-				/* Accessible Yellow */
-				--button-text-color: #1f2937;
-				--accent-color-blue: #3b82f6;
-				/* Accessible Blue */
-				--syntax-comment: #6b7280;
-				--syntax-keyword: #8b5cf6;
-				--syntax-function: #ec4899;
-				--syntax-string: #22c55e;
-				--syntax-variable: var(--accent-color-blue);
-			}
-
-			html.dark {
-				--text-color: #e5e7eb;
-				--bg-color: #111827;
-				--card-bg: #1f2937;
-				--border-color: #374151;
-				--heading-color-1: #2dd4bf;
-				/* Vibrant Teal for dark */
-				--heading-color-2: #f87171;
-				/* Vibrant Coral for dark */
-				--button-color: #fbbf24;
-				/* Vibrant Yellow for dark */
-				--button-text-color: #1f2937;
-				--accent-color-blue: #60a5fa;
-				/* Accessible Blue for dark */
-				--syntax-comment: #9ca3af;
-				--syntax-keyword: #a78bfa;
-				--syntax-function: #f472b6;
-				--syntax-string: #4ade80;
-			}
-
-			body {
-				font-family: 'Inter', sans-serif;
-				background-color: var(--bg-color);
-				color: var(--text-color);
-				transition:
-					background-color 0.3s ease,
-					color 0.3s ease;
-			}
-
-			.chart-container {
-				position: relative;
-				width: 100%;
-				margin-left: auto;
-				margin-right: auto;
-				height: 320px;
-				max-height: 400px;
-			}
-
-			@media (min-width: 768px) {
-				.chart-container {
-					height: 350px;
-				}
-			}
-
-			.text-shadow {
-				text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
-			}
-
-			.github-icon path {
-				transition: fill 0.3s ease;
-				fill: var(--text-color);
-			}
-
-			.utility-item {
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				padding: 4px 8px;
-				border-radius: 0.5rem;
-				transition: background-color 0.2s ease;
-			}
-
-			.utility-item:hover {
-				background-color: rgba(0, 0, 0, 0.05);
-			}
-
-			html.dark .utility-item:hover {
-				background-color: rgba(255, 255, 255, 0.08);
-			}
-
-			.explain-btn {
-				cursor: pointer;
-				opacity: 0;
-				transition: opacity 0.2s;
-			}
-
-			.utility-item:hover .explain-btn,
-			.utility-item:focus-within .explain-btn {
-				opacity: 0.6;
-			}
-
-			.explain-btn:hover {
-				opacity: 1 !important;
-			}
-
-			.loader {
-				border: 4px solid #f3f3f3;
-				border-top: 4px solid #3498db;
-				border-radius: 50%;
-				width: 40px;
-				height: 40px;
-				animation: spin 1s linear infinite;
-			}
-
-			@keyframes spin {
-				0% {
-					transform: rotate(0deg);
-				}
-
-				100% {
-					transform: rotate(360deg);
-				}
-			}
-
-			.key-shortcut {
-				display: inline-block;
-				border: 1px solid var(--border-color);
-				border-radius: 0.25rem;
-				padding: 0.1rem 0.4rem;
-				font-size: 0.75rem;
-				font-weight: 600;
-				line-height: 1;
-				margin-left: 0.5rem;
-				vertical-align: middle;
-				color: var(--text-color);
-			}
-
-			.anchor-link {
-				opacity: 0;
-				transition: opacity 0.2s ease-in-out;
-				color: var(--border-color);
-			}
-
-			:root {
-				--focus-color: #3498db;
-				/* Default focus color */
-			}
-
-			.heading-group:hover .anchor-link,
-			.anchor-link:focus {
-				opacity: 0.7;
-				outline: 2px solid var(--focus-color);
-				outline-offset: 2px;
-			}
-
-			.anchor-link:hover {
-				opacity: 1;
-				color: var(--text-color);
-			}
-		</style>
-	</head>
-
-	<body class="bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200">
-		<div class="relative">
-			<div
-				id="shortcuts-menu-container"
-				class="absolute top-4 left-4 z-20">
-				<button
-					id="shortcuts-toggle"
-					aria-haspopup="true"
-					aria-expanded="false"
-					class="p-2 rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-white"
-					aria-label="Open Keyboard Shortcuts Menu">
-					<svg
-						class="w-5 h-5"
-						fill="none"
-						stroke="currentColor"
-						viewBox="0 0 24 24">
-						<path
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							stroke-width="2"
-							d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
-					</svg>
-				</button>
-				<div
-					id="shortcuts-dropdown"
-					class="hidden absolute left-0 mt-2 w-72 rounded-md shadow-lg bg-white dark:bg-gray-800 ring-1 ring-black ring-opacity-5 focus:outline-none"
-					role="menu"
-					aria-orientation="vertical"
-					aria-labelledby="shortcuts-toggle">
-					<div
-						class="py-1"
-						role="none">
-						<div
-							class="px-4 py-2 text-xs font-bold uppercase text-gray-500 dark:text-gray-400">
-							Shortcuts
-						</div>
-						<a
-							href="#header"
-							class="shortcut-link group flex items-center justify-between px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
-							role="menuitem"
-							data-key="h"
-							><span class="flex-grow">Go to Header</span
-							><span class="key-shortcut">H</span></a
-						>
-						<a
-							href="#renaissance-section"
-							class="shortcut-link group flex items-center justify-between px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
-							role="menuitem"
-							data-key="r"
-							><span class="flex-grow">JS Renaissance</span
-							><span class="key-shortcut">R</span></a
-						>
-						<a
-							href="#getting-started-section"
-							class="shortcut-link group flex items-center justify-between px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
-							role="menuitem"
-							data-key="g"
-							><span class="flex-grow">Getting Started</span
-							><span class="key-shortcut">G</span></a
-						>
-						<a
-							href="#collections-section"
-							class="shortcut-link group flex items-center justify-between px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
-							role="menuitem"
-							data-key="c"
-							><span class="flex-grow">Collections</span
-							><span class="key-shortcut">C</span></a
-						>
-						<!--a href="#ai-generator"
-                        class="shortcut-link group flex items-center justify-between px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
-                        role="menuitem" data-key="a"><span class="flex-grow">AI Generator</span><span class="key-shortcut">A</span></a-->
-						<a
-							href="#stats-section"
-							class="shortcut-link group flex items-center justify-between px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
-							role="menuitem"
-							data-key="s"
-							><span class="flex-grow">Statistics</span
-							><span class="key-shortcut">S</span></a
-						>
-						<a
-							href="#libraries-section"
-							class="shortcut-link group flex items-center justify-between px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
-							role="menuitem"
-							data-key="l"
-							><span class="flex-grow">Libraries</span
-							><span class="key-shortcut">L</span></a
-						>
-						<a
-							href="#anatomy-section"
-							class="shortcut-link group flex items-center justify-between px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
-							role="menuitem"
-							data-key="t"
-							><span class="flex-grow">Anatomy</span
-							><span class="key-shortcut">T</span></a
-						>
-					</div>
-				</div>
-			</div>
-			<!-- API Key Button -->
-			<div id="api-key-button-container" class="absolute top-4 left-14 z-20">
-				<button
-					id="api-key-modal-toggle"
-					class="relative p-2 rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-white"
-					aria-label="Set API Key">
-					<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M18 8a6 6 0 01-7.743 5.743L10 14l-1 1-1 1H6v2H2v-4l4.257-4.257A6 6 0 1118 8zm-6-4a1 1 0 100 2 1 1 0 000-2zM8 8a1 1 0 100-2 1 1 0 000 2zm2 2a1 1 0 10-2 0 1 1 0 002 0zm2-2a1 1 0 100 2 1 1 0 000-2z" clip-rule="evenodd"></path></svg>
-					<span
-						id="api-key-notice-dot"
-						class="hidden absolute top-0 right-0 block h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white dark:ring-gray-900"
-						aria-hidden="true"></span>
-				</button>
-			</div>
-		</div>
-		<div class="container mx-auto p-4 md:p-8 max-w-7xl">
-			<header
-				id="header"
-				class="text-center pt-12 pb-12 md:pb-16">
-				<div class="absolute top-4 right-4 flex items-center space-x-4">
-					<button
-						id="download-btn"
-						class="p-2 rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 focus:outline-none"
-						aria-label="Download or clone library">
-						<svg
-							class="w-5 h-5"
-							fill="none"
-							stroke="currentColor"
-							viewBox="0 0 24 24"
-							xmlns="http://www.w3.org/2000/svg">
-							<path
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								stroke-width="2"
-								d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-						</svg>
-					</button>
-					<a
-						href="https://github.com/dylarcher/js.helper-utils"
-						target="_blank"
-						rel="noopener noreferrer"
-						aria-label="View source code on GitHub"
-						title="View on GitHub">
-						<svg
-							class="github-icon w-6 h-6"
-							viewBox="0 0 16 16"
-							version="1.1"
-							aria-hidden="true">
-							<path
-								fill-rule="evenodd"
-								d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path>
-						</svg>
-					</a>
-					<button
-						id="theme-toggle"
-						class="p-2 rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 focus:outline-none"
-						aria-label="Toggle theme">
-						<svg
-							id="theme-icon-light"
-							class="w-5 h-5 hidden"
-							fill="currentColor"
-							viewBox="0 0 20 20">
-							<path
-								d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
-						</svg>
-						<svg
-							id="theme-icon-dark"
-							class="w-5 h-5 hidden"
-							fill="currentColor"
-							viewBox="0 0 20 20">
-							<path
-								fill-rule="evenodd"
-								d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 16.464A1 1 0 106.465 15.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm-1.414-2.121a1 1 0 011.414 0l.707.707a1 1 0 11-1.414 1.414l-.707-.707a1 1 0 010-1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"
-								clip-rule="evenodd"></path>
-						</svg>
-					</button>
-				</div>
-				<h1
-					class="text-4xl md:text-6xl font-black text-shadow"
-					style="color: var(--heading-color-1)">
-					The State of JavaScript Utilities
-				</h1>
-				<p
-					class="mt-4 text-lg md:text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
-					A deep dive into the trends, tools, and best practices shaping modern
-					development, with AI-powered insights.
-				</p>
-			</header>
-
-			<main class="space-y-12 md:space-y-20">
-				<section
-					id="renaissance-section"
-					class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10 text-center md:col-span-2">
-					<div class="heading-group group flex items-center justify-center">
-						<h2
-							class="text-3xl font-bold mb-4"
-							style="color: var(--heading-color-2)">
-							The Vanilla JS Renaissance
-							<span
-								class="key-shortcut"
-								aria-hidden="true"
-								>R</span
-							>
-						</h2>
-						<a
-							href="#renaissance-section"
-							class="anchor-link ml-2 mb-4"
-							aria-label="Link to The Vanilla JS Renaissance section">
-							<svg
-								class="w-6 h-6"
-								fill="currentColor"
-								viewBox="0 0 20 20">
-								<path
-									fill-rule="evenodd"
-									d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z"
-									clip-rule="evenodd"></path>
-							</svg>
-						</a>
-					</div>
-					<p class="text-gray-700 dark:text-gray-300 mb-6 max-w-4xl mx-auto">
-						Modern ECMAScript has armed developers with powerful native
-						features, reducing dependency on large utility libraries. This shift
-						prioritizes performance, smaller bundle sizes, and a deeper
-						understanding of the language's core.
-					</p>
-					<div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-						<div class="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-6">
-							<h3 class="text-2xl font-bold text-gray-800 dark:text-white">
-								The Decline of Legacy Wrappers
-							</h3>
-							<p class="text-gray-600 dark:text-gray-400 mt-2 mb-4">
-								The market has seen a significant shift away from
-								all-encompassing libraries like jQuery towards more modular,
-								vanilla-centric approaches.
-							</p>
-							<div class="chart-container mx-auto max-w-lg">
-								<canvas
-									id="vanillaTrendChart"
-									role="img"
-									aria-label="Line chart showing the decline of jQuery dependency from 80% in 2018 to 15% in 2024, while Vanilla JS and modern framework usage rose from 45% to 95% in the same period."></canvas>
-							</div>
-						</div>
-						<div class="flex flex-col items-center justify-center space-y-6">
-							<div
-								class="text-center p-6 rounded-2xl shadow-md w-full"
-								style="background-color: var(--heading-color-1)">
-								<h3 class="text-xl font-semibold text-white">
-									Native Performance Boost
-								</h3>
-								<p class="text-7xl md:text-8xl font-black my-2 text-white">
-									~35%
-								</p>
-								<p class="font-medium text-white">
-									Faster execution on average for common tasks like DOM
-									selection and array manipulation.
-								</p>
-							</div>
-							<div
-								class="text-center p-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-md w-full">
-								<h3 class="text-xl font-semibold text-gray-800 dark:text-white">
-									Key Benefit: Reduced Dependencies
-								</h3>
-								<p
-									class="text-5xl font-bold my-2"
-									style="color: var(--button-color)">
-									↓
-								</p>
-								<p class="text-gray-600 dark:text-gray-400">
-									Fewer dependencies lead to smaller bundles, improved security,
-									and simplified maintenance.
-								</p>
-							</div>
-						</div>
-					</div>
-				</section>
-
-				<section
-					id="getting-started-section"
-					class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10 md:col-span-2">
-					<div class="heading-group group flex items-center justify-center">
-						<h2
-							class="text-3xl font-bold text-center mb-8"
-							style="color: var(--heading-color-2)">
-							Getting Started
-							<span
-								class="key-shortcut"
-								aria-hidden="true"
-								>G</span
-							>
-						</h2>
-						<a
-							href="#getting-started-section"
-							class="anchor-link ml-2 mb-8"
-							aria-label="Link to Getting Started section">
-							<svg
-								class="w-6 h-6"
-								fill="currentColor"
-								viewBox="0 0 20 20">
-								<path
-									fill-rule="evenodd"
-									d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z"
-									clip-rule="evenodd"></path>
-							</svg>
-						</a>
-					</div>
-					<div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
-						<div>
-							<h3 class="text-2xl font-bold mb-4 text-gray-800 dark:text-white">
-								Installation
-							</h3>
-							<p class="text-gray-700 dark:text-gray-300 mb-4">
-								You can clone the repository directly or install the package via
-								NPM for easy integration into your build process.
-							</p>
-							<pre
-								class="bg-gray-100 dark:bg-gray-900 rounded-lg p-4 text-sm overflow-x-auto"><code class="language-bash"><span style="color: var(--syntax-comment);"># Clone the repo</span>
-<span style="color: var(--syntax-keyword);">git</span> clone https://github.com/dylarcher/js.helper-utils.git
-
-<span style="color: var(--syntax-comment);"># Install with NPM</span>
-<span style="color: var(--syntax-keyword);">npm</span> install @dylarcher/js-helper-utils</code></pre>
-						</div>
-						<div>
-							<h3 class="text-2xl font-bold mb-4 text-gray-800 dark:text-white">
-								Usage
-							</h3>
-							<p class="text-gray-700 dark:text-gray-300 mb-4">
-								Import only the functions you need. This allows bundlers to
-								perform tree-shaking and keep your application size minimal.
-							</p>
-							<pre
-								class="bg-gray-100 dark:bg-gray-900 rounded-lg p-4 text-sm overflow-x-auto"><code class="language-js"><span style="color: var(--syntax-keyword);">import</span> { <span style="color: var(--syntax-variable);">debounce</span> } <span style="color: var(--syntax-keyword);">from</span> <span style="color: var(--syntax-string);">'@dylarcher/js-helper-utils/src/common'</span>;
-                        <span style="color: var(--syntax-keyword);">import</span> { <span style="color: var(--syntax-variable);">toggleClass</span> } <span style="color: var(--syntax-keyword);">from</span> <span style="color: var(--syntax-string);">'@dylarcher/js-helper-utils/src/browser'</span>;
-
-<span style="color: var(--syntax-keyword);">const</span> <span style="color: var(--syntax-variable);">button</span> =
-<span style="color: var(--syntax-variable);">document</span>.<span
-    style="color: var(--syntax-function);">querySelector</span>(<span
-    style="color: var(--syntax-string);">'#my-button'</span>);
-<span style="color: var(--syntax-variable);">button</span>.<span
-    style="color: var(--syntax-function);">addEventListener</span>(<span
-    style="color: var(--syntax-string);">'click'</span>, <span style="color: var(--syntax-function);">debounce</span>(()
-=> {
-<span style="color: var(--syntax-function);">toggleClass</span>(<span
-    style="color: var(--syntax-variable);">button</span>, <span style="color: var(--syntax-string);">'active'</span>);
-}, <span style="color: var(--accent-color-blue);">250</span>));</code></pre>
-						</div>
-					</div>
-				</section>
-
-				<section
-					id="collections-section"
-					class="md:col-span-2">
-					<div class="heading-group group flex items-center justify-center">
-						<h2
-							class="text-3xl font-bold text-center mb-8"
-							style="color: var(--heading-color-2)">
-							Curated Utility Collections
-							<span
-								class="key-shortcut"
-								aria-hidden="true"
-								>C</span
-							>
-						</h2>
-						<a
-							href="#collections-section"
-							class="anchor-link ml-2 mb-8"
-							aria-label="Link to Curated Utility Collections section">
-							<svg
-								class="w-6 h-6"
-								fill="currentColor"
-								viewBox="0 0 20 20">
-								<path
-									fill-rule="evenodd"
-									d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z"
-									clip-rule="evenodd"></path>
-							</svg>
-						</a>
-					</div>
-					<p
-						class="text-gray-700 dark:text-gray-300 mb-10 max-w-4xl mx-auto text-center">
-						Below is a sampling of helper functions. Hover over any utility to
-						see its source on GitHub and click the ✨ icon for an AI-generated
-						explanation.
-					</p>
-					<div
-						class="grid grid-cols-1 md:grid-cols-2 gap-8"
-						id="utility-collections">
-						<div
-							class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 md:p-8">
-							<h3 class="text-2xl font-bold mb-6 flex items-center">
-								<span
-									aria-hidden="true"
-									class="text-3xl mr-3"
-									>🌐</span
-								>
-								Browser Utilities
-							</h3>
-							<div
-								id="browser-utils-list"
-								class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 text-sm text-gray-600 dark:text-gray-400"></div>
-						</div>
-						<div
-							class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 md:p-8">
-							<h3 class="text-2xl font-bold mb-6 flex items-center">
-								<span
-									aria-hidden="true"
-									class="text-3xl mr-3"
-									>⚙️</span
-								>
-								System (Node.js) Utilities
-							</h3>
-							<div
-								id="system-utils-list"
-								class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 text-sm text-gray-600 dark:text-gray-400"></div>
-						</div>
-					</div>
-				</section>
-
-				<!--section id="ai-generator" class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10 md:col-span-2">
-                <div class="heading-group group flex items-center justify-center">
-                    <h2 class="text-3xl font-bold text-center mb-4" style="color: var(--heading-color-2);">✨ Utility Generator <span
-                            class="key-shortcut" aria-hidden="true">A</span></h2>
-                    <a href="#ai-generator" class="anchor-link ml-2 mb-4" aria-label="Link to AI Generator section">
-                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd"
-                                d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z"
-                                clip-rule="evenodd"></path>
-                        </svg>
-                    </a>
-                </div>
-                <p class="text-gray-700 dark:text-gray-300 mb-6 max-w-4xl mx-auto text-center">Need a specific helper function? Describe it below, and our AI assistant will generate the code. You can then create a feature request on GitHub to add it to the collection.</p>
-                <div class="max-w-2xl mx-auto">
-                    <label for="generator-prompt" class="sr-only">Utility function description</label>
-                    <textarea id="generator-prompt" aria-label="Utility function description" class="w-full p-3 rounded-lg border bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-2 focus:ring-[#00A6A6] focus:outline-none" rows="3" placeholder="e.g., a function that converts a string to camelCase"></textarea>
-                    <button id="generate-btn" class="mt-4 w-full hover:bg-opacity-90 font-bold py-3 px-4 rounded-lg transition-colors flex items-center justify-center" style="background-color: var(--button-color); color: var(--button-text-color);">
-                        Generate Code
-                    </button>
-                    <div id="generator-result-container" class="mt-6 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg min-h-[100px] text-left">
-                        <div id="generator-loader" class="hidden justify-center items-center py-8">
-                            <div class="loader"></div>
-                        </div>
-                        <pre id="generator-result" class="text-sm whitespace-pre-wrap dark:text-gray-200"></pre>
-                    </div>
-                    <button id="create-issue-btn" class="hidden mt-4 w-full text-white hover:bg-opacity-90 font-bold py-3 px-4 rounded-lg transition-colors flex items-center justify-center" style="background-color: var(--heading-color-1);">
-                        📝 Create Feature Request on GitHub
-                    </button>
-                </div>
-            </section-->
-
-				<section
-					id="stats-section"
-					class="grid grid-cols-1 md:grid-cols-5 gap-8">
-					<div
-						class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 md:p-8 md:col-span-3">
-						<div class="heading-group group flex items-start sm:items-center">
-							<h2
-								class="text-3xl font-bold mb-2"
-								style="color: var(--heading-color-2)">
-								Most In-Demand Utility Categories
-								<span
-									class="key-shortcut"
-									aria-hidden="true"
-									>S</span
-								>
-							</h2>
-							<a
-								href="#stats-section"
-								class="anchor-link ml-2"
-								aria-label="Link to Most In-Demand Utility Categories section">
-								<svg
-									class="w-6 h-6"
-									fill="currentColor"
-									viewBox="0 0 20 20">
-									<path
-										fill-rule="evenodd"
-										d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z"
-										clip-rule="evenodd"></path>
-								</svg>
-							</a>
-						</div>
-						<p class="text-gray-700 dark:text-gray-300 mb-6">
-							Analysis shows a focus on data manipulation and async helpers,
-							fundamental to nearly every application.
-						</p>
-						<div class="chart-container">
-							<canvas
-								id="categoryDemandChart"
-								role="img"
-								aria-label="Bar chart displaying the importance of utility categories. Object and Array manipulation are rated highest, followed by Asynchronous Helpers, DOM, String, and Type Checking utilities."></canvas>
-						</div>
-					</div>
-					<div
-						class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 md:p-8 md:col-span-2">
-						<h2
-							class="text-3xl font-bold mb-2"
-							style="color: var(--heading-color-2)">
-							The "Must-Have" Functions
-						</h2>
-						<p class="text-gray-700 dark:text-gray-300 mb-6">
-							A few key functions consistently emerge as the most reused,
-							forming the core of any utility library.
-						</p>
-						<div class="chart-container">
-							<canvas
-								id="topFunctionsChart"
-								role="img"
-								aria-label="Doughnut chart showing the most reused functions. Debounce/throttle is the largest slice, followed by deepClone, isEmpty, get nested property, and fetchJSON wrapper."></canvas>
-						</div>
-					</div>
-				</section>
-
-				<section
-					id="libraries-section"
-					class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10 md:col-span-2">
-					<div class="heading-group group flex items-center justify-center">
-						<h2
-							class="text-3xl font-bold text-center mb-8"
-							style="color: var(--heading-color-2)">
-							Industry-Leading Libraries
-							<span
-								class="key-shortcut"
-								aria-hidden="true"
-								>L</span
-							>
-						</h2>
-						<a
-							href="#libraries-section"
-							class="anchor-link ml-2 mb-8"
-							aria-label="Link to Industry-Leading Libraries section">
-							<svg
-								class="w-6 h-6"
-								fill="currentColor"
-								viewBox="0 0 20 20">
-								<path
-									fill-rule="evenodd"
-									d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z"
-									clip-rule="evenodd"></path>
-							</svg>
-						</a>
-					</div>
-					<p
-						class="text-gray-700 dark:text-gray-300 mb-10 max-w-4xl mx-auto text-center">
-						While building your own utilities is empowering, these battle-tested
-						libraries offer comprehensive, performant solutions that have shaped
-						modern development.
-					</p>
-					<div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-						<a
-							href="https://lodash.com/"
-							target="_blank"
-							rel="noopener noreferrer"
-							class="block p-6 bg-gray-50 dark:bg-gray-700/50 rounded-lg hover:shadow-md transition-shadow">
-							<h4 class="text-xl font-bold text-gray-800 dark:text-white">
-								Lodash
-							</h4>
-							<p class="text-sm text-gray-600 dark:text-gray-400 mt-2">
-								The modern standard for data manipulation, providing hundreds of
-								helpers for arrays, objects, and strings.
-							</p>
-						</a>
-						<a
-							href="https://underscorejs.org/"
-							target="_blank"
-							rel="noopener noreferrer"
-							class="block p-6 bg-gray-50 dark:bg-gray-700/50 rounded-lg hover:shadow-md transition-shadow">
-							<h4 class="text-xl font-bold text-gray-800 dark:text-white">
-								Underscore.js
-							</h4>
-							<p class="text-sm text-gray-600 dark:text-gray-400 mt-2">
-								The original utility belt, offering functional helpers like
-								`map`, `filter`, and `invoke` with a focus on simplicity.
-							</p>
-						</a>
-						<a
-							href="https://radash-docs.vercel.app/"
-							target="_blank"
-							rel="noopener noreferrer"
-							class="block p-6 bg-gray-50 dark:bg-gray-700/50 rounded-lg hover:shadow-md transition-shadow">
-							<h4 class="text-xl font-bold text-gray-800 dark:text-white">
-								Radash
-							</h4>
-							<p class="text-sm text-gray-600 dark:text-gray-400 mt-2">
-								A modern, TypeScript-first utility library with zero
-								dependencies, emphasizing functional, composable helpers.
-							</p>
-						</a>
-					</div>
-				</section>
-
-				<section
-					id="anatomy-section"
-					class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10 md:col-span-2">
-					<div class="heading-group group flex items-center justify-center">
-						<h2
-							class="text-3xl font-bold text-center mb-8"
-							style="color: var(--heading-color-2)">
-							The Anatomy of a Great Utility
-							<span
-								class="key-shortcut"
-								aria-hidden="true"
-								>T</span
-							>
-						</h2>
-						<a
-							href="#anatomy-section"
-							class="anchor-link ml-2 mb-8"
-							aria-label="Link to The Anatomy of a Great Utility section">
-							<svg
-								class="w-6 h-6"
-								fill="currentColor"
-								viewBox="0 0 20 20">
-								<path
-									fill-rule="evenodd"
-									d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z"
-									clip-rule="evenodd"></path>
-							</svg>
-						</a>
-					</div>
-					<p
-						class="text-gray-700 dark:text-gray-300 mb-10 max-w-4xl mx-auto text-center">
-						Effective utility functions are well-designed, documented, and
-						predictable building blocks that follow a clear path from conception
-						to reliable implementation.
-					</p>
-					<div class="relative max-w-2xl mx-auto mt-12">
-						<div
-							class="absolute left-1/2 -translate-x-1/2 w-0.5 h-full"
-							style="background-color: var(--border-color)"
-							aria-hidden="true"></div>
-
-						<div class="relative mb-12 pt-2">
-							<div
-								class="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full flex items-center justify-center text-3xl font-bold shadow-md"
-								style="
-									background-color: var(--accent-color-blue);
-									color: var(--button-text-color);
-								">
-								1
-							</div>
-							<div
-								class="ml-auto md:ml-0 md:w-1/2 text-center md:text-right md:pr-16">
-								<h4
-									class="font-bold text-xl mt-20 md:mt-0 text-gray-800 dark:text-white">
-									Purity & Immutability
-								</h4>
-								<p class="text-gray-600 dark:text-gray-400 text-sm mt-2">
-									Design functions to be pure, avoiding side effects and
-									returning new data structures.
-								</p>
-							</div>
-						</div>
-
-						<div class="relative mb-12 pt-2">
-							<div
-								class="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full flex items-center justify-center text-3xl font-bold shadow-md"
-								style="
-									background-color: var(--button-color);
-									color: var(--button-text-color);
-								">
-								2
-							</div>
-							<div
-								class="w-full md:w-1/2 md:ml-auto md:pl-16 md:text-left text-center">
-								<h4
-									class="font-bold text-xl mt-20 md:mt-0 text-gray-800 dark:text-white">
-									Clear Documentation
-								</h4>
-								<p class="text-gray-600 dark:text-gray-400 text-sm mt-2">
-									Write comprehensive JSDocs with descriptions, types, and
-									examples.
-								</p>
-							</div>
-						</div>
-
-						<div class="relative mb-12 pt-2">
-							<div
-								class="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full flex items-center justify-center text-3xl font-bold shadow-md"
-								style="background-color: var(--heading-color-2); color: white">
-								3
-							</div>
-							<div
-								class="ml-auto md:ml-0 md:w-1/2 text-center md:text-right md:pr-16">
-								<h4
-									class="font-bold text-xl mt-20 md:mt-0 text-gray-800 dark:text-white">
-									Robust Error Handling
-								</h4>
-								<p class="text-gray-600 dark:text-gray-400 text-sm mt-2">
-									Throw errors for failures and return predictable values for
-									empty states.
-								</p>
-							</div>
-						</div>
-
-						<div class="relative mb-12 pt-2">
-							<div
-								class="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full flex items-center justify-center text-3xl font-bold shadow-md"
-								style="background-color: var(--heading-color-1); color: white">
-								4
-							</div>
-							<div
-								class="w-full md:w-1/2 md:ml-auto md:pl-16 md:text-left text-center">
-								<h4
-									class="font-bold text-xl mt-20 md:mt-0 text-gray-800 dark:text-white">
-									Thorough Testing
-								</h4>
-								<p class="text-gray-600 dark:text-gray-400 text-sm mt-2">
-									Implement unit tests for common use cases and edge cases to
-									ensure reliability.
-								</p>
-								<div class="mt-3">
-									<a
-										href="tests/index.html"
-										target="_blank"
-										rel="noopener noreferrer"
-										class="inline-flex items-center px-3 py-2 text-sm font-medium text-white rounded-md transition-colors duration-200"
-										style="background-color: var(--button-color); color: var(--button-text-color);"
-										onmouseover="this.style.opacity='0.9'"
-										onmouseout="this.style.opacity='1'">
-										<svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-										</svg>
-										View Test Coverage Results
-									</a>
-								</div>
-							</div>
-						</div>
-					</div>
-				</section>
-			</main>
-
-			<footer
-				class="text-center mt-12 md:mt-20 py-8 border-t"
-				style="border-color: var(--border-color)">
-				<p class="text-gray-600 dark:text-gray-400">
-					The shift towards lean, vanilla JS utilities is clear. By focusing on
-					pure, well-documented, and environment-specific helpers, developers
-					can build faster, more maintainable applications.
-				</p>
-				<p class="text-sm text-gray-500 dark:text-gray-500 mt-4">
-					Infographic generated based on the "Crafting High-Impact Vanilla
-					JavaScript Utility Libraries" report.
-				</p>
-			</footer>
-		</div>
-
-		<!-- Explanation Modal -->
-		<div
-			id="explanation-modal"
-			class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center p-4"
-			role="dialog"
-			aria-modal="true"
-			aria-labelledby="modal-title">
-			<div
-				class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-				<div
-					class="p-6 border-b dark:border-gray-700 flex justify-between items-center"
-					style="border-color: var(--border-color)">
-					<h3
-						id="modal-title"
-						class="text-xl font-bold">
-						<span class="sr-only">Explanation</span>
-					</h3>
-					<button
-						id="modal-close-btn"
-						class="text-2xl font-bold leading-none p-1"
-						aria-label="Close modal">
-						&times;
-					</button>
-				</div>
-				<div
-					id="modal-content"
-					class="p-6">
-					<div
-						id="modal-loader"
-						class="flex justify-center items-center py-8">
-						<div class="loader"></div>
-					</div>
-				</div>
-			</div>
-		</div>
-
-		<!-- Download Modal -->
-		<div
-			id="download-modal"
-			class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center p-4"
-			role="dialog"
-			aria-modal="true"
-			aria-labelledby="download-modal-title">
-			<div
-				class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-				<div
-					class="p-6 border-b dark:border-gray-700 flex justify-between items-center"
-					style="border-color: var(--border-color)">
-					<h3
-						id="download-modal-title"
-						class="text-xl font-bold">
-						Download & Clone
-					</h3>
-					<button
-						id="download-modal-close-btn"
-						class="text-2xl font-bold leading-none p-1"
-						aria-label="Close download modal">
-						&times;
-					</button>
-				</div>
-				<div class="p-6 space-y-6">
-					<div>
-						<h4 class="font-semibold mb-2 text-gray-800 dark:text-gray-200">
-							Clone with...
-						</h4>
-						<div class="space-y-2">
-							<div class="relative flex items-center">
-								<label
-									for="clone-https"
-									class="sr-only"
-									>HTTPS Clone URL</label
-								>
-								<input
-									readonly
-									id="clone-https"
-									value="https://github.com/dylarcher/js.helper-utils.git"
-									class="w-full bg-gray-100 dark:bg-gray-700 p-2 rounded-l-md border border-r-0 border-gray-300 dark:border-gray-600 text-sm" />
-								<button
-									class="copy-btn p-2 bg-gray-200 dark:bg-gray-600 rounded-r-md hover:bg-gray-300 dark:hover:bg-gray-500"
-									data-clipboard-target="#clone-https"
-									aria-label="Copy HTTPS clone URL">
-									Copy
-								</button>
-							</div>
-							<div class="relative flex items-center">
-								<label
-									for="clone-ssh"
-									class="sr-only"
-									>SSH Clone URL</label
-								>
-								<input
-									readonly
-									id="clone-ssh"
-									value="git@github.com:dylarcher/js.helper-utils.git"
-									class="w-full bg-gray-100 dark:bg-gray-700 p-2 rounded-l-md border border-r-0 border-gray-300 dark:border-gray-600 text-sm" />
-								<button
-									class="copy-btn p-2 bg-gray-200 dark:bg-gray-600 rounded-r-md hover:bg-gray-300 dark:hover:bg-gray-500"
-									data-clipboard-target="#clone-ssh"
-									aria-label="Copy SSH clone URL">
-									Copy
-								</button>
-							</div>
-							<div class="relative flex items-center">
-								<label
-									for="clone-cli"
-									class="sr-only"
-									>GitHub CLI Clone Command</label
-								>
-								<input
-									readonly
-									id="clone-cli"
-									value="gh repo clone dylarcher/js.helper-utils"
-									class="w-full bg-gray-100 dark:bg-gray-700 p-2 rounded-l-md border border-r-0 border-gray-300 dark:border-gray-600 text-sm" />
-								<button
-									class="copy-btn p-2 bg-gray-200 dark:bg-gray-600 rounded-r-md hover:bg-gray-300 dark:hover:bg-gray-500"
-									data-clipboard-target="#clone-cli"
-									aria-label="Copy GitHub CLI clone command">
-									Copy
-								</button>
-							</div>
-						</div>
-					</div>
-					<div>
-						<h4 class="font-semibold mb-2 text-gray-800 dark:text-gray-200">
-							Open & Download
-						</h4>
-						<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-							<a
-								href="https://github.com/dylarcher/js.helper-utils/releases"
-								target="_blank"
-								rel="noopener noreferrer"
-								class="block text-center p-3 rounded-md font-semibold text-white hover:bg-opacity-90"
-								style="background-color: var(--heading-color-1)"
-								>View Releases</a
-							>
-							<a
-								href="https://github.com/dylarcher/js.helper-utils/archive/refs/heads/main.zip"
-								target="_blank"
-								rel="noopener noreferrer"
-								class="block text-center p-3 rounded-md font-semibold text-white hover:bg-opacity-90"
-								style="background-color: var(--accent-color-blue)"
-								>Download .ZIP</a
-							>
-							<a
-								href="github-windows://openRepo/https://github.com/dylarcher/js.helper-utils"
-								class="block text-center p-3 rounded-md font-semibold bg-gray-800 text-white hover:bg-black dark:bg-gray-200 dark:text-gray-800 dark:hover:bg-white"
-								>Open in Desktop</a
-							>
-							<a
-								href="https://github.dev/dylarcher/js.helper-utils"
-								target="_blank"
-								rel="noopener noreferrer"
-								class="block text-center p-3 rounded-md font-semibold bg-gray-800 text-white hover:bg-black dark:bg-gray-200 dark:text-gray-800 dark:hover:bg-white"
-								>Open in VS Code</a
-							>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-
-		<!-- API Key Modal -->
-		<div
-			id="api-key-modal"
-			class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center p-4"
-			role="dialog"
-			aria-modal="true"
-			aria-labelledby="api-key-modal-title">
-			<div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-md w-full">
-				<div class="p-6 border-b dark:border-gray-700 flex justify-between items-center" style="border-color: var(--border-color);">
-					<h3 id="api-key-modal-title" class="text-xl font-bold">Set Google Gemini API Key</h3>
-					<button id="api-key-modal-close-btn" class="text-2xl font-bold leading-none p-1" aria-label="Close API Key modal">&times;</button>
-				</div>
-				<div class="p-6 space-y-4">
-					<p class="text-sm text-gray-600 dark:text-gray-400">
-						Your API key is stored locally in your browser's <code>localStorage</code> and is only used to communicate with the Gemini API for explanations.
-					</p>
-					<div>
-						<label for="gemini-api-key-input" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">API Key</label>
-						<input type="password" id="gemini-api-key-input" class="block w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="Enter your API key">
-					</div>
-					<button id="save-api-key-btn" class="w-full font-bold py-2 px-4 rounded-lg transition-colors text-white hover:opacity-90" style="background-color: var(--button-color); color: var(--button-text-color);">
-						Save Key
-					</button>
-				</div>
-			</div>
-		</div>
-
-
-		<script>
-			const themeToggle = document.getElementById('theme-toggle');
-			const themeIconLight = document.getElementById('theme-icon-light');
-			const themeIconDark = document.getElementById('theme-icon-dark');
-			const docElement = document.documentElement;
-
-			let lastFocusedElement;
-
-			const applyTheme = theme => {
-				if (theme === 'dark') {
-					docElement.classList.add('dark');
-					themeIconDark.classList.remove('hidden');
-					themeIconLight.classList.add('hidden');
-					themeToggle.setAttribute('aria-label', 'Switch to light mode');
-				} else {
-					docElement.classList.remove('dark');
-					themeIconLight.classList.remove('hidden');
-					themeIconDark.classList.add('hidden');
-					themeToggle.setAttribute('aria-label', 'Switch to dark mode');
-				}
-			};
-
-			themeToggle.addEventListener('click', () => {
-				const currentTheme = docElement.classList.contains('dark')
-					? 'dark'
-					: 'light';
-				const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-				localStorage.setItem('theme', newTheme);
-				applyTheme(newTheme);
-				updateAllChartsTheme(newTheme);
-			});
-
-			const storedTheme = localStorage.getItem('theme');
-			const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
-				.matches
-				? 'dark'
-				: 'light';
-			const initialTheme = storedTheme || systemTheme;
-			applyTheme(initialTheme);
-
-			const lightPalette = {
-				teal: '#00796B',
-				blue: '#3B82F6',
-				yellow: '#FBC02D',
-				coral: '#D32F2F',
-				lightYellow: '#FFEE58',
-			};
-			const darkPalette = {
-				teal: '#2DD4BF',
-				blue: '#60A5FA',
-				yellow: '#FBBF24',
-				coral: '#F87171',
-				lightYellow: '#FEF08A',
-			};
-
-			const getChartOptions = theme => {
-				const isDark = theme === 'dark';
-				const gridColor = isDark
-					? 'rgba(255, 255, 255, 0.1)'
-					: 'rgba(0, 0, 0, 0.1)';
-				const textColor = isDark ? '#E5E7EB' : '#374151';
-
-				return {
-					font: { family: 'Inter', size: 12, color: textColor },
-					grid: { color: gridColor, borderColor: gridColor, drawBorder: false },
-					ticks: { color: textColor },
-					title: { color: textColor },
-					legend: {
-						labels: { color: textColor, font: { family: 'Inter', size: 12 } },
-					},
-				};
-			};
-
-			const sharedTooltipConfig = theme => ({
-				backgroundColor:
-					theme === 'dark' ? 'rgba(255, 255, 255, 0.9)' : 'rgba(0, 0, 0, 0.8)',
-				titleColor: theme === 'dark' ? '#111827' : '#FFFFFF',
-				bodyColor: theme === 'dark' ? '#111827' : '#FFFFFF',
-				titleFont: { weight: 'bold', size: 14, family: 'Inter' },
-				bodyFont: { size: 12, family: 'Inter' },
-				padding: 10,
-				cornerRadius: 4,
-				displayColors: false,
-				callbacks: {
-					title: function (tooltipItems) {
-						const item = tooltipItems[0];
-						let label = item.chart.data.labels[item.dataIndex];
-						if (Array.isArray(label)) return label.join(' ');
-						return label;
-					},
-				},
-			});
-
-			const wrapLabel = (label, maxLength = 16) => {
-				if (label.length <= maxLength) return label;
-				const words = label.split(' ');
-				const lines = [];
-				let currentLine = '';
-				for (const word of words) {
-					if ((currentLine + ' ' + word).trim().length > maxLength) {
-						lines.push(currentLine.trim());
-						currentLine = word;
-					} else {
-						currentLine = (currentLine + ' ' + word).trim();
-					}
-				}
-				if (currentLine) lines.push(currentLine.trim());
-				return lines;
-			};
-
-			let charts = [];
-
-			function createCharts(theme) {
-				const chartOptions = getChartOptions(theme);
-				const palette = theme === 'dark' ? darkPalette : lightPalette;
-
-				const vanillaTrendChart = new Chart(
-					document.getElementById('vanillaTrendChart'),
-					{
-						type: 'line',
-						data: {
-							labels: ['2018', '2020', '2022', '2024'],
-							datasets: [
-								{
-									label: 'Vanilla JS / Modern Frameworks',
-									data: [45, 65, 85, 95],
-									borderColor: palette.teal,
-									backgroundColor: 'rgba(0, 166, 166, 0.1)',
-									fill: true,
-									tension: 0.4,
-									borderWidth: 3,
-								},
-								{
-									label: 'jQuery Dependency',
-									data: [80, 50, 25, 15],
-									borderColor: palette.coral,
-									backgroundColor: 'rgba(242, 95, 92, 0.1)',
-									fill: true,
-									tension: 0.4,
-									borderWidth: 3,
-								},
-							],
-						},
-						options: {
-							responsive: true,
-							maintainAspectRatio: false,
-							plugins: {
-								legend: { display: false },
-								tooltip: sharedTooltipConfig(theme),
-							},
-							scales: {
-								y: {
-									grid: { display: false },
-									border: { display: false },
-									ticks: chartOptions.ticks,
-									title: {
-										...chartOptions.title,
-										display: true,
-										text: 'Usage Share (%)',
-									},
-								},
-								x: {
-									grid: { display: false },
-									border: { display: false },
-									ticks: chartOptions.ticks,
-								},
-							},
-						},
-					},
-				);
-
-				const categoryLabels = [
-					'Object Manipulation',
-					'Array Manipulation',
-					'Asynchronous Helpers',
-					'DOM Utilities',
-					'String Utilities',
-					'Type Checking',
-					'FS & Path (Node.js)',
-				];
-				const categoryDemandChart = new Chart(
-					document.getElementById('categoryDemandChart'),
-					{
-						type: 'bar',
-						data: {
-							labels: categoryLabels.map(l => wrapLabel(l)),
-							datasets: [
-								{
-									label: 'Developer Importance Rating',
-									data: [90, 88, 85, 75, 70, 68, 65],
-									backgroundColor: [
-										palette.teal,
-										palette.blue,
-										palette.yellow,
-										palette.coral,
-										palette.lightYellow,
-										'#a0aec0',
-										'#718096',
-									],
-									borderRadius: 4,
-								},
-							],
-						},
-						options: {
-							indexAxis: 'y',
-							responsive: true,
-							maintainAspectRatio: false,
-							plugins: {
-								legend: { display: false },
-								tooltip: sharedTooltipConfig(theme),
-							},
-							scales: {
-								x: {
-									grid: { display: false },
-									border: { display: false },
-									ticks: chartOptions.ticks,
-								},
-								y: {
-									grid: { drawOnChartArea: false },
-									border: { display: false },
-									ticks: chartOptions.ticks,
-								},
-							},
-						},
-					},
-				);
-
-				const topFunctionsChart = new Chart(
-					document.getElementById('topFunctionsChart'),
-					{
-						type: 'doughnut',
-						data: {
-							labels: [
-								'debounce/throttle',
-								'deepClone',
-								'isEmpty',
-								'get (nested prop)',
-								'fetchJSON wrapper',
-							],
-							datasets: [
-								{
-									data: [30, 25, 20, 15, 10],
-									backgroundColor: [
-										palette.coral,
-										palette.yellow,
-										palette.teal,
-										palette.blue,
-										palette.lightYellow,
-									],
-									borderColor: theme === 'dark' ? '#1F2937' : '#F8F9FA',
-									borderWidth: 4,
-									hoverOffset: 8,
-								},
-							],
-						},
-						options: {
-							responsive: true,
-							maintainAspectRatio: false,
-							cutout: '60%',
-							plugins: {
-								legend: {
-									...chartOptions.legend,
-									position: 'bottom',
-									labels: { ...chartOptions.legend.labels, padding: 15 },
-								},
-								tooltip: sharedTooltipConfig(theme),
-							},
-						},
-					},
-				);
-
-				charts.push(vanillaTrendChart, categoryDemandChart, topFunctionsChart);
-			}
-
-			function updateAllChartsTheme(theme) {
-				const chartOptions = getChartOptions(theme);
-				const palette = theme === 'dark' ? darkPalette : lightPalette;
-				charts.forEach(chart => {
-					chart.options.plugins.tooltip = sharedTooltipConfig(theme);
-					chart.data.datasets.forEach(dataset => {
-						if (
-							dataset.borderColor &&
-							dataset.label &&
-							(dataset.label.includes('Vanilla') ||
-								dataset.label.includes('jQuery'))
-						) {
-							dataset.borderColor = dataset.label.includes('Vanilla')
-								? palette.teal
-								: palette.coral;
-						}
-						if (chart.config.type === 'bar')
-							dataset.backgroundColor = [
-								palette.teal,
-								palette.blue,
-								palette.yellow,
-								palette.coral,
-								palette.lightYellow,
-								'#a0aec0',
-								'#718096',
-							];
-						if (chart.config.type === 'doughnut')
-							dataset.backgroundColor = [
-								palette.coral,
-								palette.yellow,
-								palette.teal,
-								palette.blue,
-								palette.lightYellow,
-							];
-					});
-
-					if (chart.options.scales.x) {
-						chart.options.scales.x.grid.display = false;
-						chart.options.scales.x.border.display = false;
-						chart.options.scales.x.ticks.color = chartOptions.ticks.color;
-						if (chart.options.scales.x.title)
-							chart.options.scales.x.title.color = chartOptions.title.color;
-					}
-					if (chart.options.scales.y) {
-						chart.options.scales.y.grid.display = false;
-						chart.options.scales.y.border.display = false;
-						chart.options.scales.y.ticks.color = chartOptions.ticks.color;
-						if (chart.options.scales.y.title)
-							chart.options.scales.y.title.color = chartOptions.title.color;
-					}
-					if (chart.config.type === 'doughnut') {
-						chart.data.datasets[0].borderColor =
-							theme === 'dark' ? '#1F2937' : '#F8F9FA';
-					}
-					if (chart.options.plugins.legend)
-						chart.options.plugins.legend.labels.color =
-							chartOptions.legend.labels.color;
-					chart.update();
-				});
-			}
-
-			createCharts(initialTheme);
-
-			// Modals & Dynamic Content
-			const explanationModal = document.getElementById('explanation-modal');
-			const modalTitle = document.getElementById('modal-title');
-			const modalContent = document.getElementById('modal-content');
-			const modalLoader = document.getElementById('modal-loader');
-			const modalCloseBtn = document.getElementById('modal-close-btn');
-			const utilityCollections = document.getElementById('utility-collections');
-
-			const downloadBtn = document.getElementById('download-btn');
-			const downloadModal = document.getElementById('download-modal');
-			const downloadModalCloseBtn = document.getElementById(
-				'download-modal-close-btn',
-			);
-
-			const generatorPrompt = document.getElementById('generator-prompt');
-			const generateBtn = document.getElementById('generate-btn');
-			const generatorResult = document.getElementById('generator-result');
-			const generatorLoader = document.getElementById('generator-loader');
-			// const createIssueBtn = document.getElementById('create-issue-btn');
-
-			const browserUtilsList = document.getElementById('browser-utils-list');
-			const systemUtilsList = document.getElementById('system-utils-list');
-
-			// API Key Modal Elements
-			const apiKeyModalToggle = document.getElementById('api-key-modal-toggle');
-			const apiKeyNoticeDot = document.getElementById('api-key-notice-dot');
-			const apiKeyModal = document.getElementById('api-key-modal');
-			const apiKeyModalCloseBtn = document.getElementById('api-key-modal-close-btn');
-			const geminiApiKeyInput = document.getElementById('gemini-api-key-input');
-			const saveApiKeyBtn = document.getElementById('save-api-key-btn');
-			const GEMINI_API_KEY_STORAGE_KEY = 'geminiApiKey';
-			const browserUtils = [
-				'addClass.js',
-				'copyToClipboardAsync.js',
-				'createElement.js',
-				'debounce.js',
-				'fetchJSON.js',
-				'getCookie.js',
-				'getLocalStorageJSON.js',
-				'hasClass.js',
-				'once.js',
-				'onDelegate.js',
-				'parseQueryParams.js',
-				'removeClass.js',
-				'throttle.js',
-				'toggleClass.js',
-				'uuid.js',
-			];
-			const systemUtils = [
-				'createDirectory.js',
-				'decrypt.js',
-				'encrypt.js',
-				'env.js',
-				'execAsync.js',
-				'fileExists.js',
-				'generateHash.js',
-				'isDirectory.js',
-				'joinPaths.js',
-				'readFileAsync.js',
-				'resolvePath.js',
-				'writeFileAsync.js',
-			];
-
-			const createUtilityLink = (fileName, type) => {
-				const name = fileName.replace('.js', '');
-				const repoPath = type === 'browser' ? 'browser' : 'system';
-				const url = `https://github.com/dylarcher/js.helper-utils/blob/main/src/${repoPath}/${fileName}`;
-				const dataName = type === 'system' ? `${name} (Node.js)` : name;
-
-				return `
-                <div class="utility-item">
-                    <a href="${url}" target="_blank" rel="noopener noreferrer" class="hover:underline focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-white rounded">${name}</a>
-                    <button class="explain-btn" data-utility-name="${dataName}" aria-label="Explain ${name}">✨</button>
-                </div>
-            `;
-			};
-
-			browserUtilsList.innerHTML = browserUtils
-				.map(u => createUtilityLink(u, 'browser'))
-				.join('');
-			systemUtilsList.innerHTML = systemUtils
-				.map(u => createUtilityLink(u, 'system'))
-				.join('');
-
-			// API Key Management
-			const getGeminiApiKey = () => {
-				return localStorage.getItem(GEMINI_API_KEY_STORAGE_KEY);
-			};
-
-			const updateApiKeyNoticeDot = () => {
-				const key = getGeminiApiKey();
-				if (key && key.trim() !== '') {
-					apiKeyNoticeDot.classList.add('hidden');
-				} else {
-					apiKeyNoticeDot.classList.remove('hidden');
-				}
-			};
-
-			const callGeminiAPI = async prompt => {
-				const apiKey = getGeminiApiKey();
-
-				if (!apiKey || apiKey.trim() === '') {
-					console.warn('Gemini API key is not set or is empty. Please set it via the UI.');
-					return `<div class="text-center">
-								<p class="font-semibold text-lg mb-2">API Key Not Set</p>
-								<p class="mb-1">To use this feature, please set your Google Gemini API Key.</p>
-								<p class="mb-3">Click the <svg class="inline w-5 h-5 align-text-bottom" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M18 8a6 6 0 01-7.743 5.743L10 14l-1 1-1 1H6v2H2v-4l4.257-4.257A6 6 0 1118 8zm-6-4a1 1 0 100 2 1 1 0 000-2zM8 8a1 1 0 100-2 1 1 0 000 2zm2 2a1 1 0 10-2 0 1 1 0 002 0zm2-2a1 1 0 100 2 1 1 0 000-2z" clip-rule="evenodd"></path></svg> icon (top-left) to enter your key.</p>
-								<p><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-sm underline" style="color: var(--accent-color-blue);">Get a Gemini API Key from Google AI Studio</a></p>
-							</div>`;
-				}
-
-				const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
-				const payload = {
-					contents: [{ role: 'user', parts: [{ text: prompt }] }],
-				};
-
-				try {
-					const response = await fetch(apiUrl, {
-						method: 'POST',
-						headers: { 'Content-Type': 'application/json' },
-						body: JSON.stringify(payload),
-					});
-					if (!response.ok)
-						throw new Error(`API error: ${response.statusText}`);
-					const result = await response.json();
-					if (result.candidates?.[0]?.content?.parts?.[0]?.text) {
-						return result.candidates[0].content.parts[0].text;
-					} else {
-						return "Sorry, I couldn't generate a response. The model's output was empty.";
-					}
-				} catch (error) {
-					console.error('Gemini API call failed:', error);
-					return `An error occurred while contacting the AI model: ${error.message}. Please check the console for details.`;
-				}
-			};
-
-			const setupModal = (modal, openBtn, closeBtn) => {
-				const open = () => {
-					lastFocusedElement = document.activeElement;
-					modal.classList.replace('hidden', 'flex');
-					// Focus the first focusable element in the modal or the close button
-					const firstFocusable = modal.querySelector('input, button, [href]');
-					if (firstFocusable) firstFocusable.focus();
-					else closeBtn.focus();
-				};
-				const close = () => {
-					modal.classList.replace('flex', 'hidden');
-					if (lastFocusedElement) lastFocusedElement.focus();
-				};
-				if (openBtn) openBtn.addEventListener('click', open);
-				closeBtn.addEventListener('click', close);
-				modal.addEventListener('click', e => e.target === modal && close());
-				modal.addEventListener('keydown', e => {
-					if (e.key === 'Escape') close();
-					if (e.key === 'Tab') {
-						const focusable = modal.querySelectorAll(
-							'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-						);
-						const first = focusable[0];
-						const last = focusable[focusable.length - 1];
-						if (e.shiftKey) {
-							if (document.activeElement === first) {
-								last.focus();
-								e.preventDefault();
-							}
-						} else {
-							if (document.activeElement === last) {
-								first.focus();
-								e.preventDefault();
-							}
-						}
-					}
-				});
-				return { open, close };
-			};
-
-			const { open: openExplanationModal } = setupModal(
-				explanationModal,
-				utilityCollections,
-				modalCloseBtn,
-			);
-			setupModal(downloadModal, downloadBtn, downloadModalCloseBtn);
-
-			// API Key Modal specific setup
-			const apiKeyModalSystem = setupModal(apiKeyModal, null, apiKeyModalCloseBtn); // openBtn handled manually
-
-			apiKeyModalToggle.addEventListener('click', () => {
-				const existingKey = getGeminiApiKey();
-				geminiApiKeyInput.value = existingKey || '';
-				apiKeyModalSystem.open();
-			});
-
-			saveApiKeyBtn.addEventListener('click', () => {
-				const key = geminiApiKeyInput.value.trim();
-				if (key) localStorage.setItem(GEMINI_API_KEY_STORAGE_KEY, key);
-				else localStorage.removeItem(GEMINI_API_KEY_STORAGE_KEY);
-				updateApiKeyNoticeDot();
-				apiKeyModalSystem.close();
-			});
-
-			utilityCollections.addEventListener('click', async e => {
-				const explainBtn = e.target.closest('.explain-btn');
-				if (explainBtn) {
-					const utilityName = explainBtn.dataset.utilityName;
-					modalTitle.textContent = utilityName;
-					modalContent.innerHTML = '';
-					modalContent.appendChild(modalLoader);
-					modalLoader.style.display = 'flex';
-					openExplanationModal();
-
-					const prompt = `As an expert developer providing documentation, explain the JavaScript utility function named '${utilityName}'.
-                1. Start with a clear, concise one-paragraph summary of what it does.
-                2. Provide a complete, modern vanilla JavaScript code example for the function itself. Include JSDoc comments.
-                3. Provide a simple, clear example of how to use the function.
-                Format the entire response in clean, semantic HTML using only p, h4, and pre > code tags. Do not include html, head, or body tags. The code blocks should be nicely formatted.`;
-
-					const explanation = await callGeminiAPI(prompt);
-					modalLoader.style.display = 'none';
-					modalContent.innerHTML = explanation;
-				}
-			});
-
-			// generateBtn.addEventListener('click', async () => {
-			//     createIssueBtn.classList.add('hidden');
-			//     const description = generatorPrompt.value.trim();
-			//     if (!description) {
-			//         generatorResult.textContent = 'Please enter a description for the utility you want to generate.';
-			//         return;
-			//     }
-
-			//     generatorResult.textContent = '';
-			//     generatorLoader.style.display = 'flex';
-			//     generateBtn.disabled = true;
-			//     generateBtn.classList.add('opacity-50');
-
-			//     const prompt = `Generate a complete, single, pure vanilla JavaScript utility function based on this description: "${description}".
-			//     - The function must have no external dependencies.
-			//     - It must include detailed JSDoc comments explaining its purpose, parameters (with types), and return value (with type).
-			//     - The function name should be descriptive and in camelCase.
-			//     - Provide only the JavaScript code for the function, wrapped in markdown format (```javascript). Do not add any extra explanations outside of the code block.`;
-
-			//     let generatedCode = await callGeminiAPI(prompt);
-			//     generatedCode = generatedCode.replace(/```javascript/g, '').replace(/```/g, '').trim();
-
-			//     generatorLoader.style.display = 'none';
-			//     generatorResult.textContent = generatedCode;
-			//     generateBtn.disabled = false;
-			//     generateBtn.classList.remove('opacity-50');
-
-			//     if (generatedCode && !generatedCode.startsWith('An error occurred')) {
-			//          createIssueBtn.dataset.prompt = description;
-			//          createIssueBtn.dataset.code = generatedCode;
-			//          createIssueBtn.classList.remove('hidden');
-			//     }
-			// });
-
-			// createIssueBtn.addEventListener('click', () => {
-			//     const userPrompt = createIssueBtn.dataset.prompt;
-			//     const generatedCode = createIssueBtn.dataset.code;
-			//     if (!userPrompt || !generatedCode) return;
-			//     const title = encodeURIComponent(`[FEAT] New Utility from AI Generator`);
-			//     const descriptionParam = encodeURIComponent(`A user requested a new utility function with the following prompt:\n\n> ${userPrompt}`);
-			//     const solutionParam = encodeURIComponent(`The AI assistant generated the following code as a proposed solution:\n\n```javascript\n${generatedCode}\n````);
-			//     const issueUrl = `https://github.com/dylarcher/js.helper-utils/issues/new?template=feature_request.yml&title=${title}&description=${descriptionParam}&solution=${solutionParam}`;
-			//     window.open(issueUrl, '_blank');
-			// });
-
-			document.querySelectorAll('.copy-btn').forEach(button => {
-				button.addEventListener('click', () => {
-					const target = document.querySelector(button.dataset.clipboardTarget);
-					const originalText = button.textContent;
-
-					if (navigator.clipboard && window.isSecureContext) {
-						navigator.clipboard.writeText(target.value).then(() => {
-							button.textContent = 'Copied!';
-							setTimeout(() => (button.textContent = originalText), 2000);
-						});
-					} else {
-						// Fallback for insecure contexts
-						target.select();
-						document.execCommand('copy');
-						button.textContent = 'Copied!';
-						setTimeout(() => (button.textContent = originalText), 2000);
-					}
-				});
-			});
-
-			// Shortcuts Menu
-			const shortcutsToggle = document.getElementById('shortcuts-toggle');
-			const shortcutsDropdown = document.getElementById('shortcuts-dropdown');
-
-			shortcutsToggle.addEventListener('click', () => {
-				const isExpanded =
-					shortcutsToggle.getAttribute('aria-expanded') === 'true';
-				shortcutsToggle.setAttribute('aria-expanded', !isExpanded);
-				shortcutsDropdown.classList.toggle('hidden');
-			});
-
-			document.addEventListener('click', e => {
-				if (
-					!shortcutsToggle.contains(e.target) &&
-					!shortcutsDropdown.contains(e.target)
-				) {
-					shortcutsToggle.setAttribute('aria-expanded', 'false');
-					shortcutsDropdown.classList.add('hidden');
-				}
-			});
-
-			// Keyboard Shortcuts Listener
-			document.addEventListener('keydown', e => {
-				const activeEl = document.activeElement;
-				const isInputFocused = ['INPUT', 'TEXTAREA'].includes(activeEl.tagName);
-				if (isInputFocused) return;
-
-				const shortcuts = {
-					h: '#header',
-					r: '#renaissance-section',
-					g: '#getting-started-section',
-					c: '#collections-section',
-					a: '#ai-generator',
-					s: '#stats-section',
-					l: '#libraries-section',
-					t: '#anatomy-section',
-				};
-
-				const key = e.key.toLowerCase();
-				if (shortcuts[key]) {
-					e.preventDefault();
-					const targetElement = document.querySelector(shortcuts[key]);
-					if (targetElement) {
-						targetElement.scrollIntoView({
-							behavior: 'smooth',
-							block: 'start',
-						});
-						const heading = targetElement.querySelector('h2');
-						if (heading) {
-							heading.setAttribute('tabindex', -1);
-							heading.focus({ preventScroll: true });
-						}
-					}
-				}
-			});
-
-			// Initial UI updates
-			updateApiKeyNoticeDot();
-		</script>
-	</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GenX Library - Infographic</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body class="overview">
+    <div class="container">
+      <!-- Header -->
+      <header>
+        <div class="theme-toggle-container">
+          <input type="checkbox" id="theme-toggle" class="toggle-checkbox" />
+          <label for="theme-toggle" class="toggle-container">
+            <div>☀️ light</div>
+            <div>🌙 dark</div>
+          </label>
+        </div>
+
+        <div class="header-gradient-border">
+          <div class="header-title-bg">
+            <h1 class="header-title">GenX Library</h1>
+          </div>
+        </div>
+        <p class="text-muted header-sub-text">
+          A modern, secure, and performant JavaScript utility library for
+          advanced data processing and state management using Generators.
+        </p>
+        <p class="header-links-p">
+          <a href="demo/" class="example-link">View Live Examples</a
+          >&nbsp;&middot;
+          <a href="api/" class="example-link"> API </a>
+        </p>
+      </header>
+
+      <!--div class="card">
+                          <div class="card-content">
+                            <h2 class="card-title">Project Information</h2>
+                            <p><strong>Project:</strong> GenX Library</p>
+                            <p><strong>Version:</strong> 1.0.0</p>
+                            <p class="text-muted card-description">A comprehensive, hardened, and optimized JavaScript utility library utilizing
+                              modern generator patterns, enhanced with reactive extensions, resilience patterns, and advanced data
+                              synchronization.</p>
+                            <p><strong>Author:</strong> Dylan Archer</p>
+                            <p><a href="https://github.com/dylarcher/genx/issues" target="_blank">Report an Issue</a></p>
+                          </div>
+                        </div-->
+      <!--div class="card card-subtle">
+                            <div class="card-content">
+                              <h2 class="card-title">Test Results</h2>
+                              <ul id="test-results-list" class="use-cases-list">
+                                <li><a href="test/index.html">Latest Test Report</a></li>
+                              </ul>
+                            </div>
+                          </div-->
+
+      <div class="grid">
+        <!-- Card 1: Iterator Tools -->
+        <div class="card">
+          <div class="icon-bg sky">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="icon-svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2 1M4 7l2-1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"
+              />
+            </svg>
+          </div>
+          <div class="card-content">
+            <h2 class="card-title">Lazy Iterator Tools</h2>
+            <p class="text-muted card-description">
+              Process large or infinite datasets with minimal memory usage
+              through lazy evaluation pipelines.
+            </p>
+            <div>
+              <div class="tag sky">filter()</div>
+              <div class="tag sky">map()</div>
+              <div class="tag sky">take()</div>
+              <div class="tag sky">idGenerator()</div>
+              <div class="tag sky">tokenize()</div>
+            </div>
+            <h3 class="use-cases-title">Use Cases:</h3>
+            <ul class="use-cases-list">
+              <li>Parsing multi-gigabyte log files or CSVs</li>
+              <li>Lazy-loading paginated API data</li>
+              <li>Building memory-efficient lexical analyzers</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Card 2: State Management -->
+        <div class="card">
+          <div class="icon-bg indigo">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="icon-svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+              />
+            </svg>
+          </div>
+          <div class="card-content">
+            <h2 class="card-title">State & Events</h2>
+            <p class="text-muted card-description">
+              Create predictable state machines, reactive objects, and
+              memory-safe event buses.
+            </p>
+            <div>
+              <div class="tag indigo">createStateMachine()</div>
+              <div class="tag indigo">createReactiveState()</div>
+              <div class="tag indigo">EventBus</div>
+            </div>
+            <h3 class="use-cases-title">Use Cases:</h3>
+            <ul class="use-cases-list">
+              <li>Building multi-step wizards or forms</li>
+              <li>Managing complex UI component states</li>
+              <li>Decoupling modules with a memory-safe event bus</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Card 3: Async & Concurrency -->
+        <div class="card">
+          <div class="icon-bg amber">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="icon-svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+              />
+            </svg>
+          </div>
+          <div class="card-content">
+            <h2 class="card-title">Async & Concurrency</h2>
+            <p class="text-muted card-description">
+              Process real-time streams, control task execution, and enable
+              decoupled communication.
+            </p>
+            <div>
+              <div class="tag amber">debounceAsync()</div>
+              <div class="tag amber">throttleAsync()</div>
+              <div class="tag amber">pool()</div>
+              <div class="tag amber">queue()</div>
+              <div class="tag amber">createChannel()</div>
+            </div>
+            <h3 class="use-cases-title">Use Cases:</h3>
+            <ul class="use-cases-list">
+              <li>Handling user input with `debounceAsync`</li>
+              <li>Managing API rate limits with `pool` or `queue`</li>
+              <li>Processing real-time data streams (e.g., WebSockets)</li>
+              <li>Decoupling services with CSP channels</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Card 4: Data Structures -->
+        <div class="card">
+          <div class="icon-bg rose">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="icon-svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a2 2 0 01-2-2V4a2 2 0 012-2h8a2 2 0 012 2v4z"
+              />
+            </svg>
+          </div>
+          <div class="card-content">
+            <h2 class="card-title">Data Structures</h2>
+            <p class="text-muted card-description">
+              Build rich, interconnected data structures from linear token
+              streams lazily.
+            </p>
+            <div>
+              <div class="tag rose">buildHierarchy()</div>
+              <div class="tag rose">linkToExternalLayer()</div>
+            </div>
+            <h3 class="use-cases-title">Use Cases:</h3>
+            <ul class="use-cases-list">
+              <li>Building Abstract Syntax Trees (ASTs)</li>
+              <li>Static code analysis tools</li>
+              <li>Creating rich text editors</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Card 5: DOM Observers -->
+        <div class="card">
+          <div class="icon-bg emerald">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="icon-svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+              />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+              />
+            </svg>
+          </div>
+          <div class="card-content">
+            <h2 class="card-title">DOM Observers</h2>
+            <p class="text-muted card-description">
+              Turn DOM events into consumable streams for animations and
+              observing content changes.
+            </p>
+            <div>
+              <div class="tag emerald">animate()</div>
+              <div class="tag emerald">observeMutations()</div>
+            </div>
+            <h3 class="use-cases-title">Use Cases:</h3>
+            <ul class="use-cases-list">
+              <li>Creating smooth, pausable animations</li>
+              <li>Reacting to dynamically added elements</li>
+              <li>Lazy-loading images that enter the viewport</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Card 6: Advanced Services -->
+        <div class="card">
+          <div class="icon-bg violet">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="icon-svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+              />
+            </svg>
+          </div>
+          <div class="card-content">
+            <h2 class="card-title">Hardened Services</h2>
+            <p class="text-muted card-description">
+              High-level, secure solutions for heavy computation and
+              offline-first data.
+            </p>
+            <div>
+              <div class="tag violet">GeneratorWorkerService</div>
+              <div class="tag violet">OfflineDBService</div>
+              <div class="tag violet">Encryption</div>
+              <div class="tag violet">Migrations</div>
+            </div>
+            <h3 class="use-cases-title">Use Cases:</h3>
+            <ul class="use-cases-list">
+              <li>Running sandboxed background tasks</li>
+              <li>Offline-first apps with conflict resolution</li>
+              <li>Securing local data with client-side encryption</li>
+              <li>Evolving database schemas safely over time</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="main.js"></script>
+  </body>
 </html>

@@ -1,0 +1,22 @@
+{
+  "name": "genx",
+  "version": "1.0.0",
+  "description": "A comprehensive, hardened, and optimized JavaScript utility library utilizing modern generator patterns, enhanced with reactive extensions, resilience patterns, and advanced data synchronization.",
+  "generated": "2025-08-13T10:11:28.029Z",
+  "packages": [
+    {
+      "filename": "GenX-v1.0.0.tar.gz",
+      "format": "TAR.GZ",
+      "size": 1552919,
+      "sizeFormatted": "1.48 MB",
+      "created": "2025-08-13T10:11:28.027Z"
+    },
+    {
+      "filename": "GenX-v1.0.0.zip",
+      "format": "ZIP",
+      "size": 1508060,
+      "sizeFormatted": "1.44 MB",
+      "created": "2025-08-13T10:11:27.920Z"
+    }
+  ]
+}

@@ -1,17 +1,10 @@
 {
-	"recommendations": [
-		"DavidAnson.vscode-markdownlint",
-		"PascalReitermann93.vscode-yaml-sort",
-		"aaron-bond.better-comments",
-		"adpyke.codesnap",
-		"dbaeumer.vscode-eslint",
-		"deque-systems.vscode-axe-linter",
-		"esbenp.prettier-vscode",
-		"github.vscode-codeql",
-		"googlecloudtools.cloudcode",
-		"graphql.vscode-graphql-syntax",
-		"jock.svg",
-		"redhat.vscode-yaml",
-		"richie5um2.vscode-sort-json"
-	]
+  "recommendations": [
+    "richie5um2.vscode-sort-json",
+    "yechunan.json-color-token",
+    "GitHub.copilot",
+    "GitHub.copilot-chat",
+    "Tyriar.sort-lines",
+    "aaron-bond.better-comments"
+  ]
 }

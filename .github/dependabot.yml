@@ -1,13 +1,6 @@
----
 version: 2
-
 updates:
-  - directory: /
-    package-ecosystem: npm
+  - package-ecosystem: "npm" # Javascript environment package manager
+    directory: "/" # Location of package manifest: project's ROOT directory
     schedule:
-      interval: weekly
-
-  - directory: /
-    package-ecosystem: github-actions
-    schedule:
-      interval: weekly
+      interval: "weekly"

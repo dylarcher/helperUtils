@@ -1,43 +1,31 @@
 {
-	"compilerOptions": {
-		"allowJs": true,
-		"checkJs": true,
-		"baseUrl": ".",
-		"rootDir": "src",
-		"sourceMap": true,
-		"resolveJsonModule": true,
-		"skipDefaultLibCheck": true,
-		"skipLibCheck": true,
-		"esModuleInterop": true,
-		"forceConsistentCasingInFileNames": true,
-		"declaration": true,
-		"lib": ["ES2024", "DOM", "DOM.Iterable"],
-		"module": "ESNext",
-		"moduleResolution": "node",
-		"outDir": "dist",
-		"strict": true,
-		"target": "ES2020",
-		"paths": {
-			"@/*": ["src/*"],
-			"@spec/*": ["dist/coverage/*"],
-			"@demo/*": ["docs/*"],
-			"#conf/*": [".github/presets/*"]
-		}
-	},
-	"exclude": [
-		"node_modules",
-		"docs",
-		"dist",
-		"test",
-		"utils",
-		"coverage",
-		"src/**/*.spec.js",
-		"src/**/*.test.js",
-		"scripts"
-	],
-	"include": ["src/**/*.js"],
-	"typeAcquisition": {
-		"enable": true,
-		"include": ["node", "jsdom", "browser", "eslint", "prettier", "c8"]
-	}
+  "compilerOptions": {
+    "allowJs": true,
+    "baseUrl": ".",
+    "checkJs": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "lib": ["DOM", "DOM.Iterable", "ES2020"],
+    "module": "ESNext",
+    "moduleResolution": "node",
+    "noEmit": true,
+    "paths": {
+      "@/*": ["src/*"]
+    },
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "ES2020",
+    "typeRoots": ["node_modules/@types", "src/types"]
+  },
+  "exclude": [
+    "docs",
+    "node_modules",
+    "**/*.e2e.js",
+    "**/*.spec.js",
+    "**/*.suite.js",
+    "**/*.test.js",
+    "lib"
+  ],
+  "include": ["node_modules/@types", "src/**/*"]
 }

@@ -1,0 +1,51 @@
+{
+  "configurations": [
+    {
+      "args": [
+        "${workspaceFolder}/docs",
+        "--watch=${workspaceFolder}/docs",
+        "--port=8081"
+      ],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "name": "Serve GenX Docs",
+      "program": "${workspaceFolder}/node_modules/live-server/live-server.js",
+      "request": "launch",
+      "type": "node"
+    },
+    {
+      "args": [
+        "${workspaceFolder}/docs/demo",
+        "--watch=${workspaceFolder}/docs/demo",
+        "--port=8082"
+      ],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "name": "Serve GenX Demo",
+      "program": "${workspaceFolder}/node_modules/live-server/live-server.js",
+      "request": "launch",
+      "type": "node"
+    },
+    {
+      "args": [
+        "${workspaceFolder}/docs/test",
+        "--watch=${workspaceFolder}/docs/test",
+        "--port=8083"
+      ],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "name": "Serve GenX Test",
+      "program": "${workspaceFolder}/node_modules/live-server/live-server.js",
+      "request": "launch",
+      "type": "node"
+    },
+    {
+      "name": "Attach to Node Process",
+      "processId": "${command:PickProcess}",
+      "request": "attach",
+      "restart": true,
+      "type": "node"
+    }
+  ],
+  "version": "0.2.0"
+}

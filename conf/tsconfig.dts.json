@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "allowSyntheticDefaultImports": true,
+    "baseUrl": "..",
+    "checkJs": false,
+    "declaration": true,
+    "declarationDir": "lib",
+    "declarationMap": true,
+    "emitDeclarationOnly": true,
+    "esModuleInterop": true,
+    "maxNodeModuleJsDepth": 0,
+    "module": "ESNext",
+    "moduleResolution": "node",
+    "noEmit": false,
+    "skipLibCheck": true,
+    "strict": false,
+    "target": "ES2020"
+  },
+  "exclude": [
+    "src/**/*.test.js",
+    "src/**/*.spec.js",
+    "node_modules",
+    "lib",
+    "docs"
+  ],
+  "include": ["src/**/*.js"]
+}

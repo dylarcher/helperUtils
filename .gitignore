@@ -1,30 +1,91 @@
-# Editor directories and files
-.idea/
-.vscode/
+#? Dependency directories
+node_modules/
+bower_components/
+jspm_packages/
+web_modules/
 
-# OS generated files
-.DS_Store
-.Spotlight-V100
-.Trashes
-._*
-Desktop.ini
-Thumbs.db
-ehthumbs.db
+#? Build output
+/packages/
+.next/
+.nuxt/
+.vuepress/dts
+.svelte-kit/
+.docusaurus
+.temp/
+.cache/
+.parcel-cache/
+.vitepress/lib/
+.vitepress/cache/
+.fusebox/
+.serverless/
+.firebase/
+.dynamodb/
+.archived/
+.outdated/
+.tmp/
 
-# Logs
-logs
+#? Coverage
+**/coverage/
+*.lcov
+.nyc_output/
+
+#? Logs and reports
+logs/
+*.log
 npm-debug.log*
-pnpm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-*.log
+lerna-debug.log*
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
-# Dependency directories
-node_modules/
+#? Runtime data
+pids/
+*.pid
+*.seed
+*.pid.lock
 
-# Coverage directories
-docs/tests/.temp/
-docs/tests/tmp/
+#? TypeScript
+*.tsbuildinfo
 
-# Temporary files
-*~
+#? Caches
+#? Caches
+.npm/
+.eslintcache
+.stylelintcache
+
+#? Yarn
+.yarn-integrity
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+
+#? Output of 'npm pack'
+*.tgz
+
+#? dotenv environment variable files
+.env
+.env.*
+!.env.example
+
+#? REPL history
+.node_repl_history
+
+#? IDEs and editors
+#> .vscode/
+#> .idea/
+#> *.sublime-workspace
+#> *.sublime-project
+
+#? OS files
+.DS_Store
+Thumbs.db
+
+#? Miscellaneous
+.lock-wscript
+.tern-port
+#> .vscode-test
+
