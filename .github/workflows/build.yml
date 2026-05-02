@@ -46,7 +46,7 @@ jobs:
         run: npm run build
 
       - name: Archive Built Code
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: built-repo-${{ github.run_id }}
           path: |
@@ -62,7 +62,7 @@ jobs:
           echo "$HEAD_SHA" > pr_details/HEAD_SHA
 
       - name: Upload PR details
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: pr-details-${{ github.run_id }}
           path: pr_details/

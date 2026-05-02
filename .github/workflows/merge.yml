@@ -229,7 +229,7 @@ jobs:
 
       - name: Upload Distribution Archives Artifact
         if: steps.version_publish_compress.outputs.skipped_all != 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: distribution-archives-${{ github.run_id }}
           path: |
